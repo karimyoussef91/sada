@@ -1,0 +1,39 @@
+# Draft by Copilot, not yet reviewed by a native speaker. Fictional reviews. Saudi (Riyadh) Gulf dialect.
+dialect: gulf
+review_status: draft
+snippets:
+  # delivery, negative
+  - {aspect: delivery, polarity: negative, text: "الطلب تأخر ساعة والأكل وصل بارد"}
+  - {aspect: delivery, polarity: negative, text: "السائق ما رد علي والطلب وصل متأخر"}
+  - {aspect: delivery, polarity: negative, text: "التوصيل بطيء مرة، انتظرت ساعتين"}
+  - {aspect: delivery, polarity: negative, text: "طلبت من ساعتين وما وصل شي"}
+  - {aspect: delivery, polarity: negative, text: "الطلب وصل ناقص والسائق مستعجل"}
+  - {aspect: delivery, polarity: negative, text: "كل مرة يتأخر التوصيل، ملّينا"}
+  - {aspect: delivery, polarity: negative, sarcastic: true, text: "ما شاء الله الطلب وصل سريع... بعد ما نمت 👏"}
+  - {aspect: delivery, polarity: negative, text: "talabt w el order wasal ba3d sa3tein, barid"}
+
+  # delivery, positive
+  - {aspect: delivery, polarity: positive, text: "وصلني الطلب بسرعة والأكل حار"}
+  - {aspect: delivery, polarity: positive, text: "توصيل سريع وتغليف ممتاز"}
+  - {aspect: delivery, polarity: positive, text: "السائق محترم والطلب وصل على الوقت"}
+  - {aspect: delivery, polarity: positive, text: "وصل الطلب قبل الوقت المتوقع، شكراً لكم"}
+  - {aspect: delivery, polarity: positive, text: "التوصيل سريع and the packaging was great"}
+
+  # taste, negative
+  - {aspect: taste, polarity: negative, text: "البرجر مو مثل أول، طعمه تغير"}
+  - {aspect: taste, polarity: negative, text: "اللحم ناشف وما فيه نكهة"}
+  - {aspect: taste, polarity: negative, text: "الطعم تغير عن قبل، صار عادي مرة"}
+  - {aspect: taste, polarity: negative, text: "اللحمة طعمها غريب هالمرة"}
+  - {aspect: taste, polarity: negative, text: "البطاطس زيتها ثقيل وطعمها مو حلو"}
+  - {aspect: taste, polarity: negative, text: "كان أطيب بكثير قبل، الحين ما يستاهل"}
+  - {aspect: taste, polarity: negative, text: "الصوص قليل والخبز ناشف"}
+  - {aspect: taste, polarity: negative, sarcastic: true, text: "الطعم خيال... خيال إنه بدون طعم 👏"}
+  - {aspect: taste, polarity: negative, text: "el burger mo zay awal, el ta3m ta3'ayar"}
+
+  # taste, positive
+  - {aspect: taste, polarity: positive, text: "برجر لذيذ مرة واللحم مستوي صح"}
+  - {aspect: taste, polarity: positive, text: "أفضل برجر في الرياض والله"}
+  - {aspect: taste, polarity: positive, text: "الصوص خيال والبطاطس مقرمشة"}
+  - {aspect: taste, polarity: positive, text: "الطعم رهيب ودايم طازج"}
+  - {aspect: taste, polarity: positive, text: "اللحم طري والنكهة ممتازة"}
+  - {aspect: taste, polarity: positive, text: "burger tayeb mrra, ya3tikom el 3afya"}

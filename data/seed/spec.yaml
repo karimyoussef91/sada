@@ -1,0 +1,45 @@
+# Fictional sample data. Every name, place pairing and review is invented.
+seed: 20261210
+
+# Week 1 starts on this Monday; week 18 therefore begins on 2026-10-12.
+period:
+  start: "2026-06-15"
+  weeks: 24
+
+brands:
+  - {name: Burger El-Hara, is_competitor: false}
+  - {name: Smash Alley, is_competitor: true}
+
+# reviews sums to about 3,000 across all branches.
+branches:
+  - {brand: Burger El-Hara, name: Maadi, city: Cairo, lat: 29.9602, lng: 31.2569, reviews: 560}
+  - {brand: Burger El-Hara, name: Nasr City, city: Cairo, lat: 30.0511, lng: 31.3656, reviews: 560}
+  - {brand: Burger El-Hara, name: Zamalek, city: Cairo, lat: 30.0609, lng: 31.2195, reviews: 520}
+  - {brand: Burger El-Hara, name: Olaya, city: Riyadh, lat: 24.6908, lng: 46.6853, reviews: 560}
+  - {brand: Burger El-Hara, name: Al Malqa, city: Riyadh, lat: 24.8118, lng: 46.6000, reviews: 450}
+  - {brand: Smash Alley, name: Olaya, city: Riyadh, lat: 24.6930, lng: 46.6890, reviews: 350}
+
+# Share of each branch's reviews per source. Talabat does not operate in Saudi Arabia.
+source_share:
+  Cairo: {google_maps: 0.6, talabat: 0.4}
+  Riyadh: {google_maps: 1.0}
+
+dialect_share:
+  Cairo: {egyptian: 0.55, msa: 0.10, franco_arabic: 0.15, mixed: 0.20}
+  Riyadh: {gulf: 0.60, msa: 0.15, franco_arabic: 0.10, mixed: 0.15}
+
+# Chance that a review is about each aspect, by source.
+aspect_share:
+  google_maps: {taste: 0.25, service: 0.20, cleanliness: 0.15, price: 0.15, waiting_time: 0.15, delivery: 0.10}
+  talabat: {delivery: 0.35, taste: 0.20, waiting_time: 0.15, price: 0.10, service: 0.10, cleanliness: 0.10}
+
+# Baseline chance that a review mentioning an aspect is negative.
+baseline_negative_rate:
+  taste: 0.12
+  price: 0.15
+  delivery: 0.15
+  cleanliness: 0.08
+  service: 0.12
+  waiting_time: 0.12
+
+sarcasm_share_of_negative: 0.05

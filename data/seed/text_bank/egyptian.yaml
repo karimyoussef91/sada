@@ -1,0 +1,44 @@
+# Draft by Copilot, not yet reviewed by a native speaker. Fictional reviews.
+dialect: egyptian
+review_status: draft
+snippets:
+  # delivery, negative
+  - {aspect: delivery, polarity: negative, text: "الأوردر وصل بعد ساعة ونص والبطاطس باردة"}
+  - {aspect: delivery, polarity: negative, text: "الدليفري اتأخر جداً ولما وصل الأكل كان ساقع"}
+  - {aspect: delivery, polarity: negative, text: "استنيت الأوردر ساعتين والمندوب مش بيرد على التليفون"}
+  - {aspect: delivery, polarity: negative, text: "التوصيل بطيء أوي والساندوتش وصل مبهدل"}
+  - {aspect: delivery, polarity: negative, text: "طلبت الساعة 8 ووصل 10 ونص، حاجة تقرف"}
+  - {aspect: delivery, polarity: negative, text: "المندوب اتأخر وكمان الأوردر جه ناقص حاجة"}
+  - {aspect: delivery, polarity: negative, text: "كل مرة التوصيل بيتأخر أكتر من اللي قبلها"}
+  - {aspect: delivery, polarity: negative, text: "الأوردر اتأخر ساعة والمندوب بيقول الزحمة، مش مقبول"}
+  - {aspect: delivery, polarity: negative, sarcastic: true, text: "الأكل وصل سخن جداً... بعد ساعتين 👏"}
+  - {aspect: delivery, polarity: negative, sarcastic: true, text: "برافو على السرعة، ساعة ونص لحد الباب 👏"}
+  - {aspect: delivery, polarity: negative, text: "talab el order w wasal ba3d sa3a w nos, el batates barda"}
+  - {aspect: delivery, polarity: negative, text: "الdelivery اتأخر أوي and the food was cold"}
+
+  # delivery, positive
+  - {aspect: delivery, polarity: positive, text: "الأوردر وصل في ميعاده والأكل سخن"}
+  - {aspect: delivery, polarity: positive, text: "توصيل سريع ومندوب محترم، تسلموا"}
+  - {aspect: delivery, polarity: positive, text: "وصلني في 25 دقيقة والأكل لسه سخن"}
+  - {aspect: delivery, polarity: positive, text: "الدليفري سريع والتغليف ممتاز"}
+  - {aspect: delivery, polarity: positive, text: "المندوب كلمني قبل ما يوصل وكل حاجة جت زي ما طلبت"}
+  - {aspect: delivery, polarity: positive, text: "التوصيل كان سريع جداً, delivery on time as always"}
+
+  # taste, negative
+  - {aspect: taste, polarity: negative, text: "البرجر ناشف ومفيهوش طعم"}
+  - {aspect: taste, polarity: negative, text: "اللحمة طعمها اتغير عن زمان"}
+  - {aspect: taste, polarity: negative, text: "الصوص قليل والبرجر طعمه عادي أوي"}
+  - {aspect: taste, polarity: negative, text: "البطاطس زيتها قديم وطعمها وحش"}
+  - {aspect: taste, polarity: negative, text: "كان أحسن بكتير زمان، دلوقتي الطعم مش زي الأول"}
+  - {aspect: taste, polarity: negative, text: "اللحمة مش متسوية كويس والعيش ناشف"}
+  - {aspect: taste, polarity: negative, text: "الطعم باهت والبرجر مفيهوش نكهة خالص"}
+  - {aspect: taste, polarity: negative, sarcastic: true, text: "البرجر طعمه رهيب... رهيب إنه من غير طعم 👏"}
+  - {aspect: taste, polarity: negative, text: "el burger nashef w ma fehosh ta3m"}
+
+  # taste, positive
+  - {aspect: taste, polarity: positive, text: "أحلى برجر جربته في القاهرة"}
+  - {aspect: taste, polarity: positive, text: "اللحمة متسوية صح والصوص تحفة"}
+  - {aspect: taste, polarity: positive, text: "طعم تحفة والبطاطس مقرمشة"}
+  - {aspect: taste, polarity: positive, text: "البرجر عندهم مفيش زيه، طعم جامد"}
+  - {aspect: taste, polarity: positive, text: "الأكل لذيذ ودايماً طازة"}
+  - {aspect: taste, polarity: positive, text: "tasty gedan, el sauce 3amel 3amayel"}

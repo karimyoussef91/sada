@@ -1,0 +1,46 @@
+# Planted incidents. The generator reads "simulation"; the agent evals read "expected_finding".
+# "background_event" is simulated context that reviews do not mention, so an agent cannot infer it.
+incidents:
+  - id: maadi_delivery
+    brand: Burger El-Hara
+    branch: Maadi
+    kind: sudden_drop
+    start_week: 18
+    simulation:
+      aspect: delivery
+      negative_rate_by_source: {talabat: 0.70, google_maps: 0.20}
+    background_event: delivery company changed
+    expected_finding:
+      change_date: "2026-10-12"
+      main_cause: delivery
+      concentrated_source: talabat
+      rating_drop_min: 0.5
+      other_cairo_branches_affected: false
+      competitor_affected: false
+
+  - id: olaya_taste
+    brand: Burger El-Hara
+    branch: Olaya
+    kind: gradual_decline
+    start_week: 8
+    simulation:
+      aspect: taste
+      negative_rate_start: 0.12
+      negative_rate_end: 0.55
+    background_event: supplier changed
+    expected_finding:
+      change_date: "2026-08-03"
+      main_cause: taste
+      pattern: gradual
+      rating_drop_min: 0.4
+      competitor_affected: false
+
+  - id: zamalek_noise
+    brand: Burger El-Hara
+    branch: Zamalek
+    kind: noise
+    simulation:
+      weekly_rating_sd: 0.35
+    expected_finding:
+      main_cause: none
+      agent_should_report: no clear cause
