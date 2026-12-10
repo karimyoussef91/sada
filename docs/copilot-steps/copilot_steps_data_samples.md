@@ -68,6 +68,22 @@ Task: Notion card "Demo dataset with realistic stories" (Data, Week 1).
     at least the ground-truth minimum with delivery complaints concentrated on Talabat, other
     Cairo branches flat, Olaya gradual taste decline, competitor stable, and no trend in the noise
     branch. 50 tests pass, `ruff` is clean.
+18. Wrote the loader, `data/seed/load.py` (`python -m data.seed.load [--reset]`). It upserts
+    brands, branches and sources, then inserts reviews in batches of 500 with
+    `ON CONFLICT DO NOTHING`, so rerunning adds nothing. `--reset` deletes only rows with
+    `is_synthetic` first, for use after regenerating the file. The core `load()` function takes a
+    connection so tests can run it in a rolled-back transaction.
+19. The loader does not write `branch_sources` for seed data. A placeholder reference could
+    later be mistaken for a real Google Maps or Talabat identifier by a connector.
+20. Added `tests/test_seed_loader.py` (5 tests, using the real database inside a transaction
+    that is rolled back): all 3,000 reviews and entities load, per-branch counts match the spec,
+    fields are stored correctly, loading twice adds nothing, `--reset` replaces stale sample rows,
+    and `--reset` keeps non-sample reviews. 55 tests pass in total.
+21. Added the `make demo` target (`up`, then `migrate`, then the loader) and a "Demo data"
+    section in `README.md` that says the data is fictional. `make` and `docker` are not
+    available inside the dev container, so I ran the same steps directly: migrate, load twice
+    (3,000 inserted, then 0), and checked the database (3,000 distinct hashes, 6 branches, 2,358
+    Google Maps and 642 Talabat reviews). `make demo` itself still needs a run on the host.
 
 ## Measured result
 
@@ -100,8 +116,5 @@ Google Maps 2% to 9%.
 
 ## Remaining
 
-- Idempotent loader (`ON CONFLICT (content_hash) DO NOTHING`).
-- `make demo` target.
-- Tests for the loader's idempotency.
-- README note that the data is fictional sample data.
+- Run `make demo` on the host and confirm it ends with 3,000 reviews.
 - Mark the text bank files `review_status: reviewed`.

@@ -1,6 +1,6 @@
 COMPOSE := docker compose -f infra/docker-compose.yml
 
-.PHONY: up down build logs ps shell migrate test lint fmt lock clean
+.PHONY: up down build logs ps shell migrate demo test lint fmt lock clean
 
 .env:
 	cp .env.example .env
@@ -26,6 +26,10 @@ shell:
 
 migrate:
 	$(COMPOSE) exec api alembic -c core/alembic.ini upgrade head
+
+demo: up
+	$(MAKE) migrate
+	$(COMPOSE) exec api python -m data.seed.load
 
 test:
 	$(COMPOSE) exec api pytest -q
