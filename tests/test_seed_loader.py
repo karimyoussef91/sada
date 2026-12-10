@@ -1,3 +1,6 @@
+import os
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -6,10 +9,26 @@ from alembic.config import Config
 from sqlalchemy import text
 
 from core.clients import get_engine
+from core.settings import settings
 from data.seed.load import DEFAULT_FILE, load, read_reviews, read_spec
 
 ALEMBIC_INI = Path(__file__).parent.parent / "core" / "alembic.ini"
 SEED_BRANDS = "('Burger El-Hara', 'Smash Alley')"
+
+
+def test_alembic_cli_works_without_pythonpath(tmp_path):
+    environment = os.environ.copy()
+    environment.pop("PYTHONPATH", None)
+    environment["DATABASE_URL"] = settings.database_url
+    result = subprocess.run(
+        [sys.executable, "-m", "alembic", "-c", str(ALEMBIC_INI), "current"],
+        cwd=tmp_path,
+        env=environment,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert result.returncode == 0, result.stderr
 
 
 @pytest.fixture(scope="module", autouse=True)
