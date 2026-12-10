@@ -39,6 +39,8 @@ jobs:
       - run: uv sync --frozen
       - name: Enable pgvector
         run: PGPASSWORD=sada psql -h localhost -U sada -d sada -f infra/db/init.sql
+      - name: Apply database migrations
+        run: uv run alembic -c core/alembic.ini upgrade head
       - run: uv run ruff check .
       - run: uv run ruff format --check .
       - run: uv run pytest -q
