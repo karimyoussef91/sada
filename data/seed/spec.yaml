@@ -13,11 +13,11 @@ brands:
 # reviews sums to about 3,000 across all branches.
 branches:
   - {brand: Burger El-Hara, name: Maadi, city: Cairo, lat: 29.9602, lng: 31.2569, reviews: 560}
-  - {brand: Burger El-Hara, name: Nasr City, city: Cairo, lat: 30.0511, lng: 31.3656, reviews: 560}
-  - {brand: Burger El-Hara, name: Zamalek, city: Cairo, lat: 30.0609, lng: 31.2195, reviews: 520}
+  - {brand: Burger El-Hara, name: Nasr City, city: Cairo, lat: 30.0511, lng: 31.3656, reviews: 540}
+  - {brand: Burger El-Hara, name: Zamalek, city: Cairo, lat: 30.0609, lng: 31.2195, reviews: 490}
   - {brand: Burger El-Hara, name: Olaya, city: Riyadh, lat: 24.6908, lng: 46.6853, reviews: 560}
-  - {brand: Burger El-Hara, name: Al Malqa, city: Riyadh, lat: 24.8118, lng: 46.6000, reviews: 450}
-  - {brand: Smash Alley, name: Olaya, city: Riyadh, lat: 24.6930, lng: 46.6890, reviews: 350}
+  - {brand: Burger El-Hara, name: Al Malqa, city: Riyadh, lat: 24.8118, lng: 46.6000, reviews: 400}
+  - {brand: Smash Alley, name: Olaya, city: Riyadh, lat: 24.6930, lng: 46.6890, reviews: 450}
 
 # Share of each branch's reviews per source. Talabat does not operate in Saudi Arabia.
 source_share:
@@ -42,4 +42,9 @@ baseline_negative_rate:
   service: 0.12
   waiting_time: 0.12
 
-sarcasm_share_of_negative: 0.05
+sarcasm_share_of_negative: 0.15
+
+# Chance that a review also mentions a second aspect, and that it gets an emoji or a typo.
+second_aspect_rate: 0.20
+emoji_rate: 0.25
+typo_rate: 0.10

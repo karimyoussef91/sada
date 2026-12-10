@@ -8,7 +8,8 @@ incidents:
     start_week: 18
     simulation:
       aspect: delivery
-      negative_rate_by_source: {talabat: 0.70, google_maps: 0.20}
+      mention_rate_by_source: {talabat: 0.60, google_maps: 0.30}
+      negative_rate_by_source: {talabat: 0.85, google_maps: 0.50}
     background_event: delivery company changed
     expected_finding:
       change_date: "2026-10-12"
@@ -25,8 +26,10 @@ incidents:
     start_week: 8
     simulation:
       aspect: taste
+      mention_rate_start: 0.25
+      mention_rate_end: 0.45
       negative_rate_start: 0.12
-      negative_rate_end: 0.55
+      negative_rate_end: 0.60
     background_event: supplier changed
     expected_finding:
       change_date: "2026-08-03"
@@ -40,7 +43,7 @@ incidents:
     branch: Zamalek
     kind: noise
     simulation:
-      weekly_rating_sd: 0.35
+      weekly_negative_rate_jitter: 0.6
     expected_finding:
       main_cause: none
       agent_should_report: no clear cause

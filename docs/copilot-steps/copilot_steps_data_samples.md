@@ -49,6 +49,42 @@ Task: Notion card "Demo dataset with realistic stories" (Data, Week 1).
 14. Extended `tests/test_text_bank.py` (36 tests pass): MSA has no Latin letters,
     Franco-Arabic has no Arabic letters, mixed uses both scripts, and every aspect and
     polarity is covered for each city in every file. `ruff` is clean.
+15. Wrote the generator, `data/seed/generate.py` (`python -m data.seed.generate`). Each branch
+    has its own seeded random generator, so output is deterministic and branches are independent.
+    Per review it draws week, source, dialect, aspect and polarity, then composes the text from
+    the bank (20% mention a second aspect, 25% get an emoji, 10% get a spelling typo). It writes
+    `data/seed/reviews.jsonl` with the fields the loader needs, `is_synthetic: true`, and the
+    labels used to generate each review under `raw_payload.seed_labels`. Analysis code must not
+    read those labels. They exist for the ABSA eval.
+16. Measured the incidents on the first output. Maadi dropped only about 0.44 and the competitor
+    drifted, so I tuned the ground truth and spec: Google mention and negative rates for Maadi
+    raised, Olaya's taste ramp strengthened (mention 0.25 to 0.45, negative 0.12 to 0.60), noise
+    branch jitter replaced `weekly_rating_sd`, review counts rebalanced (Nasr City 540, Zamalek
+    490, Al Malqa 400, Smash Alley 450), and `sarcasm_share_of_negative` raised to 0.15
+    (15 sarcastic reviews became 51). Totals still sum to 3,000.
+17. Added `tests/test_seed_generator.py` (14 tests). It checks determinism, that the committed
+    `reviews.jsonl` matches the generator, counts, unique IDs and hashes, Talabat only in Cairo,
+    source and dialect mix, script per dialect, sarcasm, and the incident signals: Maadi drop of
+    at least the ground-truth minimum with delivery complaints concentrated on Talabat, other
+    Cairo branches flat, Olaya gradual taste decline, competitor stable, and no trend in the noise
+    branch. 50 tests pass, `ruff` is clean.
+
+## Measured result
+
+| Branch | Weeks 1-7 | Weeks 18-24 |
+|---|---|---|
+| Maadi | 4.11 | 3.58 (drop of about 0.58 after week 18) |
+| Olaya (Burger El-Hara) | 4.22 | 3.74 in weeks 19-24 (gradual) |
+| Olaya (Smash Alley) | 4.22 | 4.10 (stable) |
+| Nasr City, Zamalek, Al Malqa | about 4.1 to 4.3 | no matching drop |
+
+Maadi delivery complaints as a share of reviews, before and after week 18: Talabat 11% to 68%,
+Google Maps 2% to 9%.
+
+## Known limits
+
+- Only 1,350 of 3,000 review texts are distinct, and the most repeated text appears 30 times. The
+  bank has 274 snippets. More positive snippets, or a richer composer, would reduce repetition.
 
 ## Decisions
 
@@ -64,11 +100,8 @@ Task: Notion card "Demo dataset with realistic stories" (Data, Week 1).
 
 ## Remaining
 
-- Native-speaker review of the added price, cleanliness, service and waiting-time snippets,
-  and of the MSA, Franco-Arabic and mixed files.
-- Generator-side variation (openers, emoji, spelling mistakes) so repeated snippets differ.
-- Generator with a fixed seed, writing JSONL.
 - Idempotent loader (`ON CONFLICT (content_hash) DO NOTHING`).
 - `make demo` target.
-- Tests for counts, determinism, dialect and source mix, incident signals and loader idempotency.
+- Tests for the loader's idempotency.
 - README note that the data is fictional sample data.
+- Mark the text bank files `review_status: reviewed`.
