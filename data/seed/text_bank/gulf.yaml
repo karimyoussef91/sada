@@ -37,3 +37,53 @@ snippets:
   - {aspect: taste, polarity: positive, text: "الطعم رهيب ودايم طازج"}
   - {aspect: taste, polarity: positive, text: "اللحم طري والنكهة ممتازة"}
   - {aspect: taste, polarity: positive, text: "burger tayeb mrra, ya3tikom el 3afya"}
+
+  # price, negative
+  - {aspect: price, polarity: negative, text: "الأسعار غالية مرة مقارنة بالكمية"}
+  - {aspect: price, polarity: negative, text: "السعر ما يستاهل، البرجر صغير"}
+  - {aspect: price, polarity: negative, text: "دفعت ٦٠ ريال على وجبة عادية"}
+  - {aspect: price, polarity: negative, text: "الأسعار ارتفعت والحجم نقص"}
+  - {aspect: price, polarity: negative, sarcastic: true, text: "سعر مناسب جداً... لو راتبك مية ألف 👏"}
+
+  # price, positive
+  - {aspect: price, polarity: positive, text: "الأسعار مناسبة والكمية كافية"}
+  - {aspect: price, polarity: positive, text: "يستاهل كل ريال"}
+  - {aspect: price, polarity: positive, text: "العروض حلوة ومرة وفّرت"}
+  - {aspect: price, polarity: positive, text: "سعر ممتاز مقابل الجودة"}
+
+  # cleanliness, negative
+  - {aspect: cleanliness, polarity: negative, text: "الطاولة مو نظيفة والمكان ريحته مو حلوة"}
+  - {aspect: cleanliness, polarity: negative, text: "دورة المياه وسخة"}
+  - {aspect: cleanliness, polarity: negative, text: "لقيت شعرة في الساندوتش"}
+  - {aspect: cleanliness, polarity: negative, text: "المكان فوضى والأرض مبلولة"}
+
+  # cleanliness, positive
+  - {aspect: cleanliness, polarity: positive, text: "المكان نظيف ومرتب"}
+  - {aspect: cleanliness, polarity: positive, text: "نظافة ممتازة والطاولات لامعة"}
+  - {aspect: cleanliness, polarity: positive, text: "النظافة عالية والمطبخ مفتوح وواضح"}
+  - {aspect: cleanliness, polarity: positive, text: "المكان مريح ونظيف مرة"}
+
+  # service, negative
+  - {aspect: service, polarity: negative, text: "الموظف ما كان محترم"}
+  - {aspect: service, polarity: negative, text: "الكاشير ما رد علينا"}
+  - {aspect: service, polarity: negative, text: "الخدمة بطيئة والموظفين مو مهتمين"}
+  - {aspect: service, polarity: negative, text: "الطلب جاء غلط وما أحد اهتم"}
+  - {aspect: service, polarity: negative, sarcastic: true, text: "خدمة عملاء راقية... ما أحد رد علي نص ساعة 👏"}
+
+  # service, positive
+  - {aspect: service, polarity: positive, text: "الموظفين محترمين ويساعدون"}
+  - {aspect: service, polarity: positive, text: "تعامل راقي وسرعة في حل المشكلة"}
+  - {aspect: service, polarity: positive, text: "الكاشير مبتسم وخدمته ممتازة"}
+  - {aspect: service, polarity: positive, text: "خدمة ممتازة والموظف كان لطيف"}
+
+  # waiting_time, negative (in the restaurant)
+  - {aspect: waiting_time, polarity: negative, text: "انتظرنا أربعين دقيقة على الأكل"}
+  - {aspect: waiting_time, polarity: negative, text: "الانتظار طويل مرة والمطعم زحمة"}
+  - {aspect: waiting_time, polarity: negative, text: "الطلب أخذ وقت طويل"}
+  - {aspect: waiting_time, polarity: negative, text: "وقفت ربع ساعة بس عشان أطلب"}
+  - {aspect: waiting_time, polarity: negative, sarcastic: true, text: "الأكل جاء بسرعة... بعد ما تعشيت برا 👏"}
+
+  # waiting_time, positive
+  - {aspect: waiting_time, polarity: positive, text: "الطلب جهز بدقايق"}
+  - {aspect: waiting_time, polarity: positive, text: "ما في انتظار والأكل جاء سريع"}
+  - {aspect: waiting_time, polarity: positive, text: "خدمة سريعة حتى وقت الزحمة"}

@@ -1,0 +1,77 @@
+# Draft by Copilot, not yet reviewed by a native speaker. Fictional reviews. Arabic mixed with English in one sentence.
+# region: cairo = Egyptian, riyadh = Gulf.
+dialect: mixed
+review_status: draft
+snippets:
+  # delivery, negative
+  - {aspect: delivery, polarity: negative, region: cairo, text: "الأوردر late جداً and the fries were cold"}
+  - {aspect: delivery, polarity: negative, region: cairo, text: "الdelivery took 2 hours والمندوب مش بيرد"}
+  - {aspect: delivery, polarity: negative, region: cairo, sarcastic: true, text: "Great service... الأوردر وصل بعد ساعتين 👏"}
+  - {aspect: delivery, polarity: negative, region: riyadh, text: "الطلب تأخر too much والأكل بارد"}
+  - {aspect: delivery, polarity: negative, region: riyadh, text: "السائق ما رد and the order came late"}
+
+  # delivery, positive
+  - {aspect: delivery, polarity: positive, region: cairo, text: "delivery سريع جداً and the food was hot"}
+  - {aspect: delivery, polarity: positive, region: cairo, text: "المندوب كان polite والأوردر on time"}
+  - {aspect: delivery, polarity: positive, region: riyadh, text: "الطلب وصل on time والأكل حار"}
+  - {aspect: delivery, polarity: positive, region: riyadh, text: "توصيل fast وتغليف ممتاز"}
+
+  # taste, negative
+  - {aspect: taste, polarity: negative, region: cairo, text: "البرجر dry ومفيهوش taste"}
+  - {aspect: taste, polarity: negative, region: cairo, text: "الطعم not the same as before، اتغير"}
+  - {aspect: taste, polarity: negative, region: riyadh, text: "the burger مو مثل قبل، taste changed"}
+  - {aspect: taste, polarity: negative, region: riyadh, text: "اللحم dry وما فيه نكهة"}
+
+  # taste, positive
+  - {aspect: taste, polarity: positive, region: cairo, text: "best burger in Cairo بجد، الصوص تحفة"}
+  - {aspect: taste, polarity: positive, region: cairo, text: "اللحمة juicy والبطاطس crispy"}
+  - {aspect: taste, polarity: positive, region: riyadh, text: "burger لذيذ مرة, highly recommend"}
+  - {aspect: taste, polarity: positive, region: riyadh, text: "الطعم amazing واللحم طري"}
+
+  # price, negative
+  - {aspect: price, polarity: negative, region: cairo, text: "overpriced أوي for the portion size"}
+  - {aspect: price, polarity: negative, region: cairo, text: "الأسعار high جداً مقارنة بالكمية"}
+  - {aspect: price, polarity: negative, region: riyadh, text: "overpriced مرة والحجم صغير"}
+  - {aspect: price, polarity: negative, region: riyadh, text: "الأسعار too high مقارنة بالجودة"}
+
+  # price, positive
+  - {aspect: price, polarity: positive, region: cairo, text: "good value، الأسعار حلوة"}
+  - {aspect: price, polarity: positive, region: cairo, text: "الوجبة worth it والكمية كبيرة"}
+  - {aspect: price, polarity: positive, region: riyadh, text: "سعر ممتاز, worth every riyal"}
+  - {aspect: price, polarity: positive, region: riyadh, text: "الأسعار reasonable والكمية كافية"}
+
+  # cleanliness, negative
+  - {aspect: cleanliness, polarity: negative, region: cairo, text: "الtables مش clean والمكان ريحته وحشة"}
+  - {aspect: cleanliness, polarity: negative, region: cairo, text: "الحمام dirty جداً"}
+  - {aspect: cleanliness, polarity: negative, region: riyadh, text: "the restroom مو نظيفة and the floor was wet"}
+  - {aspect: cleanliness, polarity: negative, region: riyadh, text: "المكان messy والطاولات وسخة"}
+
+  # cleanliness, positive
+  - {aspect: cleanliness, polarity: positive, region: cairo, text: "المكان very clean ومرتب"}
+  - {aspect: cleanliness, polarity: positive, region: cairo, text: "الtables نضيفة والمكان comfortable"}
+  - {aspect: cleanliness, polarity: positive, region: riyadh, text: "المكان نظيف and well organized"}
+  - {aspect: cleanliness, polarity: positive, region: riyadh, text: "نظافة excellent في كل مكان"}
+
+  # service, negative
+  - {aspect: service, polarity: negative, region: cairo, text: "the staff كانوا rude جداً"}
+  - {aspect: service, polarity: negative, region: cairo, text: "الكاشير ignored us تماماً"}
+  - {aspect: service, polarity: negative, region: riyadh, text: "the staff ما كانوا helpful"}
+  - {aspect: service, polarity: negative, region: riyadh, sarcastic: true, text: "Excellent service... ما أحد رد علي for 30 minutes 👏"}
+
+  # service, positive
+  - {aspect: service, polarity: positive, region: cairo, text: "staff friendly جداً وساعدونا"}
+  - {aspect: service, polarity: positive, region: cairo, text: "الخدمة great والموظف polite"}
+  - {aspect: service, polarity: positive, region: riyadh, text: "خدمة excellent والموظف لطيف"}
+  - {aspect: service, polarity: positive, region: riyadh, text: "الموظفين helpful ومحترمين"}
+
+  # waiting_time, negative (in the restaurant)
+  - {aspect: waiting_time, polarity: negative, region: cairo, text: "استنينا 40 minutes for the food"}
+  - {aspect: waiting_time, polarity: negative, region: cairo, text: "too crowded والانتظار طويل"}
+  - {aspect: waiting_time, polarity: negative, region: riyadh, text: "انتظرنا 40 minutes عشان الأكل"}
+  - {aspect: waiting_time, polarity: negative, region: riyadh, text: "the waiting time طويل مرة"}
+
+  # waiting_time, positive
+  - {aspect: waiting_time, polarity: positive, region: cairo, text: "الأكل جه in minutes"}
+  - {aspect: waiting_time, polarity: positive, region: cairo, text: "no waiting والخدمة fast"}
+  - {aspect: waiting_time, polarity: positive, region: riyadh, text: "ما في انتظار, very fast service"}
+  - {aspect: waiting_time, polarity: positive, region: riyadh, text: "الطلب جهز quickly حتى وقت الزحمة"}

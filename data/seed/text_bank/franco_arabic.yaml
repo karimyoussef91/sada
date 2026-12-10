@@ -1,0 +1,81 @@
+# Draft by Copilot, not yet reviewed by a native speaker. Fictional reviews. Arabic written in Latin letters and digits.
+# region: cairo = Egyptian Arabizi, riyadh = Gulf Arabizi.
+dialect: franco_arabic
+review_status: draft
+snippets:
+  # delivery, negative
+  - {aspect: delivery, polarity: negative, region: cairo, text: "el order wasal ba3d sa3a w nos w el batates sa2a3a"}
+  - {aspect: delivery, polarity: negative, region: cairo, text: "el delivery et2akhar awi, el mandoob mesh bey-rod"}
+  - {aspect: delivery, polarity: negative, region: cairo, text: "estanet sa3tein 3ala el talab w mafeesh 7ad radd"}
+  - {aspect: delivery, polarity: negative, region: cairo, sarcastic: true, text: "wasal sa5en awi... ba3d sa3tein 👏"}
+  - {aspect: delivery, polarity: negative, region: riyadh, text: "el talab t2akhar sa3a w el akl wasal barid"}
+  - {aspect: delivery, polarity: negative, region: riyadh, text: "el sayeq ma rad 3alay w el talab wasal met2akhar"}
+  - {aspect: delivery, polarity: negative, region: riyadh, sarcastic: true, text: "ma sha2 allah el talab wasal sari3... ba3d ma nemt 👏"}
+
+  # delivery, positive
+  - {aspect: delivery, polarity: positive, region: cairo, text: "el order wasal 3ala el ma3ad w el akl sa5en"}
+  - {aspect: delivery, polarity: positive, region: cairo, text: "delivery sari3 w mandoob mo2adab"}
+  - {aspect: delivery, polarity: positive, region: riyadh, text: "wasal el talab bsur3a w el akl har"}
+  - {aspect: delivery, polarity: positive, region: riyadh, text: "tawsil sari3 w taghleef momtaz"}
+
+  # taste, negative
+  - {aspect: taste, polarity: negative, region: cairo, text: "el burger nashef w mafeesh ta3m"}
+  - {aspect: taste, polarity: negative, region: cairo, text: "el la7ma ta3mha et3ayar 3an zaman"}
+  - {aspect: taste, polarity: negative, region: cairo, text: "el batates el zeit bta3ha adeem w ta3mha w7esh"}
+  - {aspect: taste, polarity: negative, region: riyadh, text: "el la7em nashef w ma feeh nakha"}
+  - {aspect: taste, polarity: negative, region: riyadh, text: "el ta3m mo zay awal, sar 3adi mrra"}
+  - {aspect: taste, polarity: negative, region: riyadh, sarcastic: true, text: "el ta3m khayal... khayal enno bedoon ta3m 👏"}
+
+  # taste, positive
+  - {aspect: taste, polarity: positive, region: cairo, text: "a7la burger gerebto fel Qahera"}
+  - {aspect: taste, polarity: positive, region: cairo, text: "el sauce 3amel 3amayel w el la7ma mestawya"}
+  - {aspect: taste, polarity: positive, region: riyadh, text: "burger lathith mrra w el la7em metawwi 3ala 7aqq"}
+  - {aspect: taste, polarity: positive, region: riyadh, text: "el sauce khayal w el batates mo2armasha"}
+
+  # price, negative
+  - {aspect: price, polarity: negative, region: cairo, text: "el as3ar ghalya awi 3ala el kemmeya"}
+  - {aspect: price, polarity: negative, region: cairo, text: "dafa3t 250 geneh f wagba so8ayara"}
+  - {aspect: price, polarity: negative, region: riyadh, text: "el as3ar ghalya mrra"}
+  - {aspect: price, polarity: negative, region: riyadh, text: "dafa3t 60 riyal 3ala wagba 3adya"}
+
+  # price, positive
+  - {aspect: price, polarity: positive, region: cairo, text: "el as3ar 7elwa w el wagba mosbe3a"}
+  - {aspect: price, polarity: positive, region: cairo, text: "yestahel kol geneh"}
+  - {aspect: price, polarity: positive, region: riyadh, text: "el as3ar monasba w el kemmeya kafya"}
+  - {aspect: price, polarity: positive, region: riyadh, text: "yestahel kol riyal"}
+
+  # cleanliness, negative
+  - {aspect: cleanliness, polarity: negative, region: cairo, text: "el tarabeeza mesh nedefa w el makan re7to weshsha"}
+  - {aspect: cleanliness, polarity: negative, region: cairo, text: "el 7amam mesh nedeef khales"}
+  - {aspect: cleanliness, polarity: negative, region: riyadh, text: "el tawla mo nadheefa w el makan re7to mo 7elwa"}
+  - {aspect: cleanliness, polarity: negative, region: riyadh, text: "dawret el miyah wsikha"}
+
+  # cleanliness, positive
+  - {aspect: cleanliness, polarity: positive, region: cairo, text: "el makan nedeef w metrattab"}
+  - {aspect: cleanliness, polarity: positive, region: cairo, text: "nedafa 3aleya w el 7amamat tamam"}
+  - {aspect: cleanliness, polarity: positive, region: riyadh, text: "el makan nadheef w morattab mrra"}
+  - {aspect: cleanliness, polarity: positive, region: riyadh, text: "nadhafa momtaza w el tawlat lam3a"}
+
+  # service, negative
+  - {aspect: service, polarity: negative, region: cairo, text: "el mowazaf kan 2alel el zo2"}
+  - {aspect: service, polarity: negative, region: cairo, text: "el cashier mardesh 3alena w kan met-da2e2"}
+  - {aspect: service, polarity: negative, region: riyadh, text: "el mowazaf ma kan mo7tarem"}
+  - {aspect: service, polarity: negative, region: riyadh, text: "el cashier ma rad 3alena"}
+
+  # service, positive
+  - {aspect: service, polarity: positive, region: cairo, text: "el mowazafeen mo7tarameen w bey sa3do"}
+  - {aspect: service, polarity: positive, region: cairo, text: "el khedma momtaza w el mowazaf lateef awi"}
+  - {aspect: service, polarity: positive, region: riyadh, text: "el khedma momtaza w el mowazaf lateef"}
+  - {aspect: service, polarity: positive, region: riyadh, text: "el mowazafeen mo7tarameen w yesa3doon"}
+
+  # waiting_time, negative (in the restaurant)
+  - {aspect: waiting_time, polarity: negative, region: cairo, text: "estanena 40 de2ee2a 3ala el akl"}
+  - {aspect: waiting_time, polarity: negative, region: cairo, text: "el entezar tawil awi w el makan zo7ma"}
+  - {aspect: waiting_time, polarity: negative, region: riyadh, text: "ntazarna arba3een da2ee2a 3ala el akl"}
+  - {aspect: waiting_time, polarity: negative, region: riyadh, text: "el entezar tawil mrra"}
+
+  # waiting_time, positive
+  - {aspect: waiting_time, polarity: positive, region: cairo, text: "el talab geh fe de2ayek"}
+  - {aspect: waiting_time, polarity: positive, region: cairo, text: "mafeesh entezar w el akl geh bsor3a"}
+  - {aspect: waiting_time, polarity: positive, region: riyadh, text: "ma feeh entezar w el akl ja sari3"}
+  - {aspect: waiting_time, polarity: positive, region: riyadh, text: "khedma sari3a 7atta wa2t el zo7ma"}

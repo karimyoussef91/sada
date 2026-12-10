@@ -38,6 +38,17 @@ Task: Notion card "Demo dataset with realistic stories" (Data, Week 1).
     native-speaker review before the generator relies on it.
 11. Added `tests/test_text_bank.py`: dialect matches the filename, aspects and polarities are
     valid, no duplicate texts, and sarcasm appears only on negative snippets. 16 tests pass.
+12. Extended `egyptian.yaml` (68 snippets) and `gulf.yaml` (62 snippets) to all six aspects.
+    Added price, cleanliness, service and waiting time, each positive and negative, with
+    sarcastic examples. `waiting_time` means waiting in the restaurant, since delivery has
+    its own aspect. Tests, `ruff` and the escape check all pass.
+13. Drafted `msa.yaml` (42), `franco_arabic.yaml` (53) and `mixed.yaml` (49) covering all six
+    aspects. The text bank now holds 274 snippets across five dialects. Franco-Arabic and
+    mixed snippets carry a `region` tag (`cairo` or `riyadh`) so the generator can match
+    Egyptian or Gulf wording to the branch city.
+14. Extended `tests/test_text_bank.py` (36 tests pass): MSA has no Latin letters,
+    Franco-Arabic has no Arabic letters, mixed uses both scripts, and every aspect and
+    polarity is covered for each city in every file. `ruff` is clean.
 
 ## Decisions
 
@@ -53,9 +64,8 @@ Task: Notion card "Demo dataset with realistic stories" (Data, Week 1).
 
 ## Remaining
 
-- Native-speaker review of the Egyptian and Gulf drafts.
-- Text bank for the remaining aspects (price, cleanliness, service, waiting time) and for
-  the MSA, Franco-Arabic and mixed dialect files.
+- Native-speaker review of the added price, cleanliness, service and waiting-time snippets,
+  and of the MSA, Franco-Arabic and mixed files.
 - Generator-side variation (openers, emoji, spelling mistakes) so repeated snippets differ.
 - Generator with a fixed seed, writing JSONL.
 - Idempotent loader (`ON CONFLICT (content_hash) DO NOTHING`).

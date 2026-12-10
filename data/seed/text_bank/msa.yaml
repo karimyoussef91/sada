@@ -1,0 +1,69 @@
+# Draft by Copilot, not yet reviewed by a native speaker. Fictional reviews. Modern Standard Arabic, used in both cities.
+dialect: msa
+review_status: draft
+snippets:
+  # delivery, negative
+  - {aspect: delivery, polarity: negative, text: "تأخر التوصيل أكثر من ساعة ووصل الطعام بارداً"}
+  - {aspect: delivery, polarity: negative, text: "لم يلتزم المندوب بالموعد المحدد ولم يرد على الاتصال"}
+  - {aspect: delivery, polarity: negative, text: "وصل الطلب ناقصاً بعد انتظار طويل"}
+  - {aspect: delivery, polarity: negative, sarcastic: true, text: "وصل الطعام ساخناً للغاية... بعد ساعتين 👏"}
+
+  # delivery, positive
+  - {aspect: delivery, polarity: positive, text: "وصل الطلب في الموعد والطعام ساخن"}
+  - {aspect: delivery, polarity: positive, text: "توصيل سريع ومندوب محترم"}
+  - {aspect: delivery, polarity: positive, text: "تغليف ممتاز وتوصيل في الوقت المحدد"}
+
+  # taste, negative
+  - {aspect: taste, polarity: negative, text: "البرغر جاف وبلا نكهة"}
+  - {aspect: taste, polarity: negative, text: "تغيّر طعم اللحم عن السابق"}
+  - {aspect: taste, polarity: negative, text: "كمية الصلصة قليلة والطعم عادي جداً"}
+  - {aspect: taste, polarity: negative, sarcastic: true, text: "طعم رائع... رائع في غيابه 👏"}
+
+  # taste, positive
+  - {aspect: taste, polarity: positive, text: "أفضل برغر جربته على الإطلاق"}
+  - {aspect: taste, polarity: positive, text: "اللحم مطهو بإتقان والصلصة رائعة"}
+  - {aspect: taste, polarity: positive, text: "طعم ممتاز والبطاطس مقرمشة"}
+
+  # price, negative
+  - {aspect: price, polarity: negative, text: "الأسعار مرتفعة مقارنة بالكمية المقدمة"}
+  - {aspect: price, polarity: negative, text: "السعر لا يتناسب مع جودة الوجبة"}
+  - {aspect: price, polarity: negative, text: "ارتفعت الأسعار وتقلص حجم الوجبة"}
+
+  # price, positive
+  - {aspect: price, polarity: positive, text: "أسعار مناسبة وجودة جيدة"}
+  - {aspect: price, polarity: positive, text: "يستحق السعر المدفوع"}
+  - {aspect: price, polarity: positive, text: "عروض ممتازة وكمية كافية"}
+
+  # cleanliness, negative
+  - {aspect: cleanliness, polarity: negative, text: "الطاولات غير نظيفة والمكان تفوح منه رائحة كريهة"}
+  - {aspect: cleanliness, polarity: negative, text: "دورات المياه غير نظيفة"}
+  - {aspect: cleanliness, polarity: negative, text: "وجدت شعرة في الطعام"}
+  - {aspect: cleanliness, polarity: negative, text: "المكان غير مرتب والأرضية مبللة"}
+
+  # cleanliness, positive
+  - {aspect: cleanliness, polarity: positive, text: "المكان نظيف ومرتب"}
+  - {aspect: cleanliness, polarity: positive, text: "نظافة ممتازة وطاولات لامعة"}
+  - {aspect: cleanliness, polarity: positive, text: "المطبخ مفتوح ونظيف"}
+
+  # service, negative
+  - {aspect: service, polarity: negative, text: "تعامل الموظف كان غير لائق"}
+  - {aspect: service, polarity: negative, text: "لم يرد الكاشير على استفسارنا"}
+  - {aspect: service, polarity: negative, text: "الخدمة بطيئة والموظفون غير مهتمين"}
+  - {aspect: service, polarity: negative, text: "وصل الطلب خاطئاً ولم يهتم أحد"}
+  - {aspect: service, polarity: negative, sarcastic: true, text: "خدمة عملاء راقية... لم يرد أحد علي لنصف ساعة 👏"}
+
+  # service, positive
+  - {aspect: service, polarity: positive, text: "الموظفون محترمون ومتعاونون"}
+  - {aspect: service, polarity: positive, text: "خدمة ممتازة وتعامل راقٍ"}
+  - {aspect: service, polarity: positive, text: "تم حل المشكلة بسرعة وبأسلوب لبق"}
+
+  # waiting_time, negative (in the restaurant)
+  - {aspect: waiting_time, polarity: negative, text: "انتظرنا أربعين دقيقة حتى وصل الطعام"}
+  - {aspect: waiting_time, polarity: negative, text: "وقت الانتظار طويل جداً والمكان مزدحم"}
+  - {aspect: waiting_time, polarity: negative, text: "استغرق تجهيز الطلب وقتاً طويلاً"}
+  - {aspect: waiting_time, polarity: negative, sarcastic: true, text: "جاء الطعام بسرعة... بعد أن تناولت العشاء في مكان آخر 👏"}
+
+  # waiting_time, positive
+  - {aspect: waiting_time, polarity: positive, text: "جهز الطلب خلال دقائق"}
+  - {aspect: waiting_time, polarity: positive, text: "لا انتظار والطعام وصل بسرعة"}
+  - {aspect: waiting_time, polarity: positive, text: "خدمة سريعة حتى في وقت الذروة"}
