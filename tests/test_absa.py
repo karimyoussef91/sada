@@ -1,0 +1,150 @@
+import json
+
+import anthropic
+import httpx2
+import pytest
+from pydantic import ValidationError
+
+from analysis.absa import (
+    AnalysisCapabilities,
+    AnalyzerVersion,
+    AspectSentiment,
+    Review,
+    ReviewAnalysis,
+    analyze_batch,
+)
+from analysis.anthropic_analyzer import AnthropicAnalyzer
+from analysis.factory import create_analyzer
+from core.settings import Settings
+
+
+class FakeAnalyzer:
+    capabilities = AnalysisCapabilities(overall_sentiment=True)
+
+    def analyze(self, reviews):
+        return [
+            ReviewAnalysis(review_id=review.id, overall_sentiment="positive") for review in reviews
+        ]
+
+
+def test_overall_only_classifier_does_not_invent_aspects():
+    results = analyze_batch(FakeAnalyzer(), [Review(id=1, text="جيد")])
+    assert results[0].overall_sentiment == "positive"
+    assert results[0].aspects is None
+
+
+def test_batch_rejects_duplicate_and_missing_ids():
+    review = Review(id=1, text="good")
+    with pytest.raises(ValueError, match="unique"):
+        analyze_batch(FakeAnalyzer(), [review, review])
+
+    class Missing(FakeAnalyzer):
+        def analyze(self, reviews):
+            return []
+
+    with pytest.raises(ValueError, match="exactly one"):
+        analyze_batch(Missing(), [review])
+
+
+def test_rejects_unsupported_or_hallucinated_evidence():
+    class AspectAnalyzer:
+        capabilities = AnalysisCapabilities(aspects=True)
+
+        def analyze(self, reviews):
+            return [
+                ReviewAnalysis(
+                    review_id=1,
+                    aspects=[
+                        AspectSentiment(
+                            aspect="taste", polarity="positive", evidence_span="not in review"
+                        )
+                    ],
+                )
+            ]
+
+    with pytest.raises(ValueError, match="exact substring"):
+        analyze_batch(AspectAnalyzer(), [Review(id=1, text="good food")])
+    with pytest.raises(ValidationError):
+        ReviewAnalysis(review_id=1, overall_sentiment="unsupported")
+
+
+def test_anthropic_adapter_uses_structured_batch_without_network():
+    expected = {
+        "reviews": [
+            {
+                "review_id": 1,
+                "overall_sentiment": "mixed",
+                "aspects": [
+                    {
+                        "aspect": "taste",
+                        "polarity": "positive",
+                        "intensity": 2,
+                        "evidence_span": "الأكل ممتاز",
+                    },
+                    {
+                        "aspect": "delivery",
+                        "polarity": "negative",
+                        "intensity": 2,
+                        "evidence_span": "التوصيل متأخر",
+                    },
+                ],
+                "dialect": "egyptian",
+                "is_sarcastic": False,
+                "summary_ar": "الطعام جيد والتوصيل متأخر",
+            }
+        ]
+    }
+
+    def handle(request):
+        payload = json.loads(request.content)
+        assert payload["output_config"]["format"]["type"] == "json_schema"
+        assert json.loads(payload["messages"][0]["content"]) == [
+            {"id": 1, "text": "الأكل ممتاز بس التوصيل متأخر"}
+        ]
+        return httpx2.Response(
+            200,
+            json={
+                "id": "msg_test",
+                "type": "message",
+                "role": "assistant",
+                "model": "test-model",
+                "content": [{"type": "text", "text": json.dumps(expected, ensure_ascii=False)}],
+                "stop_reason": "end_turn",
+                "stop_sequence": None,
+                "usage": {"input_tokens": 10, "output_tokens": 10},
+            },
+        )
+
+    client = anthropic.Anthropic(
+        api_key="test", http_client=httpx2.Client(transport=httpx2.MockTransport(handle))
+    )
+    analyzer = AnthropicAnalyzer(model="test-model", client=client)
+    result = analyze_batch(analyzer, [Review(id=1, text="الأكل ممتاز بس التوصيل متأخر")])
+    assert [aspect.aspect for aspect in result[0].aspects] == ["taste", "delivery"]
+
+
+def test_anthropic_requires_explicit_model_and_key():
+    with pytest.raises(ValueError, match="ABSA_MODEL"):
+        AnthropicAnalyzer(model="")
+    with pytest.raises(ValueError, match="ANTHROPIC_API_KEY"):
+        AnthropicAnalyzer(model="test")
+    with pytest.raises(ValueError, match="Unsupported"):
+        create_analyzer(Settings(llm_provider="unsupported", _env_file=None))
+
+
+def test_installed_analyzer_plugin_is_selectable(monkeypatch):
+    class PluginAnalyzer(FakeAnalyzer):
+        max_batch_size = 8
+        provenance = AnalyzerVersion("camelbert", "test-model", "v1")
+
+    class Plugin:
+        def load(self):
+            return lambda settings: PluginAnalyzer()
+
+    def find_plugins(*, group, name):
+        assert group == "sada.sentiment_analyzers"
+        return [Plugin()] if name == "camelbert" else []
+
+    monkeypatch.setattr("analysis.factory.entry_points", find_plugins)
+    analyzer = create_analyzer(Settings(llm_provider="camelbert", _env_file=None))
+    assert analyze_batch(analyzer, [Review(id=1, text="جيد")])[0].aspects is None

@@ -7,6 +7,7 @@ class Settings(BaseSettings):
     database_url: str = "postgresql+psycopg://sada:sada@localhost:5433/sada"
     redis_url: str = "redis://localhost:6379/0"
     llm_provider: str = "anthropic"
+    absa_model: str = ""
     anthropic_api_key: str = ""
     openai_api_key: str = ""
 

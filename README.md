@@ -57,3 +57,29 @@ duplicate and rejected rows; invalid files are rejected before insertion.
 This local API has no authentication; do not expose it publicly or upload sensitive data
 without access controls. Imported reviews are **not yet queued or analyzed**; the Redis
 Streams and analysis workers are separate Week 2 work.
+
+## Sentiment analysis
+
+The initial analyzer uses Anthropic structured outputs. Set `LLM_PROVIDER=anthropic`,
+`ABSA_MODEL` to a supported Anthropic model, and `ANTHROPIC_API_KEY` in `.env`.
+Rebuild the stack with `make up`, apply `make migrate`, and explicitly select review IDs:
+
+```bash
+docker compose -f infra/docker-compose.yml exec api \
+	python -m analysis.run --review-id 1 --review-id 2
+```
+
+This sends the selected review text and IDs to Anthropic and may incur API charges.
+Review text can contain personal information: use real data only with appropriate
+authorization and after reviewing the provider's data-handling terms. No analysis is
+performed automatically. A batch contains at most 20 reviews; rerunning the same
+analyzer, model and prompt version skips previously analyzed reviews. Results and
+supporting exact review excerpts are stored in `review_analysis` and `review_aspects`.
+
+The shared `SentimentAnalyzer` protocol in `analysis/absa.py` separates analysis from
+storage and declares model capabilities. To add an analyzer, implement that protocol
+and install a trusted package exposing a `sada.sentiment_analyzers` entry point named for
+the `LLM_PROVIDER` value. Its callable receives the application settings and returns an
+analyzer. An overall-only classifier must report `aspects=None`, not an empty list.
+CAMeLBERT is not installed or implemented. Redis Streams integration, embeddings, and
+accuracy evaluation are future work.
