@@ -11,6 +11,13 @@ class Settings(BaseSettings):
     anthropic_api_key: str = ""
     gemini_api_key: str = ""
     openai_api_key: str = ""
+    analysis_stream: str = "sada:analyze"
+    analysis_dead_letter_stream: str = "sada:analyze:dead-letter"
+    analysis_consumer_group: str = "sada-analysis-workers"
+    analysis_batch_size: int = 20
+    analysis_max_attempts: int = 5
+    analysis_claim_idle_ms: int = 60000
+    outbox_dispatch_batch_size: int = 100
 
 
 settings = Settings()

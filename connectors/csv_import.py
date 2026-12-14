@@ -12,6 +12,8 @@ from openpyxl import load_workbook
 from openpyxl.utils.exceptions import InvalidFileException
 from sqlalchemy import Connection, text
 
+from core.queue import enqueue_review_analysis
+
 MAX_FILE_BYTES = 5 * 1024 * 1024
 MAX_ROWS = 10000
 MAX_COLUMNS = 100
@@ -203,7 +205,7 @@ def import_rows(
         ),
         {"kind": source},
     ).scalar_one()
-    result = {"inserted": 0, "duplicates": 0, "rejected": 0, "errors": []}
+    result = {"inserted": 0, "queued": 0, "duplicates": 0, "rejected": 0, "errors": []}
     for row_number, row in rows:
         try:
             normalized = normalize_row(row, mapping, branch_id, source, hash_key)
@@ -213,7 +215,7 @@ def import_rows(
             continue
         normalized["source_id"] = source_id
         normalized["rating_scale"] = "1-5" if normalized["rating"] is not None else None
-        inserted = connection.execute(
+        inserted_id = connection.execute(
             text(
                 "INSERT INTO reviews (branch_id, source_id, external_id, content_hash, "
                 "author_hash, rating, rating_raw, rating_scale, text, created_at) "
@@ -223,8 +225,10 @@ def import_rows(
             ),
             normalized,
         ).scalar_one_or_none()
-        if inserted is not None:
+        if inserted_id is not None:
+            enqueue_review_analysis(connection, inserted_id, normalized["content_hash"])
             result["inserted"] += 1
+            result["queued"] += 1
             continue
         matches = connection.execute(
             text(

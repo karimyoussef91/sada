@@ -99,6 +99,7 @@ def database():
 
 def test_import_is_idempotent_and_reports_conflicts(database):
     connection, branch = database
+    before_outbox = connection.execute(text("SELECT count(*) FROM analysis_outbox")).scalar_one()
     rows = [
         (
             2,
@@ -113,8 +114,18 @@ def test_import_is_idempotent_and_reports_conflicts(database):
     ]
     first = import_rows(connection, rows, branch, "import_test", {}, "key")
     assert (first["inserted"], first["rejected"]) == (1, 1)
+    assert first["queued"] == 1
+    assert (
+        connection.execute(text("SELECT count(*) FROM analysis_outbox")).scalar_one()
+        == before_outbox + 1
+    )
     again = import_rows(connection, rows, branch, "import_test", {}, "key")
     assert (again["duplicates"], again["rejected"]) == (1, 1)
+    assert again["queued"] == 0
+    assert (
+        connection.execute(text("SELECT count(*) FROM analysis_outbox")).scalar_one()
+        == before_outbox + 1
+    )
     changed = [(2, {**rows[0][1], "text": "different"})]
     result = import_rows(connection, changed, branch, "import_test", {}, "key")
     assert result["rejected"] == 1
