@@ -9,6 +9,7 @@ class Settings(BaseSettings):
     llm_provider: str = "anthropic"
     absa_model: str = ""
     anthropic_api_key: str = ""
+    gemini_api_key: str = ""
     openai_api_key: str = ""
 
 

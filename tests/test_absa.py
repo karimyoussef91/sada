@@ -1,4 +1,5 @@
 import json
+from types import SimpleNamespace
 
 import anthropic
 import httpx2
@@ -15,6 +16,7 @@ from analysis.absa import (
 )
 from analysis.anthropic_analyzer import AnthropicAnalyzer
 from analysis.factory import create_analyzer
+from analysis.gemini_analyzer import GeminiAnalyzer
 from core.settings import Settings
 
 
@@ -130,6 +132,59 @@ def test_anthropic_requires_explicit_model_and_key():
         AnthropicAnalyzer(model="test")
     with pytest.raises(ValueError, match="Unsupported"):
         create_analyzer(Settings(llm_provider="unsupported", _env_file=None))
+
+
+def test_gemini_adapter_uses_structured_json_without_network():
+    expected = {
+        "reviews": [
+            {
+                "review_id": 1,
+                "overall_sentiment": "mixed",
+                "aspects": [
+                    {
+                        "aspect": "taste",
+                        "polarity": "positive",
+                        "intensity": 2,
+                        "evidence_span": "الأكل ممتاز",
+                    },
+                    {
+                        "aspect": "delivery",
+                        "polarity": "negative",
+                        "intensity": 2,
+                        "evidence_span": "التوصيل متأخر",
+                    },
+                ],
+                "dialect": "egyptian",
+                "is_sarcastic": False,
+                "summary_ar": "الطعام جيد والتوصيل متأخر",
+            }
+        ]
+    }
+
+    class Models:
+        def generate_content(self, *, model, contents, config):
+            assert model == "gemini-test"
+            assert config["response_mime_type"] == "application/json"
+            assert config["system_instruction"]
+            assert json.loads(contents[0]["parts"][0]["text"])[0]["id"] == 1
+            return SimpleNamespace(text=json.dumps(expected, ensure_ascii=False))
+
+    analyzer = GeminiAnalyzer(model="gemini-test", client=SimpleNamespace(models=Models()))
+    result = analyze_batch(analyzer, [Review(id=1, text="الأكل ممتاز بس التوصيل متأخر")])
+    assert [aspect.aspect for aspect in result[0].aspects] == ["taste", "delivery"]
+
+
+def test_gemini_requires_explicit_model_and_key():
+    with pytest.raises(ValueError, match="ABSA_MODEL"):
+        GeminiAnalyzer(model="")
+    with pytest.raises(ValueError, match="GEMINI_API_KEY"):
+        GeminiAnalyzer(model="gemini-test")
+    factory = create_analyzer(
+        Settings(
+            llm_provider="gemini", absa_model="gemini-test", gemini_api_key="test", _env_file=None
+        )
+    )
+    assert factory.provenance.analyzer == "gemini"
 
 
 def test_installed_analyzer_plugin_is_selectable(monkeypatch):

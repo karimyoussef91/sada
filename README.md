@@ -60,8 +60,9 @@ Streams and analysis workers are separate Week 2 work.
 
 ## Sentiment analysis
 
-The initial analyzer uses Anthropic structured outputs. Set `LLM_PROVIDER=anthropic`,
-`ABSA_MODEL` to a supported Anthropic model, and `ANTHROPIC_API_KEY` in `.env`.
+The initial analyzer supports Anthropic and Gemini through the same interface.
+For Anthropic, set `LLM_PROVIDER=anthropic`, `ABSA_MODEL` to a supported Anthropic model,
+and `ANTHROPIC_API_KEY` in `.env`.
 Rebuild the stack with `make up`, apply `make migrate`, and explicitly select review IDs:
 
 ```bash
@@ -69,7 +70,11 @@ docker compose -f infra/docker-compose.yml exec api \
 	python -m analysis.run --review-id 1 --review-id 2
 ```
 
-This sends the selected review text and IDs to Anthropic and may incur API charges.
+For Gemini, set `LLM_PROVIDER=gemini`, `ABSA_MODEL` to an available Gemini model,
+and `GEMINI_API_KEY` in `.env`. Obtain the key from Google AI Studio and verify the
+account's current free-tier limits before running live tests.
+
+This sends the selected review text and IDs to the configured provider and may incur API charges.
 Review text can contain personal information: use real data only with appropriate
 authorization and after reviewing the provider's data-handling terms. No analysis is
 performed automatically. A batch contains at most 20 reviews; rerunning the same
