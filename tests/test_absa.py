@@ -2,8 +2,10 @@ import json
 from types import SimpleNamespace
 
 import anthropic
+import httpx
 import httpx2
 import pytest
+from google import genai
 from pydantic import ValidationError
 
 from analysis.absa import (
@@ -185,6 +187,55 @@ def test_gemini_requires_explicit_model_and_key():
         )
     )
     assert factory.provenance.analyzer == "gemini"
+
+
+def test_gemini_sdk_serializes_json_schema_without_network():
+    expected = {
+        "reviews": [
+            {
+                "review_id": 1,
+                "overall_sentiment": "positive",
+                "aspects": [
+                    {
+                        "aspect": "taste",
+                        "polarity": "positive",
+                        "intensity": 2,
+                        "evidence_span": "good food",
+                    }
+                ],
+                "dialect": "unknown",
+                "is_sarcastic": False,
+                "summary_ar": "الطعام جيد",
+            }
+        ]
+    }
+
+    def handle(request):
+        payload = json.loads(request.content)
+        generation_config = payload["generationConfig"]
+        assert "responseSchema" not in generation_config
+        schema = generation_config["responseJsonSchema"]
+        assert schema["additionalProperties"] is False
+        assert "reviews" in schema["properties"]
+        return httpx.Response(
+            200,
+            json={
+                "candidates": [
+                    {
+                        "content": {"role": "model", "parts": [{"text": json.dumps(expected)}]},
+                        "finishReason": "STOP",
+                    }
+                ]
+            },
+        )
+
+    client = genai.Client(
+        api_key="test-key",
+        http_options={"client_args": {"transport": httpx.MockTransport(handle)}},
+    )
+    analyzer = GeminiAnalyzer(model="gemini-test", client=client)
+    result = analyze_batch(analyzer, [Review(id=1, text="good food")])
+    assert result[0].aspects[0].evidence_span == "good food"
 
 
 def test_installed_analyzer_plugin_is_selectable(monkeypatch):

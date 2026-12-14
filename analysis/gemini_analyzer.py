@@ -68,7 +68,7 @@ class GeminiAnalyzer:
             config={
                 "system_instruction": PROMPT,
                 "response_mime_type": "application/json",
-                "response_schema": GeminiBatch,
+                "response_json_schema": GeminiBatch.model_json_schema(),
                 "max_output_tokens": 8192,
             },
         )
