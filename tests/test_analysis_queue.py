@@ -1,5 +1,7 @@
 import uuid
+from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
+from threading import Barrier
 
 import pytest
 from sqlalchemy import text
@@ -129,6 +131,85 @@ def test_consumer_group_assigns_messages_to_distinct_consumers(stream_names):
     second = redis_client.xreadgroup(group, "worker-b", {stream: ">"}, count=1)[0][1]
     assert first[0][0] != second[0][0]
     assert first[0][1][b"review_id"] != second[0][1][b"review_id"]
+
+
+def test_workers_analyze_multiple_reviews_concurrently(stored_review, stream_names):
+    review_id, content_hash = stored_review
+    stream, dead, group = stream_names
+    redis_client = get_redis()
+    engine = get_engine()
+    barrier = Barrier(2, timeout=10)
+    extra_ids = []
+
+    class ConcurrentAnalyzer(FakeAnalyzer):
+        def analyze(self, reviews):
+            barrier.wait()
+            return super().analyze(reviews)
+
+    analyzer = ConcurrentAnalyzer()
+    try:
+        with engine.begin() as conn:
+            for index in range(3):
+                extra_id = conn.execute(
+                    text(
+                        "INSERT INTO reviews (branch_id, source_id, external_id, text, "
+                        "created_at, content_hash) SELECT branch_id, source_id, :external_id, "
+                        "text, now(), :content_hash FROM reviews WHERE id = :id RETURNING id"
+                    ),
+                    {
+                        "id": review_id,
+                        "external_id": f"parallel-{index}",
+                        "content_hash": f"{content_hash}-{index}",
+                    },
+                ).scalar_one()
+                extra_ids.append(extra_id)
+
+        jobs = [(review_id, content_hash)] + [
+            (extra_id, f"{content_hash}-{index}") for index, extra_id in enumerate(extra_ids)
+        ]
+        ensure_consumer_group(redis_client, stream, group)
+        for job_id, job_hash in jobs:
+            redis_client.xadd(
+                stream,
+                {"event_type": ANALYSIS_EVENT, "review_id": str(job_id), "content_hash": job_hash},
+            )
+
+        def consume(consumer):
+            deliveries = redis_client.xreadgroup(group, consumer, {stream: ">"}, count=2)
+            entries = deliveries[0][1] if deliveries else []
+            result = process_messages(
+                engine,
+                redis_client,
+                analyzer,
+                entries,
+                stream=stream,
+                group=group,
+                dead_letter_stream=dead,
+                max_attempts=3,
+            )
+            return entries, result
+
+        with ThreadPoolExecutor(max_workers=2) as executor:
+            futures = [executor.submit(consume, consumer) for consumer in ("worker-a", "worker-b")]
+            worker_results = [future.result(timeout=15) for future in futures]
+
+        assert [len(entries) for entries, _ in worker_results] == [2, 2]
+        assert all(result["analyzed"] == 2 for _, result in worker_results)
+        assert redis_client.xpending(stream, group)["pending"] == 0
+        assert redis_client.xlen(dead) == 0
+        with engine.connect() as conn:
+            saved = conn.execute(
+                text(
+                    "SELECT review_id, count(*) FROM review_analysis "
+                    "WHERE review_id = ANY(:ids) AND analyzer = 'fake' GROUP BY review_id"
+                ),
+                {"ids": [job_id for job_id, _ in jobs]},
+            ).all()
+        assert dict(saved) == {job_id: 1 for job_id, _ in jobs}
+    finally:
+        if extra_ids:
+            with engine.begin() as conn:
+                conn.execute(text("DELETE FROM reviews WHERE id = ANY(:ids)"), {"ids": extra_ids})
 
 
 def test_outbox_publish_failure_records_bounded_retry():
