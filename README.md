@@ -93,3 +93,75 @@ the `LLM_PROVIDER` value. Its callable receives the application settings and ret
 analyzer. An overall-only classifier must report `aspects=None`, not an empty list.
 CAMeLBERT is not installed or implemented. Source-specific ingestion workers, benchmark,
 embeddings, investigation agent, and accuracy evaluation remain future work.
+
+## Testing Analyzer Workflow
+
+This smoke test uploads one fictional review, lets the Redis worker analyze it, and reads
+the stored sentiment. It sends a request to the configured LLM provider and may consume
+API quota. Keep the test to one review when minimizing usage.
+
+1. In the project-root `.env` on the host, configure a provider and model available to
+	your account. For Gemini:
+
+	```dotenv
+	LLM_PROVIDER=gemini
+	ABSA_MODEL=<available-gemini-model-id>
+	GEMINI_API_KEY=<your-key>
+	```
+
+	For Anthropic, use `LLM_PROVIDER=anthropic`, an available Anthropic model in
+	`ABSA_MODEL`, and `ANTHROPIC_API_KEY`. Keep the key private and out of Git.
+
+2. From a host terminal in the project root, start the services, apply migrations, and
+	ensure the demo branches exist:
+
+	```bash
+	make demo
+	```
+
+	The seed loader does not enqueue its reviews for analysis.
+
+3. Find the branch ID for Maadi:
+
+	```bash
+	docker compose -f infra/docker-compose.yml exec -T db \
+	  psql -U sada -d sada -Atc "SELECT id FROM branches WHERE name = 'Maadi' LIMIT 1;"
+	```
+
+4. Upload the one-row fictional CSV from the project root, replacing `BRANCH_ID` with
+	the value from step 3:
+
+	```bash
+	curl -sS -X POST http://localhost:8000/imports/reviews \
+	  -F 'file=@data/examples/review_one.csv' \
+	  -F 'branch_id=BRANCH_ID' \
+	  -F 'source=csv'
+	```
+
+	A new review should report `inserted: 1` and `queued: 1`. Re-uploading the same file
+	is deduplicated and does not enqueue another analysis job.
+
+5. Follow the worker logs and look for `published: 1` and `analyzed: 1`:
+
+	```bash
+	docker compose -f infra/docker-compose.yml logs --tail=50 worker
+	```
+
+6. Query the analysis and its per-aspect evidence:
+
+	```bash
+	docker compose -f infra/docker-compose.yml exec -T db psql -U sada -d sada -c "
+	  SELECT r.id, a.model, a.overall_sentiment, a.dialect, a.is_sarcastic,
+				p.aspect, p.polarity, p.intensity, p.evidence_span
+	  FROM reviews r
+	  JOIN sources s ON s.id = r.source_id
+	  JOIN review_analysis a ON a.review_id = r.id
+	  LEFT JOIN review_aspects p ON p.analysis_id = a.id
+	  WHERE s.kind = 'csv'
+		 AND r.text = 'الأكل لذيذ والتوصيل بطيء'
+	  ORDER BY a.created_at DESC, p.aspect;"
+	```
+
+	Check that every evidence span is an exact substring of the review. The analysis
+	command-line tool remains available for explicitly selected reviews, but it bypasses
+	the queue and therefore does not test this end-to-end workflow.
