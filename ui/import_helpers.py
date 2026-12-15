@@ -33,16 +33,30 @@ def create_branch(
     city: str,
     lat: float | None = None,
     lng: float | None = None,
+    google_place_id: str | None = None,
 ) -> dict:
+    payload = {
+        "brand_id": brand_id,
+        "name": name,
+        "city": city,
+        "lat": lat,
+        "lng": lng,
+    }
+    if google_place_id:
+        payload["google_place_id"] = google_place_id
     response = httpx.post(
         f"{api_url.rstrip('/')}/branches",
-        json={
-            "brand_id": brand_id,
-            "name": name,
-            "city": city,
-            "lat": lat,
-            "lng": lng,
-        },
+        json=payload,
+        timeout=10,
+    )
+    response.raise_for_status()
+    return response.json()
+
+
+def set_google_maps_place_id(api_url: str, *, branch_id: int, place_id: str) -> dict:
+    response = httpx.put(
+        f"{api_url.rstrip('/')}/branches/{branch_id}/google-maps/place-id",
+        json={"place_id": place_id},
         timeout=10,
     )
     response.raise_for_status()
@@ -81,13 +95,12 @@ def collect_google_maps_reviews(
     api_url: str,
     *,
     branch_id: int,
-    place_id: str,
     max_pages: int,
     language: str = "ar",
 ) -> dict:
     response = httpx.post(
         f"{api_url.rstrip('/')}/branches/{branch_id}/google-maps/reviews/collect",
-        json={"place_id": place_id, "max_pages": max_pages, "language": language},
+        json={"max_pages": max_pages, "language": language},
         timeout=120,
     )
     response.raise_for_status()

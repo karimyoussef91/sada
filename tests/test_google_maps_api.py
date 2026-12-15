@@ -44,8 +44,19 @@ def google_maps_api(monkeypatch):
 
 def test_branch_list_and_google_maps_collection_enqueue_new_reviews(google_maps_api, monkeypatch):
     client, connection, branch_id = google_maps_api
+    requested_place_ids = []
+    searched_branches = []
 
-    def provider(*args, **kwargs):
+    def search_place(business_name, branch_name, city, *args, **kwargs):
+        searched_branches.append((business_name, branch_name, city))
+        return {
+            "place_id": "ChIJexample123",
+            "title": "Cafe",
+            "address": "Downtown, Cairo",
+        }
+
+    def provider(place_id, *args, **kwargs):
+        requested_place_ids.append(place_id)
         return (
             {"title": "Cafe"},
             [
@@ -61,24 +72,36 @@ def test_branch_list_and_google_maps_collection_enqueue_new_reviews(google_maps_
             ],
         )
 
+    monkeypatch.setattr(api.main, "search_google_maps_place", search_place)
     monkeypatch.setattr(api.main, "fetch_google_maps_reviews", provider)
 
     branches = client.get("/branches")
     assert branches.status_code == 200
     branch = next(item for item in branches.json()["items"] if item["id"] == branch_id)
     assert branch["name"] == "test"
+    assert branch["google_place_id"] is None
 
     before_outbox = connection.execute(text("SELECT count(*) FROM analysis_outbox")).scalar_one()
-    payload = {"place_id": "ChIJexample123", "max_pages": 2, "language": "ar"}
+    payload = {"max_pages": 2, "language": "ar"}
     first = client.post(f"/branches/{branch_id}/google-maps/reviews/collect", json=payload)
     assert first.status_code == 200
+    assert first.json()["place_id"] == "ChIJexample123"
+    assert first.json()["place_resolution"] == "searched"
+    assert first.json()["place_address"] == "Downtown, Cairo"
+    assert requested_place_ids == ["ChIJexample123"]
+    assert len(searched_branches) == 1
+    assert searched_branches[0][0].startswith("google-maps-test-")
+    assert searched_branches[0][1:] == ("test", "Cairo")
     assert first.json()["place_name"] == "Cafe"
     assert first.json()["provider_reviews"] == 1
     assert (first.json()["inserted"], first.json()["queued"]) == (1, 1)
 
     second = client.post(f"/branches/{branch_id}/google-maps/reviews/collect", json=payload)
     assert second.status_code == 200
+    assert second.json()["place_resolution"] == "saved_or_explicit"
     assert (second.json()["duplicates"], second.json()["queued"]) == (1, 0)
+    assert len(searched_branches) == 1
+    assert requested_place_ids == ["ChIJexample123", "ChIJexample123"]
     assert connection.execute(text("SELECT count(*) FROM analysis_outbox")).scalar_one() == (
         before_outbox + 1
     )
@@ -93,6 +116,28 @@ def test_branch_list_and_google_maps_collection_enqueue_new_reviews(google_maps_
     assert stored.text == "Great food"
     assert stored.raw_payload == {}
     assert stored.author_hash is None
+
+
+def test_google_maps_collection_reports_when_search_finds_no_place(google_maps_api, monkeypatch):
+    client, _, branch_id = google_maps_api
+    reviews_called = False
+
+    def no_match(*args, **kwargs):
+        raise GoogleMapsProviderError("No Google Maps business matched the branch details")
+
+    def fail_review_fetch(*args, **kwargs):
+        nonlocal reviews_called
+        reviews_called = True
+        raise AssertionError("reviews must not be fetched when place search finds no match")
+
+    monkeypatch.setattr(api.main, "search_google_maps_place", no_match)
+    monkeypatch.setattr(api.main, "fetch_google_maps_reviews", fail_review_fetch)
+    response = client.post(
+        f"/branches/{branch_id}/google-maps/reviews/collect", json={"max_pages": 1}
+    )
+    assert response.status_code == 502
+    assert response.json()["detail"] == "No Google Maps business matched the branch details"
+    assert not reviews_called
 
 
 def test_google_maps_collection_requires_key_and_valid_branch(monkeypatch):

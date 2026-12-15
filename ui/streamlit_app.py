@@ -27,8 +27,10 @@ except Exception as exc:
 st.header("Businesses and branches")
 try:
     brands = get_brands(API_URL)
+    branches = get_branches(API_URL)
 except httpx.HTTPError as exc:
     brands = []
+    branches = []
     st.error(f"Could not load businesses: {exc}")
 
 with st.expander("Create a business or branch"):
@@ -86,11 +88,6 @@ with st.expander("Create a business or branch"):
         st.info("Create a business before adding a branch.")
 
 st.header("Google Maps reviews")
-try:
-    branches = get_branches(API_URL)
-except httpx.HTTPError as exc:
-    branches = []
-    st.error(f"Could not load branches: {exc}")
 
 if not branches:
     st.info("Create a branch before collecting reviews.")
@@ -101,35 +98,33 @@ else:
             branches,
             format_func=lambda item: f"{item['brand']} · {item['name']} ({item['city']})",
         )
-        place_id = st.text_input("Google Place ID")
         max_pages = st.slider(
             "Review pages",
             min_value=1,
             max_value=5,
             value=1,
-            help="Each page can return up to 60 reviews. Each page uses a provider request.",
+            help=(
+                "First collection uses one place-search request; each review page uses one "
+                "request and can return up to 60 reviews."
+            ),
         )
         collect_submitted = st.form_submit_button("Collect Google Maps reviews")
 
     if collect_submitted:
-        if not place_id.strip():
-            st.warning("Enter a Google Place ID.")
+        try:
+            result = collect_google_maps_reviews(
+                API_URL,
+                branch_id=branch["id"],
+                max_pages=max_pages,
+            )
+        except httpx.HTTPStatusError as exc:
+            detail = exc.response.json().get("detail", "Collection failed")
+            st.error(str(detail))
+        except httpx.HTTPError as exc:
+            st.error(f"Could not reach the API: {exc}")
         else:
-            try:
-                result = collect_google_maps_reviews(
-                    API_URL,
-                    branch_id=branch["id"],
-                    place_id=place_id.strip(),
-                    max_pages=max_pages,
-                )
-            except httpx.HTTPStatusError as exc:
-                detail = exc.response.json().get("detail", "Collection failed")
-                st.error(str(detail))
-            except httpx.HTTPError as exc:
-                st.error(f"Could not reach the API: {exc}")
-            else:
-                st.success("Google Maps collection completed")
-                st.json(result)
+            st.success("Google Maps collection completed")
+            st.json(result)
 
 st.header("Import reviews")
 with st.form("review-import"):

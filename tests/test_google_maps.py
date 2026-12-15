@@ -5,7 +5,44 @@ from connectors.google_maps import (
     MAX_REVIEW_PAGES,
     GoogleMapsProviderError,
     fetch_google_maps_reviews,
+    search_google_maps_place,
 )
+
+
+def test_search_google_maps_place_uses_business_branch_and_city():
+    def handler(request):
+        assert request.url.params["engine"] == "google_maps"
+        assert request.url.params["q"] == "Cafe Downtown Cairo"
+        return httpx.Response(
+            200,
+            json={
+                "local_results": [
+                    {
+                        "place_id": "ChIJexample123",
+                        "title": "Cafe Downtown",
+                        "address": "Downtown, Cairo",
+                    }
+                ]
+            },
+        )
+
+    with httpx.Client(transport=httpx.MockTransport(handler)) as client:
+        result = search_google_maps_place("Cafe", "Downtown", "Cairo", "test-key", client=client)
+
+    assert result == {
+        "place_id": "ChIJexample123",
+        "title": "Cafe Downtown",
+        "address": "Downtown, Cairo",
+    }
+
+
+def test_search_google_maps_place_sanitizes_no_match_error():
+    def handler(request):
+        return httpx.Response(200, json={"local_results": []})
+
+    with httpx.Client(transport=httpx.MockTransport(handler)) as client:
+        with pytest.raises(GoogleMapsProviderError, match="No Google Maps business matched"):
+            search_google_maps_place("Cafe", "Downtown", "Cairo", "test-key", client=client)
 
 
 def test_fetch_google_maps_reviews_paginates_and_omits_reviewer_names():

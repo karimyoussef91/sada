@@ -49,6 +49,7 @@ def test_create_brand_and_branch_and_list_them(business_api):
             "city": "Cairo",
             "lat": 30.0444,
             "lng": 31.2357,
+            "google_place_id": "ChIJbranch123",
         },
     )
     assert created_branch.status_code == 201
@@ -60,6 +61,7 @@ def test_create_brand_and_branch_and_list_them(business_api):
         "city": "Cairo",
         "lat": 30.0444,
         "lng": 31.2357,
+        "google_place_id": "ChIJbranch123",
     }
     listed_branch = next(
         item for item in client.get("/branches").json()["items"] if item["id"] == branch["id"]
@@ -69,6 +71,7 @@ def test_create_brand_and_branch_and_list_them(business_api):
         "brand": brand_name,
         "name": "Downtown",
         "city": "Cairo",
+        "google_place_id": "ChIJbranch123",
     }
     assert (
         connection.execute(

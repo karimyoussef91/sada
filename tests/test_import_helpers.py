@@ -6,6 +6,7 @@ from ui.import_helpers import (
     create_brand,
     get_branches,
     get_brands,
+    set_google_maps_place_id,
     upload_review_file,
 )
 
@@ -66,6 +67,22 @@ def test_create_branch_posts_parent_and_location():
     )
 
 
+def test_set_google_maps_place_id_links_place_to_branch():
+    response = Mock()
+    response.raise_for_status.return_value = None
+    response.json.return_value = {"branch_id": 12, "google_place_id": "ChIJexample123"}
+
+    with patch("ui.import_helpers.httpx.put", return_value=response) as put:
+        result = set_google_maps_place_id("http://api/", branch_id=12, place_id="ChIJexample123")
+
+    assert result["branch_id"] == 12
+    put.assert_called_once_with(
+        "http://api/branches/12/google-maps/place-id",
+        json={"place_id": "ChIJexample123"},
+        timeout=10,
+    )
+
+
 def test_collect_google_maps_reviews_posts_branch_place_and_page_limit():
     response = Mock()
     response.raise_for_status.return_value = None
@@ -75,14 +92,13 @@ def test_collect_google_maps_reviews_posts_branch_place_and_page_limit():
         result = collect_google_maps_reviews(
             "http://api/",
             branch_id=4,
-            place_id="ChIJexample123",
             max_pages=2,
         )
 
     assert result == {"inserted": 3, "queued": 3}
     post.assert_called_once_with(
         "http://api/branches/4/google-maps/reviews/collect",
-        json={"place_id": "ChIJexample123", "max_pages": 2, "language": "ar"},
+        json={"max_pages": 2, "language": "ar"},
         timeout=120,
     )
 

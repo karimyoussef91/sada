@@ -11,6 +11,54 @@ class GoogleMapsProviderError(ValueError):
     pass
 
 
+def search_google_maps_place(
+    business_name: str,
+    branch_name: str,
+    city: str,
+    api_key: str,
+    *,
+    language: str = "ar",
+    client: httpx.Client | None = None,
+) -> dict:
+    query = " ".join(part.strip() for part in (business_name, branch_name, city) if part.strip())
+    if not query:
+        raise ValueError("Business name, branch name, and city are required")
+
+    owns_client = client is None
+    session = client or httpx.Client(timeout=20)
+    try:
+        try:
+            response = session.get(
+                SERPAPI_ENDPOINT,
+                params={
+                    "engine": "google_maps",
+                    "type": "search",
+                    "q": query,
+                    "api_key": api_key,
+                    "hl": language,
+                },
+            )
+            response.raise_for_status()
+            payload = response.json()
+        except (httpx.HTTPError, ValueError) as exc:
+            raise GoogleMapsProviderError("Google Maps place search failed") from exc
+        if not isinstance(payload, Mapping) or payload.get("error"):
+            raise GoogleMapsProviderError("Google Maps place search failed")
+
+        for result in payload.get("local_results", []):
+            if not isinstance(result, Mapping) or not result.get("place_id"):
+                continue
+            return {
+                "place_id": result["place_id"],
+                "title": result.get("title"),
+                "address": result.get("address"),
+            }
+        raise GoogleMapsProviderError("No Google Maps business matched the branch details")
+    finally:
+        if owns_client:
+            session.close()
+
+
 def fetch_google_maps_reviews(
     place_id: str,
     api_key: str,

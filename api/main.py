@@ -10,7 +10,11 @@ from sqlalchemy import text
 from starlette.concurrency import run_in_threadpool
 
 from connectors.csv_import import MAX_FILE_BYTES, ImportFileError, import_rows, read_csv, read_excel
-from connectors.google_maps import GoogleMapsProviderError, fetch_google_maps_reviews
+from connectors.google_maps import (
+    GoogleMapsProviderError,
+    fetch_google_maps_reviews,
+    search_google_maps_place,
+)
 from core.clients import get_engine, get_redis
 from core.settings import settings
 
@@ -36,6 +40,7 @@ class BranchCreateRequest(BaseModel):
     city: str = Field(min_length=1, max_length=120)
     lat: float | None = Field(default=None, ge=-90, le=90)
     lng: float | None = Field(default=None, ge=-180, le=180)
+    google_place_id: str | None = Field(default=None, min_length=5, max_length=200)
 
     @field_validator("name", "city")
     @classmethod
@@ -45,11 +50,43 @@ class BranchCreateRequest(BaseModel):
             raise ValueError("Branch name and city must not be blank")
         return value
 
+    @field_validator("google_place_id")
+    @classmethod
+    def clean_google_place_id(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        value = value.strip()
+        if not value:
+            raise ValueError("Google Place ID must not be blank")
+        return value
+
+
+class GooglePlaceIdRequest(BaseModel):
+    place_id: str = Field(min_length=5, max_length=200)
+
+    @field_validator("place_id")
+    @classmethod
+    def clean_place_id(cls, value: str) -> str:
+        value = value.strip()
+        if not value:
+            raise ValueError("Google Place ID must not be blank")
+        return value
+
 
 class GoogleMapsCollectionRequest(BaseModel):
-    place_id: str = Field(min_length=5, max_length=200)
+    place_id: str | None = Field(default=None, min_length=5, max_length=200)
     max_pages: int = Field(default=1, ge=1, le=5)
     language: str = Field(default="ar", min_length=2, max_length=10)
+
+    @field_validator("place_id")
+    @classmethod
+    def clean_place_id(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        value = value.strip()
+        if not value:
+            raise ValueError("Google Place ID must not be blank")
+        return value
 
 
 @app.get("/brands")
@@ -87,8 +124,13 @@ def get_branches() -> dict:
     with get_engine().connect() as connection:
         rows = connection.execute(
             text(
-                "SELECT b.id, brand.name AS brand, b.name, b.city "
+                "SELECT b.id, brand.name AS brand, b.name, b.city, "
+                "branch_source.external_ref AS google_place_id "
                 "FROM branches b JOIN brands brand ON brand.id = b.brand_id "
+                "LEFT JOIN sources google_source ON google_source.kind = 'google_maps' "
+                "LEFT JOIN branch_sources branch_source "
+                "ON branch_source.branch_id = b.id "
+                "AND branch_source.source_id = google_source.id "
                 "ORDER BY brand.name, b.city, b.name, b.id"
             )
         ).mappings()
@@ -111,14 +153,46 @@ def create_branch(request: BranchCreateRequest) -> dict:
                     "ON CONFLICT (brand_id, name) DO NOTHING "
                     "RETURNING id, brand_id, name, city, lat, lng"
                 ),
-                request.model_dump(),
+                request.model_dump(exclude={"google_place_id"}),
             )
             .mappings()
             .one_or_none()
         )
         if row is None:
             raise HTTPException(409, "Branch already exists for this brand")
-        return dict(row)
+        if request.google_place_id:
+            _save_google_place_id(connection, row["id"], request.google_place_id)
+        return {**dict(row), "google_place_id": request.google_place_id}
+
+
+@app.put("/branches/{branch_id}/google-maps/place-id")
+def set_google_maps_place_id(branch_id: int, request: GooglePlaceIdRequest) -> dict:
+    with get_engine().begin() as connection:
+        branch_exists = connection.execute(
+            text("SELECT 1 FROM branches WHERE id = :id"), {"id": branch_id}
+        ).scalar_one_or_none()
+        if branch_exists is None:
+            raise HTTPException(404, "Branch not found")
+        _save_google_place_id(connection, branch_id, request.place_id)
+    return {"branch_id": branch_id, "google_place_id": request.place_id}
+
+
+def _save_google_place_id(connection, branch_id: int, place_id: str) -> None:
+    source_id = connection.execute(
+        text(
+            "INSERT INTO sources (kind) VALUES ('google_maps') "
+            "ON CONFLICT (kind) DO UPDATE SET kind = EXCLUDED.kind RETURNING id"
+        )
+    ).scalar_one()
+    connection.execute(
+        text(
+            "INSERT INTO branch_sources (branch_id, source_id, external_ref) "
+            "VALUES (:branch_id, :source_id, :place_id) "
+            "ON CONFLICT (branch_id, source_id) "
+            "DO UPDATE SET external_ref = EXCLUDED.external_ref"
+        ),
+        {"branch_id": branch_id, "source_id": source_id, "place_id": place_id},
+    )
 
 
 @app.post("/branches/{branch_id}/google-maps/reviews/collect")
@@ -126,16 +200,44 @@ async def collect_google_maps_reviews(branch_id: int, request: GoogleMapsCollect
     if not settings.serpapi_api_key:
         raise HTTPException(503, "Google Maps collection is not configured")
     with get_engine().connect() as connection:
-        branch_exists = connection.execute(
-            text("SELECT 1 FROM branches WHERE id = :id"), {"id": branch_id}
-        ).scalar_one_or_none()
-    if branch_exists is None:
+        branch = (
+            connection.execute(
+                text(
+                    "SELECT b.id, b.name AS branch_name, b.city, "
+                    "brand.name AS brand_name, "
+                    "branch_source.external_ref AS google_place_id "
+                    "FROM branches b "
+                    "JOIN brands brand ON brand.id = b.brand_id "
+                    "LEFT JOIN sources google_source ON google_source.kind = 'google_maps' "
+                    "LEFT JOIN branch_sources branch_source "
+                    "ON branch_source.branch_id = b.id "
+                    "AND branch_source.source_id = google_source.id "
+                    "WHERE b.id = :id"
+                ),
+                {"id": branch_id},
+            )
+            .mappings()
+            .one_or_none()
+        )
+    if branch is None:
         raise HTTPException(404, "Branch not found")
+    place_id = request.place_id or branch["google_place_id"]
+    resolved_place = None
 
     try:
+        if not place_id:
+            resolved_place = await run_in_threadpool(
+                search_google_maps_place,
+                branch["brand_name"],
+                branch["branch_name"],
+                branch["city"],
+                settings.serpapi_api_key,
+                language=request.language,
+            )
+            place_id = resolved_place["place_id"]
         place_info, rows = await run_in_threadpool(
             fetch_google_maps_reviews,
-            request.place_id,
+            place_id,
             settings.serpapi_api_key,
             max_pages=request.max_pages,
             language=request.language,
@@ -144,14 +246,19 @@ async def collect_google_maps_reviews(branch_id: int, request: GoogleMapsCollect
         raise HTTPException(502, str(exc)) from exc
     try:
         with get_engine().begin() as connection:
+            _save_google_place_id(connection, branch_id, place_id)
             result = import_rows(connection, rows, branch_id, "google_maps", {})
     except ImportFileError as exc:
         raise HTTPException(400, str(exc)) from exc
 
     return {
         "branch_id": branch_id,
-        "place_id": request.place_id,
-        "place_name": (place_info.get("title") or "").strip() or None,
+        "place_id": place_id,
+        "place_name": (
+            (place_info.get("title") or (resolved_place or {}).get("title") or "").strip() or None
+        ),
+        "place_address": (resolved_place or {}).get("address"),
+        "place_resolution": "searched" if resolved_place else "saved_or_explicit",
         "provider_reviews": len(rows),
         **result,
     }
