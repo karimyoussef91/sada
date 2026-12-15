@@ -1,9 +1,10 @@
 import json
 import os
 import re
+from datetime import date
 from typing import Annotated
 
-from fastapi import FastAPI, File, Form, HTTPException, Response, UploadFile, status
+from fastapi import FastAPI, File, Form, HTTPException, Query, Response, UploadFile, status
 from sqlalchemy import text
 from starlette.concurrency import run_in_threadpool
 
@@ -11,6 +12,161 @@ from connectors.csv_import import MAX_FILE_BYTES, ImportFileError, import_rows, 
 from core.clients import get_engine, get_redis
 
 app = FastAPI(title="Sada API", version="0.1.0")
+
+
+def _sentiment_rows(
+    *,
+    branch_id: int | None = None,
+    review_id: int | None = None,
+    analyzer: str | None = None,
+    model: str | None = None,
+    version: str | None = None,
+    aspect: str | None = None,
+    polarity: str | None = None,
+    start_date: date | None = None,
+    end_date: date | None = None,
+    limit: int | None = None,
+    offset: int = 0,
+) -> list[dict]:
+    with get_engine().connect() as connection:
+        if (
+            branch_id is not None
+            and not connection.execute(
+                text("SELECT 1 FROM branches WHERE id = :id"), {"id": branch_id}
+            ).scalar_one_or_none()
+        ):
+            raise HTTPException(404, "Branch not found")
+        page_clause = "" if limit is None else "LIMIT :limit OFFSET :offset"
+        params = {
+            "branch_id": branch_id,
+            "review_id": review_id,
+            "analyzer": analyzer,
+            "model": model,
+            "version": version,
+            "aspect": aspect,
+            "polarity": polarity,
+            "start_date": start_date,
+            "end_date": end_date,
+            "limit": limit,
+            "offset": offset,
+        }
+        rows = connection.execute(
+            text(
+                "WITH selected AS ("
+                " SELECT r.id AS review_id, r.branch_id, s.kind AS source, r.rating, "
+                " r.text, r.created_at AS review_created_at, a.id AS analysis_id, "
+                " a.analyzer, a.model, a.version, a.overall_sentiment, a.dialect, "
+                " a.is_sarcastic, a.summary_ar, a.aspects_supported, a.created_at AS analyzed_at "
+                " FROM reviews r JOIN sources s ON s.id = r.source_id "
+                " JOIN LATERAL (SELECT ra.* FROM review_analysis ra "
+                "   WHERE ra.review_id = r.id "
+                "     AND (CAST(:analyzer AS text) IS NULL OR ra.analyzer = :analyzer) "
+                "     AND (CAST(:model AS text) IS NULL OR ra.model = :model) "
+                "     AND (CAST(:version AS text) IS NULL OR ra.version = :version) "
+                "   ORDER BY ra.created_at DESC, ra.id DESC LIMIT 1) a ON true "
+                " WHERE (CAST(:branch_id AS bigint) IS NULL OR r.branch_id = :branch_id) "
+                "   AND (CAST(:review_id AS bigint) IS NULL OR r.id = :review_id) "
+                "   AND (CAST(:start_date AS date) IS NULL "
+                "     OR r.created_at >= CAST(:start_date AS date)) "
+                "   AND (CAST(:end_date AS date) IS NULL "
+                "     OR r.created_at < CAST(:end_date AS date) + INTERVAL '1 day') "
+                "   AND ((CAST(:aspect AS text) IS NULL AND CAST(:polarity AS text) IS NULL) "
+                "     OR EXISTS (SELECT 1 FROM review_aspects af WHERE af.analysis_id = a.id "
+                "       AND (CAST(:aspect AS text) IS NULL OR af.aspect = :aspect) "
+                "       AND (CAST(:polarity AS text) IS NULL OR af.polarity = :polarity))) "
+                " ORDER BY r.created_at DESC, r.id DESC "
+                f" {page_clause}"
+                ") "
+                "SELECT selected.*, aspect.aspect, aspect.polarity, aspect.intensity, "
+                " aspect.evidence_span "
+                "FROM selected LEFT JOIN review_aspects aspect "
+                " ON aspect.analysis_id = selected.analysis_id "
+                " AND (:aspect IS NULL OR aspect.aspect = :aspect) "
+                " AND (:polarity IS NULL OR aspect.polarity = :polarity) "
+                "ORDER BY selected.review_created_at DESC, selected.review_id DESC, aspect.aspect"
+            ),
+            params,
+        ).mappings()
+
+        reviews: dict[int, dict] = {}
+        for row in rows:
+            review = reviews.get(row["review_id"])
+            if review is None:
+                review = {
+                    "review_id": row["review_id"],
+                    "branch_id": row["branch_id"],
+                    "source": row["source"],
+                    "rating": row["rating"],
+                    "text": row["text"],
+                    "review_created_at": row["review_created_at"],
+                    "analysis": {
+                        "analysis_id": row["analysis_id"],
+                        "analyzer": row["analyzer"],
+                        "model": row["model"],
+                        "version": row["version"],
+                        "analyzed_at": row["analyzed_at"],
+                        "overall_sentiment": row["overall_sentiment"],
+                        "dialect": row["dialect"],
+                        "is_sarcastic": row["is_sarcastic"],
+                        "summary_ar": row["summary_ar"],
+                        "aspects_supported": row["aspects_supported"],
+                        "aspects": [],
+                    },
+                }
+                reviews[row["review_id"]] = review
+            if row["aspect"] is not None:
+                review["analysis"]["aspects"].append(
+                    {
+                        "aspect": row["aspect"],
+                        "polarity": row["polarity"],
+                        "intensity": row["intensity"],
+                        "evidence_span": row["evidence_span"],
+                    }
+                )
+        return list(reviews.values())
+
+
+@app.get("/branches/{branch_id}/sentiment")
+def get_branch_sentiment(
+    branch_id: int,
+    limit: int = Query(default=50, ge=1, le=100),
+    offset: int = Query(default=0, ge=0),
+    analyzer: str | None = None,
+    model: str | None = None,
+    version: str | None = None,
+    aspect: str | None = None,
+    polarity: str | None = None,
+    start_date: date | None = None,
+    end_date: date | None = None,
+) -> dict:
+    if start_date is not None and end_date is not None and end_date < start_date:
+        raise HTTPException(422, "end_date must be on or after start_date")
+    reviews = _sentiment_rows(
+        branch_id=branch_id,
+        analyzer=analyzer,
+        model=model,
+        version=version,
+        aspect=aspect,
+        polarity=polarity,
+        start_date=start_date,
+        end_date=end_date,
+        limit=limit,
+        offset=offset,
+    )
+    return {"branch_id": branch_id, "limit": limit, "offset": offset, "items": reviews}
+
+
+@app.get("/reviews/{review_id}/sentiment")
+def get_review_sentiment(
+    review_id: int,
+    analyzer: str | None = None,
+    model: str | None = None,
+    version: str | None = None,
+) -> dict:
+    review = _sentiment_rows(review_id=review_id, analyzer=analyzer, model=model, version=version)
+    if not review:
+        raise HTTPException(404, "Review or sentiment analysis not found")
+    return review[0]
 
 
 @app.post("/imports/reviews")
