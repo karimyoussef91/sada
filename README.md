@@ -105,6 +105,9 @@ stores the resolved Place ID for later collections. That first run uses one sear
 in addition to the selected review-page requests. Check the returned place name and
 address to confirm the match. If the automatic match is wrong, use the Place ID guide
 above and set an explicit mapping with `PUT /branches/{branch_id}/google-maps/place-id`.
+If the search returns no match, inspect the API logs with
+`docker compose -f infra/docker-compose.yml logs --tail=100 api`. Place-search logs include
+the query and up to five candidate names/addresses, but not the API key or review text.
 New valid reviews are deduplicated and written to the same
 transactional analysis outbox used by CSV imports. The response includes provider review
 count and inserted, duplicate, rejected, and queued counts. Reviewer names are not stored.

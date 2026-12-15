@@ -1,3 +1,5 @@
+import logging
+
 import httpx
 import pytest
 
@@ -55,6 +57,33 @@ def test_search_google_maps_place_sanitizes_no_match_error():
     with httpx.Client(transport=httpx.MockTransport(handler)) as client:
         with pytest.raises(GoogleMapsProviderError, match="No Google Maps business matched"):
             search_google_maps_place("Cafe", "Downtown", "Cairo", "test-key", client=client)
+
+
+def test_search_google_maps_place_logs_safe_provider_diagnostics(caplog):
+    caplog.set_level(logging.INFO, logger="connectors.google_maps")
+
+    def handler(request):
+        return httpx.Response(
+            200,
+            json={
+                "local_results": [
+                    {
+                        "place_id": "ChIJexample123",
+                        "title": "Cafe Downtown",
+                        "address": "Alexandria, Egypt",
+                        "reviews": [{"snippet": "Private customer review"}],
+                    }
+                ]
+            },
+        )
+
+    with httpx.Client(transport=httpx.MockTransport(handler)) as client:
+        search_google_maps_place("Cafe", "Downtown", "Alexandria", "private-api-key", client=client)
+
+    assert "Cafe Downtown Alexandria" in caplog.text
+    assert "Alexandria, Egypt" in caplog.text
+    assert "Private customer review" not in caplog.text
+    assert "private-api-key" not in caplog.text
 
 
 def test_fetch_google_maps_reviews_paginates_and_omits_reviewer_names():

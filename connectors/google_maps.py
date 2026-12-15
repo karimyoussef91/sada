@@ -1,3 +1,4 @@
+import logging
 from collections.abc import Mapping
 
 import httpx
@@ -5,6 +6,7 @@ import httpx
 SERPAPI_ENDPOINT = "https://serpapi.com/search.json"
 MAX_REVIEW_PAGES = 5
 REVIEWS_PER_PAGE = 60
+log = logging.getLogger(__name__)
 
 
 class GoogleMapsProviderError(ValueError):
@@ -31,6 +33,7 @@ def search_google_maps_place(
     query = " ".join(query_parts)
     if not query:
         raise ValueError("Business name, branch name, and city are required")
+    log.info("SerpApi Google Maps place search query=%r language=%s", query, language)
 
     owns_client = client is None
     session = client or httpx.Client(timeout=20)
@@ -53,7 +56,22 @@ def search_google_maps_place(
         if not isinstance(payload, Mapping) or payload.get("error"):
             raise GoogleMapsProviderError("Google Maps place search failed")
 
-        for result in payload.get("local_results", []):
+        results = payload.get("local_results", [])
+        candidates = [
+            {
+                "title": result.get("title"),
+                "address": result.get("address"),
+                "has_place_id": bool(result.get("place_id")),
+            }
+            for result in results[:5]
+            if isinstance(result, Mapping)
+        ]
+        log.info(
+            "SerpApi Google Maps place search results count=%d candidates=%s",
+            len(results),
+            candidates,
+        )
+        for result in results:
             if not isinstance(result, Mapping) or not result.get("place_id"):
                 continue
             return {
