@@ -148,8 +148,10 @@ def normalize_row(
         except InvalidOperation as exc:
             raise ValueError("Rating must be a whole number between 1 and 5") from exc
     author = str(value("author") or "").strip()
-    if author and not hash_key:
-        raise ValueError("Reviewer hashing key is required when author is provided")
+    if author and (not hash_key or len(hash_key.encode("utf-8")) < 32):
+        raise ValueError(
+            "A reviewer hashing key of at least 32 bytes is required when author is provided"
+        )
     author_hash = (
         hmac.new(hash_key.encode(), author.encode(), hashlib.sha256).hexdigest()
         if author and hash_key

@@ -42,10 +42,31 @@ to 5. For different headers, pass a JSON `column_mapping` form field such as
 provided in the `sheet` form field. Limits are 5 MB per file, 10,000 rows, 100 columns,
 and 10,000 characters per cell; spreadsheet formulas are rejected.
 
-If an `author` column is present and nonempty, set `REVIEWER_HASH_KEY` to a strong,
-private, stable secret in `.env` and restart the API before importing. Reviewer names
-are replaced with a keyed hash; other extra columns are not stored. Review text itself
-may contain personal information, and hashes are pseudonymous, not anonymous.
+If an `author` column is present and nonempty, set `REVIEWER_HASH_KEY` to a private,
+stable random secret of at least 32 bytes in `.env` and restart the API before importing.
+Rows containing an author are rejected if the key is missing or too short. Reviewer
+names are replaced with HMAC-SHA-256; raw names and other unmapped columns are not stored,
+and file-import `raw_payload` remains empty. The importer does not log file contents,
+reviewer names, or source rows. Generated external IDs and content hashes are deterministic
+SHA-256 values, so treat them and reviewer HMACs as pseudonymous data, not anonymous data.
+Review text is stored verbatim and is not automatically scrubbed; it may itself contain
+names, contact details, or other personal information.
+
+### Privacy, retention, and risks
+
+Imported review text, reviewer HMACs, derived identifiers, analysis results, evidence
+spans, and queue records remain in the database until an operator deletes the relevant
+data. The MVP has no scheduled expiry or self-service deletion workflow, so retention is
+effectively indefinite unless operators clean up data. Define and enforce a retention
+period and deletion process before production use. Deleting a database or its backups is
+also required to remove retained copies from those systems.
+
+The API has no authentication or business-level access controls; keep it on trusted local
+infrastructure and do not upload sensitive data until access controls are in place.
+When analysis is enabled, review text and review IDs are sent to the configured LLM
+provider; confirm authorization and the provider's data-handling terms first. HMACs are
+pseudonymous, and stable keys should be protected and rotated only with an explicit plan
+for the resulting loss of reviewer-linkage continuity.
 
 Rows without an external ID use their content, timestamp and rating for identity. Without
 an external ID, identical reviews at the same time may be treated as duplicates, while

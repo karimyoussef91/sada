@@ -10,6 +10,8 @@ import api.main
 from connectors.csv_import import ImportFileError, import_rows, normalize_row, read_csv, read_excel
 from core.clients import get_engine
 
+TEST_HASH_KEY = "x" * 32
+
 
 def test_read_csv_preserves_arabic_and_quoted_commas():
     content = '\ufeffreview,rating\n"الأكل لذيذ، وسريع",5\n'.encode()
@@ -62,13 +64,15 @@ def test_read_excel_handles_blank_first_cell():
 def test_normalization_is_stable_private_and_handles_offsets():
     row = {"review": " لذيذ ", "date": "2026-01-02T03:00:00+03:00", "author": "Private Name"}
     mapping = {"text": "review", "created_at": "date"}
-    result = normalize_row(row, mapping, 1, "talabat", "secret")
-    assert result == normalize_row(row, mapping, 1, "talabat", "secret")
+    result = normalize_row(row, mapping, 1, "talabat", TEST_HASH_KEY)
+    assert result == normalize_row(row, mapping, 1, "talabat", TEST_HASH_KEY)
     assert result["created_at"].isoformat() == "2026-01-02T00:00:00+00:00"
     assert result["text"] == "لذيذ"
     assert "Private Name" not in str(result)
     with pytest.raises(ValueError, match="hashing key"):
         normalize_row(row, mapping, 1, "talabat", None)
+    with pytest.raises(ValueError, match="at least 32 bytes"):
+        normalize_row(row, mapping, 1, "talabat", "weak-key")
 
 
 @pytest.mark.parametrize("rating", ["0", "6", "4.5", "bad", "NaN"])
@@ -108,18 +112,21 @@ def test_import_is_idempotent_and_reports_conflicts(database):
                 "created_at": "2026-01-01",
                 "external_id": "id-1",
                 "author": "Secret",
+                "contact_email": "reviewer@example.test",
             },
         ),
         (3, {"text": "", "created_at": "2026-01-01"}),
     ]
-    first = import_rows(connection, rows, branch, "import_test", {}, "key")
+    first = import_rows(connection, rows, branch, "import_test", {}, TEST_HASH_KEY)
     assert (first["inserted"], first["rejected"]) == (1, 1)
     assert first["queued"] == 1
+    assert "Secret" not in str(first)
+    assert "reviewer@example.test" not in str(first)
     assert (
         connection.execute(text("SELECT count(*) FROM analysis_outbox")).scalar_one()
         == before_outbox + 1
     )
-    again = import_rows(connection, rows, branch, "import_test", {}, "key")
+    again = import_rows(connection, rows, branch, "import_test", {}, TEST_HASH_KEY)
     assert (again["duplicates"], again["rejected"]) == (1, 1)
     assert again["queued"] == 0
     assert (
@@ -127,7 +134,7 @@ def test_import_is_idempotent_and_reports_conflicts(database):
         == before_outbox + 1
     )
     changed = [(2, {**rows[0][1], "text": "different"})]
-    result = import_rows(connection, changed, branch, "import_test", {}, "key")
+    result = import_rows(connection, changed, branch, "import_test", {}, TEST_HASH_KEY)
     assert result["rejected"] == 1
     stored = connection.execute(
         text(
@@ -139,6 +146,7 @@ def test_import_is_idempotent_and_reports_conflicts(database):
     assert stored.text == "ممتاز"
     assert stored.raw_payload == {}
     assert stored.author_hash and stored.author_hash != "Secret"
+    assert "reviewer@example.test" not in str(stored)
     assert stored.is_synthetic is False
 
 
