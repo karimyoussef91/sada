@@ -9,6 +9,46 @@ def get_branches(api_url: str) -> list[dict]:
     return response.json()["items"]
 
 
+def get_brands(api_url: str) -> list[dict]:
+    response = httpx.get(f"{api_url.rstrip('/')}/brands", timeout=10)
+    response.raise_for_status()
+    return response.json()["items"]
+
+
+def create_brand(api_url: str, *, name: str, is_competitor: bool = False) -> dict:
+    response = httpx.post(
+        f"{api_url.rstrip('/')}/brands",
+        json={"name": name, "is_competitor": is_competitor},
+        timeout=10,
+    )
+    response.raise_for_status()
+    return response.json()
+
+
+def create_branch(
+    api_url: str,
+    *,
+    brand_id: int,
+    name: str,
+    city: str,
+    lat: float | None = None,
+    lng: float | None = None,
+) -> dict:
+    response = httpx.post(
+        f"{api_url.rstrip('/')}/branches",
+        json={
+            "brand_id": brand_id,
+            "name": name,
+            "city": city,
+            "lat": lat,
+            "lng": lng,
+        },
+        timeout=10,
+    )
+    response.raise_for_status()
+    return response.json()
+
+
 def upload_review_file(
     api_url: str,
     *,

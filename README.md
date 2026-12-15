@@ -97,7 +97,10 @@ testing. Find the business's Place ID with Google's
 [Place ID guide](https://developers.google.com/maps/documentation/places/web-service/place-id).
 The Place ID identifies the Google Maps business; the Sada branch is selected separately.
 
-In the dashboard, choose an existing Sada branch, enter its Google Place ID, select one
+In the dashboard's **Businesses and branches** section, create a business and one of its
+branches if they are not listed yet. Mark the business as a competitor when appropriate;
+branch name and city are required. Then choose the branch in the Google Maps form, enter
+its Google Place ID, select one
 to five pages, and collect. New valid reviews are deduplicated and written to the same
 transactional analysis outbox used by CSV imports. The response includes provider review
 count and inserted, duplicate, rejected, and queued counts. Reviewer names are not stored.

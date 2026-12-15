@@ -6,7 +6,10 @@ import streamlit as st
 
 from ui.import_helpers import (
     collect_google_maps_reviews,
+    create_branch,
+    create_brand,
     get_branches,
+    get_brands,
     upload_review_file,
 )
 
@@ -20,6 +23,67 @@ try:
     st.success(f"API status: {health['status']}")
 except Exception as exc:
     st.error(f"API not reachable at {API_URL}: {exc}")
+
+st.header("Businesses and branches")
+try:
+    brands = get_brands(API_URL)
+except httpx.HTTPError as exc:
+    brands = []
+    st.error(f"Could not load businesses: {exc}")
+
+with st.expander("Create a business or branch"):
+    with st.form("create-brand"):
+        brand_name = st.text_input("Business name")
+        is_competitor = st.checkbox("Competitor")
+        create_brand_submitted = st.form_submit_button("Create business")
+
+    if create_brand_submitted:
+        if not brand_name.strip():
+            st.warning("Enter a business name.")
+        else:
+            try:
+                create_brand(API_URL, name=brand_name.strip(), is_competitor=is_competitor)
+            except httpx.HTTPStatusError as exc:
+                detail = exc.response.json().get("detail", "Could not create business")
+                st.error(str(detail))
+            except httpx.HTTPError as exc:
+                st.error(f"Could not reach the API: {exc}")
+            else:
+                st.success("Business created")
+                st.rerun()
+
+    if brands:
+        with st.form("create-branch"):
+            brand = st.selectbox(
+                "Business",
+                brands,
+                format_func=lambda item: item["name"],
+            )
+            branch_name = st.text_input("Branch name")
+            branch_city = st.text_input("City")
+            create_branch_submitted = st.form_submit_button("Create branch")
+
+        if create_branch_submitted:
+            if not branch_name.strip() or not branch_city.strip():
+                st.warning("Enter a branch name and city.")
+            else:
+                try:
+                    create_branch(
+                        API_URL,
+                        brand_id=brand["id"],
+                        name=branch_name.strip(),
+                        city=branch_city.strip(),
+                    )
+                except httpx.HTTPStatusError as exc:
+                    detail = exc.response.json().get("detail", "Could not create branch")
+                    st.error(str(detail))
+                except httpx.HTTPError as exc:
+                    st.error(f"Could not reach the API: {exc}")
+                else:
+                    st.success("Branch created")
+                    st.rerun()
+    else:
+        st.info("Create a business before adding a branch.")
 
 st.header("Google Maps reviews")
 try:

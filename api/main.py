@@ -5,7 +5,7 @@ from datetime import date
 from typing import Annotated
 
 from fastapi import FastAPI, File, Form, HTTPException, Query, Response, UploadFile, status
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 from sqlalchemy import text
 from starlette.concurrency import run_in_threadpool
 
@@ -17,10 +17,69 @@ from core.settings import settings
 app = FastAPI(title="Sada API", version="0.1.0")
 
 
+class BrandCreateRequest(BaseModel):
+    name: str = Field(min_length=1, max_length=200)
+    is_competitor: bool = False
+
+    @field_validator("name")
+    @classmethod
+    def clean_name(cls, value: str) -> str:
+        value = value.strip()
+        if not value:
+            raise ValueError("Brand name must not be blank")
+        return value
+
+
+class BranchCreateRequest(BaseModel):
+    brand_id: int = Field(gt=0)
+    name: str = Field(min_length=1, max_length=200)
+    city: str = Field(min_length=1, max_length=120)
+    lat: float | None = Field(default=None, ge=-90, le=90)
+    lng: float | None = Field(default=None, ge=-180, le=180)
+
+    @field_validator("name", "city")
+    @classmethod
+    def clean_required_text(cls, value: str) -> str:
+        value = value.strip()
+        if not value:
+            raise ValueError("Branch name and city must not be blank")
+        return value
+
+
 class GoogleMapsCollectionRequest(BaseModel):
     place_id: str = Field(min_length=5, max_length=200)
     max_pages: int = Field(default=1, ge=1, le=5)
     language: str = Field(default="ar", min_length=2, max_length=10)
+
+
+@app.get("/brands")
+def get_brands() -> dict:
+    with get_engine().connect() as connection:
+        rows = connection.execute(
+            text("SELECT id, name, is_competitor FROM brands ORDER BY name, id")
+        ).mappings()
+        return {"items": [dict(row) for row in rows]}
+
+
+@app.post("/brands", status_code=201)
+def create_brand(request: BrandCreateRequest) -> dict:
+    with get_engine().begin() as connection:
+        row = (
+            connection.execute(
+                text(
+                    "INSERT INTO brands (name, is_competitor) "
+                    "VALUES (:name, :is_competitor) "
+                    "ON CONFLICT (name) DO NOTHING "
+                    "RETURNING id, name, is_competitor"
+                ),
+                {"name": request.name, "is_competitor": request.is_competitor},
+            )
+            .mappings()
+            .one_or_none()
+        )
+        if row is None:
+            raise HTTPException(409, "Brand already exists")
+        return dict(row)
 
 
 @app.get("/branches")
@@ -34,6 +93,32 @@ def get_branches() -> dict:
             )
         ).mappings()
         return {"items": [dict(row) for row in rows]}
+
+
+@app.post("/branches", status_code=201)
+def create_branch(request: BranchCreateRequest) -> dict:
+    with get_engine().begin() as connection:
+        brand_exists = connection.execute(
+            text("SELECT 1 FROM brands WHERE id = :id"), {"id": request.brand_id}
+        ).scalar_one_or_none()
+        if brand_exists is None:
+            raise HTTPException(404, "Brand not found")
+        row = (
+            connection.execute(
+                text(
+                    "INSERT INTO branches (brand_id, name, city, lat, lng) "
+                    "VALUES (:brand_id, :name, :city, :lat, :lng) "
+                    "ON CONFLICT (brand_id, name) DO NOTHING "
+                    "RETURNING id, brand_id, name, city, lat, lng"
+                ),
+                request.model_dump(),
+            )
+            .mappings()
+            .one_or_none()
+        )
+        if row is None:
+            raise HTTPException(409, "Branch already exists for this brand")
+        return dict(row)
 
 
 @app.post("/branches/{branch_id}/google-maps/reviews/collect")

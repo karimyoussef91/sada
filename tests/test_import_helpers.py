@@ -1,6 +1,13 @@
 from unittest.mock import Mock, patch
 
-from ui.import_helpers import collect_google_maps_reviews, get_branches, upload_review_file
+from ui.import_helpers import (
+    collect_google_maps_reviews,
+    create_branch,
+    create_brand,
+    get_branches,
+    get_brands,
+    upload_review_file,
+)
 
 
 def test_get_branches_returns_api_branch_list():
@@ -13,6 +20,50 @@ def test_get_branches_returns_api_branch_list():
 
     assert branches == [{"id": 4, "name": "Maadi"}]
     get.assert_called_once_with("http://localhost:8000/branches", timeout=10)
+
+
+def test_get_brands_returns_api_brand_list():
+    response = Mock()
+    response.raise_for_status.return_value = None
+    response.json.return_value = {"items": [{"id": 8, "name": "Cafe", "is_competitor": False}]}
+
+    with patch("ui.import_helpers.httpx.get", return_value=response) as get:
+        brands = get_brands("http://localhost:8000/")
+
+    assert brands == [{"id": 8, "name": "Cafe", "is_competitor": False}]
+    get.assert_called_once_with("http://localhost:8000/brands", timeout=10)
+
+
+def test_create_brand_posts_name_and_competitor_flag():
+    response = Mock()
+    response.raise_for_status.return_value = None
+    response.json.return_value = {"id": 8, "name": "Cafe", "is_competitor": False}
+
+    with patch("ui.import_helpers.httpx.post", return_value=response) as post:
+        brand = create_brand("http://localhost:8000/", name="Cafe")
+
+    assert brand["id"] == 8
+    post.assert_called_once_with(
+        "http://localhost:8000/brands",
+        json={"name": "Cafe", "is_competitor": False},
+        timeout=10,
+    )
+
+
+def test_create_branch_posts_parent_and_location():
+    response = Mock()
+    response.raise_for_status.return_value = None
+    response.json.return_value = {"id": 12, "brand_id": 8, "name": "Downtown", "city": "Cairo"}
+
+    with patch("ui.import_helpers.httpx.post", return_value=response) as post:
+        branch = create_branch("http://localhost:8000/", brand_id=8, name="Downtown", city="Cairo")
+
+    assert branch["id"] == 12
+    post.assert_called_once_with(
+        "http://localhost:8000/branches",
+        json={"brand_id": 8, "name": "Downtown", "city": "Cairo", "lat": None, "lng": None},
+        timeout=10,
+    )
 
 
 def test_collect_google_maps_reviews_posts_branch_place_and_page_limit():
