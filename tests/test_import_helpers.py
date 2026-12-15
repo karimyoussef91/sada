@@ -1,6 +1,39 @@
 from unittest.mock import Mock, patch
 
-from ui.import_helpers import upload_review_file
+from ui.import_helpers import collect_google_maps_reviews, get_branches, upload_review_file
+
+
+def test_get_branches_returns_api_branch_list():
+    response = Mock()
+    response.raise_for_status.return_value = None
+    response.json.return_value = {"items": [{"id": 4, "name": "Maadi"}]}
+
+    with patch("ui.import_helpers.httpx.get", return_value=response) as get:
+        branches = get_branches("http://localhost:8000/")
+
+    assert branches == [{"id": 4, "name": "Maadi"}]
+    get.assert_called_once_with("http://localhost:8000/branches", timeout=10)
+
+
+def test_collect_google_maps_reviews_posts_branch_place_and_page_limit():
+    response = Mock()
+    response.raise_for_status.return_value = None
+    response.json.return_value = {"inserted": 3, "queued": 3}
+
+    with patch("ui.import_helpers.httpx.post", return_value=response) as post:
+        result = collect_google_maps_reviews(
+            "http://api/",
+            branch_id=4,
+            place_id="ChIJexample123",
+            max_pages=2,
+        )
+
+    assert result == {"inserted": 3, "queued": 3}
+    post.assert_called_once_with(
+        "http://api/branches/4/google-maps/reviews/collect",
+        json={"place_id": "ChIJexample123", "max_pages": 2, "language": "ar"},
+        timeout=120,
+    )
 
 
 def test_upload_review_file_posts_multipart_import():

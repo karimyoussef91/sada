@@ -81,6 +81,55 @@ analysis outbox and picked up by the Redis Streams worker when it has a configur
 sentiment provider. Seeded demo reviews remain offline unless explicitly submitted for
 analysis, preventing unexpected model charges.
 
+## Google Maps review collection
+
+The MVP demo connector uses SerpApi's Google Maps Reviews API; it is a paid third-party
+provider, not Google's official Places API. It collects newest-first reviews for one
+Google Place ID at a time, with a maximum of five pages and up to 60 reviews per page.
+Each page is a provider request and may consume quota. This is a bounded snapshot, not a
+complete historical export. Google's public Places API returns at most five reviews per
+place; the full official Google Business Profile Reviews API requires OAuth access to a
+business the customer owns or manages.
+
+Set `SERPAPI_API_KEY` in `.env` and restart the API. Keep the key server-side and out of
+the browser and Git. Create a SerpApi account and check its current plan and pricing before
+testing. Find the business's Place ID with Google's
+[Place ID guide](https://developers.google.com/maps/documentation/places/web-service/place-id).
+The Place ID identifies the Google Maps business; the Sada branch is selected separately.
+
+In the dashboard, choose an existing Sada branch, enter its Google Place ID, select one
+to five pages, and collect. New valid reviews are deduplicated and written to the same
+transactional analysis outbox used by CSV imports. The response includes provider review
+count and inserted, duplicate, rejected, and queued counts. Reviewer names are not stored.
+
+The local API has no authentication; use it only in a trusted environment. Review text is
+stored and queued for analysis under the same privacy and provider data-handling
+considerations described above. The Place ID is sent to SerpApi, and review text may later
+be sent to the configured LLM provider by the analysis worker.
+
+### Live smoke test
+
+1. Add your SerpApi key to `.env` as `SERPAPI_API_KEY=...`; do not commit or share it.
+2. Ensure the API and database are running with `make up`, and that at least one branch
+	exists. The dashboard loads branch names from `GET /branches`.
+3. Open http://localhost:8501, choose the Sada branch matching the Google Maps location,
+	paste its Place ID, set `Review pages` to `1`, and submit. Check `inserted`, `duplicates`,
+	`rejected`, and `queued` in the response.
+4. Repeat with the same branch and Place ID. Existing reviews should be reported as
+	duplicates and should not be enqueued again.
+
+The equivalent request is `POST /branches/{branch_id}/google-maps/reviews/collect`:
+
+```bash
+curl -X POST http://localhost:8000/branches/1/google-maps/reviews/collect \
+	-H 'Content-Type: application/json' \
+	-d '{"place_id":"ChIJ...","max_pages":1,"language":"ar"}'
+```
+
+Tests use mocked SerpApi responses and make no paid requests. If sentiment analysis is
+configured, newly inserted reviews are picked up by the existing Redis analysis worker;
+otherwise they remain queued for analysis.
+
 ## Sentiment analysis
 
 The initial analyzer supports Anthropic and Gemini through the same interface.

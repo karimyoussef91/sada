@@ -5,13 +5,71 @@ from datetime import date
 from typing import Annotated
 
 from fastapi import FastAPI, File, Form, HTTPException, Query, Response, UploadFile, status
+from pydantic import BaseModel, Field
 from sqlalchemy import text
 from starlette.concurrency import run_in_threadpool
 
 from connectors.csv_import import MAX_FILE_BYTES, ImportFileError, import_rows, read_csv, read_excel
+from connectors.google_maps import GoogleMapsProviderError, fetch_google_maps_reviews
 from core.clients import get_engine, get_redis
+from core.settings import settings
 
 app = FastAPI(title="Sada API", version="0.1.0")
+
+
+class GoogleMapsCollectionRequest(BaseModel):
+    place_id: str = Field(min_length=5, max_length=200)
+    max_pages: int = Field(default=1, ge=1, le=5)
+    language: str = Field(default="ar", min_length=2, max_length=10)
+
+
+@app.get("/branches")
+def get_branches() -> dict:
+    with get_engine().connect() as connection:
+        rows = connection.execute(
+            text(
+                "SELECT b.id, brand.name AS brand, b.name, b.city "
+                "FROM branches b JOIN brands brand ON brand.id = b.brand_id "
+                "ORDER BY brand.name, b.city, b.name, b.id"
+            )
+        ).mappings()
+        return {"items": [dict(row) for row in rows]}
+
+
+@app.post("/branches/{branch_id}/google-maps/reviews/collect")
+async def collect_google_maps_reviews(branch_id: int, request: GoogleMapsCollectionRequest) -> dict:
+    if not settings.serpapi_api_key:
+        raise HTTPException(503, "Google Maps collection is not configured")
+    with get_engine().connect() as connection:
+        branch_exists = connection.execute(
+            text("SELECT 1 FROM branches WHERE id = :id"), {"id": branch_id}
+        ).scalar_one_or_none()
+    if branch_exists is None:
+        raise HTTPException(404, "Branch not found")
+
+    try:
+        place_info, rows = await run_in_threadpool(
+            fetch_google_maps_reviews,
+            request.place_id,
+            settings.serpapi_api_key,
+            max_pages=request.max_pages,
+            language=request.language,
+        )
+    except GoogleMapsProviderError as exc:
+        raise HTTPException(502, str(exc)) from exc
+    try:
+        with get_engine().begin() as connection:
+            result = import_rows(connection, rows, branch_id, "google_maps", {})
+    except ImportFileError as exc:
+        raise HTTPException(400, str(exc)) from exc
+
+    return {
+        "branch_id": branch_id,
+        "place_id": request.place_id,
+        "place_name": (place_info.get("title") or "").strip() or None,
+        "provider_reviews": len(rows),
+        **result,
+    }
 
 
 def _sentiment_rows(

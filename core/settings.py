@@ -11,6 +11,7 @@ class Settings(BaseSettings):
     anthropic_api_key: str = ""
     gemini_api_key: str = ""
     openai_api_key: str = ""
+    serpapi_api_key: str = ""
     analysis_stream: str = "sada:analyze"
     analysis_dead_letter_stream: str = "sada:analyze:dead-letter"
     analysis_consumer_group: str = "sada-analysis-workers"
