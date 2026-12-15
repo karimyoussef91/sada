@@ -3,12 +3,28 @@ import logging
 import httpx
 import pytest
 
+from api import main as api_main
 from connectors.google_maps import (
     MAX_REVIEW_PAGES,
     GoogleMapsProviderError,
     fetch_google_maps_reviews,
     search_google_maps_place,
 )
+
+
+def test_http_client_logging_suppresses_request_urls(caplog):
+    caplog.set_level(logging.INFO)
+    assert api_main.app.title == "Sada API"
+    assert logging.getLogger("httpx").getEffectiveLevel() >= logging.WARNING
+    assert logging.getLogger("httpcore").getEffectiveLevel() >= logging.WARNING
+
+    def handler(request):
+        return httpx.Response(200, json={"ok": True})
+
+    with httpx.Client(transport=httpx.MockTransport(handler)) as client:
+        client.get("https://example.test/search", params={"api_key": "dummy-secret"})
+
+    assert "dummy-secret" not in caplog.text
 
 
 def test_search_google_maps_place_uses_business_name_and_city_location():

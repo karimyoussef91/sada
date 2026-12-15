@@ -1,0 +1,1238 @@
+{
+  "search_metadata": {
+    "id": "6b21875bf240d740e6b2cace",
+    "status": "Success",
+    "json_endpoint": "https://serpapi.com/searches/DUhyCd6EiVjNfJeMctOa81UsTwkdAhJFeGBJIWMn4iw/6b21875bf240d740e6b2cace.json",
+    "markdown_endpoint": "https://serpapi.com/searches/DUhyCd6EiVjNfJeMctOa81UsTwkdAhJFeGBJIWMn4iw/6b21875bf240d740e6b2cace.md",
+    "pixel_position_endpoint": "https://serpapi.com/searches/DUhyCd6EiVjNfJeMctOa81UsTwkdAhJFeGBJIWMn4iw/6b21875bf240d740e6b2cace.json_with_pixel_position",
+    "created_at": "2026-12-15 18:30:51 UTC",
+    "processed_at": "2026-12-15 18:30:51 UTC",
+    "google_url": "https://www.google.com.eg/search?q=Jettz+Burger&oq=Jettz+Burger&hl=ar&gl=eg&sourceid=chrome&ie=UTF-8&uule=w+CAIQICInQWxleGFuZHJpYSxBbGV4YW5kcmlhIEdvdmVybm9yYXRlLEVneXB0",
+    "raw_html_file": "https://serpapi.com/searches/DUhyCd6EiVjNfJeMctOa81UsTwkdAhJFeGBJIWMn4iw/6b21875bf240d740e6b2cace.html",
+    "total_time_taken": 1.22
+  },
+  "search_parameters": {
+    "engine": "google",
+    "q": "Jettz Burger",
+    "location_requested": "Alexandria, Alexandria Governorate, Egypt",
+    "location_used": "Alexandria,Alexandria Governorate,Egypt",
+    "google_domain": "google.com.eg",
+    "hl": "ar",
+    "gl": "eg",
+    "device": "desktop"
+  },
+  "search_information": {
+    "query_displayed": "Jettz Burger",
+    "total_results": 106,
+    "time_taken_displayed": 0.3,
+    "organic_results_state": "Results for exact spelling"
+  },
+  "knowledge_graph": {
+    "title": "Jettz burger",
+    "type": "مطعم همبرغر",
+    "entity_type": "local_nav",
+    "kgmid": "/g/11msx6tg1j",
+    "knowledge_graph_search_link": "https://www.google.com.eg/search?kgmid=/g/11msx6tg1j&hl=ar-EG&q=Jettz+burger",
+    "serpapi_knowledge_graph_search_link": "https://serpapi.com/search.json?device=desktop&engine=google&gl=eg&google_domain=google.com.eg&hl=ar-EG&kgmid=%2Fg%2F11msx6tg1j&location=Alexandria%2C+Alexandria+Governorate%2C+Egypt&q=Jettz+burger",
+    "place_id": "ChIJXQDBfADF9RQRzcHt3Y7R93A",
+    "website": "https://www.instagram.com/jettzburgernorge?igsh=c2x0YmdlbHhzY2xu",
+    "directions": "https://maps.google.com.eg/maps?hl=ar&gs_lcrp=EgZjaHJvbWUyBggAEEUYOTIGCAEQRRg7MgYIAhBFGDsyBggDEEUYOzIGCAQQRRg7MgYIBRBFGDzSAQgyNDI4ajBqN6gCALACAA&gl=eg&um=1&ie=UTF-8&fb=1&sa=X&geocode=KV0AwXwAxfUUMc3B7d2O0fdw&daddr=17+%D8%B4%D8%A7%D8%B1%D8%B9+%D8%A8%D9%88%D8%B1%D8%B3%D8%B9%D9%8A%D8%AF%D8%8C+%D8%A7%D9%84%D8%A3%D8%B2%D8%A7%D8%B1%D9%8A%D8%AA%D8%A9+%D9%88%D8%A7%D9%84%D8%B4%D8%A7%D8%B7%D8%A8%D9%8A%D8%8C+%D8%A8%D8%A7%D8%A8+%D8%B4%D8%B1%D9%82%D8%8C+%D9%85%D8%AD%D8%A7%D9%81%D8%B8%D8%A9+%D8%A7%D9%84%D8%A5%D8%B3%D9%83%D9%86%D8%AF%D8%B1%D9%8A%D8%A9+5424040",
+    "rating": 4.8,
+    "review_count": 169,
+    "price": "١–٢٠٠ E£",
+    "price_details": {
+      "distribution": [
+        {
+          "price": "١–٢٠٠ E£",
+          "percentage": 46.969696
+        },
+        {
+          "price": "٢٠٠–٤٠٠ E£",
+          "percentage": 43.939392
+        },
+        {
+          "price": "٤٠٠–٦٠٠ E£",
+          "percentage": 6.060606
+        }
+      ],
+      "total_reported": 66
+    },
+    "العنوان": "17 شارع بورسعيد، الأزاريتة والشاطبي، باب شرق، محافظة الإسكندرية 5424040",
+    "العنوان_links": [
+      {
+        "text": "العنوان",
+        "link": "https://www.google.com.eg/search?sca_esv=8bf86c1bf5887e12&hl=ar&gl=eg&sxsrf=AKL5yDjReJxyBMBs7cyGAgAZINFQDTbw0w:1797359452543&q=jettz+burger+%D8%A7%D9%84%D8%B9%D9%86%D9%88%D8%A7%D9%86&ludocid=8140205263034368461&sa=X&ved=2ahUKEwj50s7dhdaYAxVJ4MkDHWW0FcAQ6BN6BAgzEAI"
+      }
+    ],
+    "raw_hours": "مفتوح · يغلق عند الساعة ٢ ص",
+    "hours": {
+      "الثلاثاء": {
+        "opens": "١١:٠٠ص",
+        "closes": "٢:٠٠ص"
+      },
+      "الأربعاء": {
+        "opens": "١١:٣٠ص",
+        "closes": "٢:٠٠ص"
+      },
+      "الخميس": {
+        "opens": "١١:٣٠ص",
+        "closes": "٢:٠٠ص"
+      },
+      "الجمعة": {
+        "opens": "١١:٣٠ص",
+        "closes": "٢:٠٠ص"
+      },
+      "السبت": {
+        "opens": "١١:٣٠ص",
+        "closes": "٢:٠٠ص"
+      },
+      "الأحد": {
+        "opens": "١١:٣٠ص",
+        "closes": "٢:٠٠ص"
+      },
+      "الاثنين": {
+        "opens": "١١:٣٠ص",
+        "closes": "٢:٠٠ص"
+      }
+    },
+    "popular_times": {
+      "live": {
+        "time": "مباشر",
+        "info": "ليس مزدحمًا جدًابلا انتظار عادةً",
+        "busyness_score": 30
+      },
+      "graph_results": {
+        "saturday": [
+          {
+            "time": "٦ ص",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 0
+          },
+          {
+            "time": "٧ ص",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 0
+          },
+          {
+            "time": "٨ ص",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 0
+          },
+          {
+            "time": "٩ ص",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 0
+          },
+          {
+            "time": "١٠ ص",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 0
+          },
+          {
+            "time": "١١ ص",
+            "info": "مزدحم قليلاً في العادة",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 59
+          },
+          {
+            "time": "١٢ م",
+            "info": "ليس مزدحمًا جدًا في العادة",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 50
+          },
+          {
+            "time": "١ م",
+            "info": "ليس مزدحمًا جدًا في العادة",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 50
+          },
+          {
+            "time": "٢ م",
+            "info": "ليس مزدحمًا جدًا في العادة",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 50
+          },
+          {
+            "time": "٣ م",
+            "info": "مزدحم قليلاً في العادة",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 68
+          },
+          {
+            "time": "٤ م",
+            "info": "مزدحم قليلاً في العادة",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 68
+          },
+          {
+            "time": "٥ م",
+            "info": "مزدحم قليلاً في العادة",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 59
+          },
+          {
+            "time": "٦ م",
+            "info": "ليس مزدحمًا جدًا في العادة",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 50
+          },
+          {
+            "time": "٧ م",
+            "info": "مزدحم قليلاً في العادة",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 54
+          },
+          {
+            "time": "٨ م",
+            "info": "مزدحم قليلاً في العادة",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 54
+          },
+          {
+            "time": "٩ م",
+            "info": "مزدحم قليلاً في العادة",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 63
+          },
+          {
+            "time": "١٠ م",
+            "info": "مزدحم قليلاً في العادة",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 63
+          },
+          {
+            "time": "١١ م",
+            "info": "مزدحم قليلاً في العادة",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 63
+          },
+          {
+            "time": "١٢ ص",
+            "info": "ليس مزدحمًا جدًا في العادة",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 40
+          },
+          {
+            "time": "١ ص",
+            "info": "ليس مزدحمًا جدًا في العادة",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 36
+          }
+        ],
+        "sunday": [
+          {
+            "time": "٦ ص",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 0
+          },
+          {
+            "time": "٧ ص",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 0
+          },
+          {
+            "time": "٨ ص",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 0
+          },
+          {
+            "time": "٩ ص",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 0
+          },
+          {
+            "time": "١٠ ص",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 0
+          },
+          {
+            "time": "١١ ص",
+            "info": "ليس مزدحمًا جدًا في العادة",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 45
+          },
+          {
+            "time": "١٢ م",
+            "info": "ليس مزدحمًا جدًا في العادة",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 36
+          },
+          {
+            "time": "١ م",
+            "info": "ليس مزدحمًا جدًا في العادة",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 31
+          },
+          {
+            "time": "٢ م",
+            "info": "ليس مزدحمًا جدًا في العادة",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 40
+          },
+          {
+            "time": "٣ م",
+            "info": "ليس مزدحمًا جدًا في العادة",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 40
+          },
+          {
+            "time": "٤ م",
+            "info": "ليس مزدحمًا جدًا في العادة",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 50
+          },
+          {
+            "time": "٥ م",
+            "info": "ليس مزدحمًا جدًا في العادة",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 45
+          },
+          {
+            "time": "٦ م",
+            "info": "ليس مزدحمًا جدًا في العادة",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 40
+          },
+          {
+            "time": "٧ م",
+            "info": "ليس مزدحمًا جدًا في العادة",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 50
+          },
+          {
+            "time": "٨ م",
+            "info": "ليس مزدحمًا جدًا في العادة",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 45
+          },
+          {
+            "time": "٩ م",
+            "info": "ليس مزدحمًا جدًا في العادة",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 50
+          },
+          {
+            "time": "١٠ م",
+            "info": "ليس مزدحمًا جدًا في العادة",
+            "wait_time": "مدة انتظار تصل إلى ١٥ د",
+            "busyness_score": 59
+          },
+          {
+            "time": "١١ م",
+            "info": "ليس مزدحمًا جدًا في العادة",
+            "wait_time": "مدة انتظار تصل إلى ١٥ د",
+            "busyness_score": 72
+          },
+          {
+            "time": "١٢ ص",
+            "info": "مزدحم في العادة",
+            "wait_time": "مدة انتظار تصل إلى ١٥ د",
+            "busyness_score": 100
+          },
+          {
+            "time": "١ ص",
+            "info": "ليس مزدحمًا جدًا في العادة",
+            "wait_time": "مدة انتظار تصل إلى ١٥ د",
+            "busyness_score": 72
+          }
+        ],
+        "monday": [
+          {
+            "time": "٦ ص",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 0
+          },
+          {
+            "time": "٧ ص",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 0
+          },
+          {
+            "time": "٨ ص",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 0
+          },
+          {
+            "time": "٩ ص",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 0
+          },
+          {
+            "time": "١٠ ص",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 0
+          },
+          {
+            "time": "١١ ص",
+            "info": "ليس مزدحمًا جدًا في العادة",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 22
+          },
+          {
+            "time": "١٢ م",
+            "info": "ليس مزدحمًا في العادة",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 18
+          },
+          {
+            "time": "١ م",
+            "info": "ليس مزدحمًا جدًا في العادة",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 27
+          },
+          {
+            "time": "٢ م",
+            "info": "ليس مزدحمًا جدًا في العادة",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 31
+          },
+          {
+            "time": "٣ م",
+            "info": "ليس مزدحمًا جدًا في العادة",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 40
+          },
+          {
+            "time": "٤ م",
+            "info": "ليس مزدحمًا جدًا في العادة",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 50
+          },
+          {
+            "time": "٥ م",
+            "info": "ليس مزدحمًا جدًا في العادة",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 50
+          },
+          {
+            "time": "٦ م",
+            "info": "مزدحم قليلاً في العادة",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 54
+          },
+          {
+            "time": "٧ م",
+            "info": "مزدحم قليلاً في العادة",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 68
+          },
+          {
+            "time": "٨ م",
+            "info": "مزدحم قليلاً في العادة",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 59
+          },
+          {
+            "time": "٩ م",
+            "info": "ليس مزدحمًا جدًا في العادة",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 40
+          },
+          {
+            "time": "١٠ م",
+            "info": "ليس مزدحمًا جدًا في العادة",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 36
+          },
+          {
+            "time": "١١ م",
+            "info": "ليس مزدحمًا جدًا في العادة",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 36
+          },
+          {
+            "time": "١٢ ص",
+            "info": "ليس مزدحمًا جدًا في العادة",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 36
+          },
+          {
+            "time": "١ ص",
+            "info": "ليس مزدحمًا جدًا في العادة",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 40
+          }
+        ],
+        "tuesday": [
+          {
+            "time": "٦ ص",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 0
+          },
+          {
+            "time": "٧ ص",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 0
+          },
+          {
+            "time": "٨ ص",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 0
+          },
+          {
+            "time": "٩ ص",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 0
+          },
+          {
+            "time": "١٠ ص",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 0
+          },
+          {
+            "time": "١١ ص",
+            "info": "ليس مزدحمًا جدًا في العادة",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 22
+          },
+          {
+            "time": "١٢ م",
+            "info": "ليس مزدحمًا جدًا في العادة",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 27
+          },
+          {
+            "time": "١ م",
+            "info": "ليس مزدحمًا في العادة",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 18
+          },
+          {
+            "time": "٢ م",
+            "info": "ليس مزدحمًا في العادة",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 18
+          },
+          {
+            "time": "٣ م",
+            "info": "ليس مزدحمًا في العادة",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 18
+          },
+          {
+            "time": "٤ م",
+            "info": "ليس مزدحمًا جدًا في العادة",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 36
+          },
+          {
+            "time": "٥ م",
+            "info": "مزدحم قليلاً في العادة",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 59
+          },
+          {
+            "time": "٦ م",
+            "info": "مزدحم قليلاً في العادة",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 59
+          },
+          {
+            "time": "٧ م",
+            "info": "ليس مزدحمًا جدًا في العادة",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 45
+          },
+          {
+            "time": "٨ م",
+            "info": "ليس مزدحمًا جدًا في العادة",
+            "wait_time": "بلا انتظار عادةً",
+            "busyness_score": 40
+          },
+          {
+            "time": "٩ م",
+            "info": "مزدحم قليلاً في العادة",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 54
+          },
+          {
+            "time": "١٠ م",
+            "info": "مزدحم قليلاً في العادة",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 54
+          },
+          {
+            "time": "١١ م",
+            "info": "ليس مزدحمًا جدًا في العادة",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 50
+          },
+          {
+            "time": "١٢ ص",
+            "info": "ليس مزدحمًا جدًا في العادة",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 45
+          },
+          {
+            "time": "١ ص",
+            "info": "ليس مزدحمًا جدًا في العادة",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 40
+          }
+        ],
+        "wednesday": [
+          {
+            "time": "٦ ص",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 0
+          },
+          {
+            "time": "٧ ص",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 0
+          },
+          {
+            "time": "٨ ص",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 0
+          },
+          {
+            "time": "٩ ص",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 0
+          },
+          {
+            "time": "١٠ ص",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 0
+          },
+          {
+            "time": "١١ ص",
+            "info": "ليس مزدحمًا جدًا في العادة",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 31
+          },
+          {
+            "time": "١٢ م",
+            "info": "ليس مزدحمًا في العادة",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 18
+          },
+          {
+            "time": "١ م",
+            "info": "ليس مزدحمًا في العادة",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 18
+          },
+          {
+            "time": "٢ م",
+            "info": "ليس مزدحمًا في العادة",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 18
+          },
+          {
+            "time": "٣ م",
+            "info": "ليس مزدحمًا جدًا في العادة",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 27
+          },
+          {
+            "time": "٤ م",
+            "info": "ليس مزدحمًا جدًا في العادة",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 22
+          },
+          {
+            "time": "٥ م",
+            "info": "ليس مزدحمًا جدًا في العادة",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 36
+          },
+          {
+            "time": "٦ م",
+            "info": "ليس مزدحمًا جدًا في العادة",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 36
+          },
+          {
+            "time": "٧ م",
+            "info": "مزدحم قليلاً في العادة",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 54
+          },
+          {
+            "time": "٨ م",
+            "info": "مزدحم قليلاً في العادة",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 63
+          },
+          {
+            "time": "٩ م",
+            "info": "مزدحم قليلاً في العادة",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 68
+          },
+          {
+            "time": "١٠ م",
+            "info": "مزدحم قليلاً في العادة",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 59
+          },
+          {
+            "time": "١١ م",
+            "info": "ليس مزدحمًا جدًا في العادة",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 50
+          },
+          {
+            "time": "١٢ ص",
+            "info": "ليس مزدحمًا جدًا في العادة",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 31
+          },
+          {
+            "time": "١ ص",
+            "info": "ليس مزدحمًا جدًا في العادة",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 31
+          }
+        ],
+        "thursday": [
+          {
+            "time": "٦ ص",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 0
+          },
+          {
+            "time": "٧ ص",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 0
+          },
+          {
+            "time": "٨ ص",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 0
+          },
+          {
+            "time": "٩ ص",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 0
+          },
+          {
+            "time": "١٠ ص",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 0
+          },
+          {
+            "time": "١١ ص",
+            "info": "ليس مزدحمًا جدًا في العادة",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 27
+          },
+          {
+            "time": "١٢ م",
+            "info": "ليس مزدحمًا جدًا في العادة",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 36
+          },
+          {
+            "time": "١ م",
+            "info": "ليس مزدحمًا جدًا في العادة",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 36
+          },
+          {
+            "time": "٢ م",
+            "info": "ليس مزدحمًا جدًا في العادة",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 45
+          },
+          {
+            "time": "٣ م",
+            "info": "ليس مزدحمًا جدًا في العادة",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 45
+          },
+          {
+            "time": "٤ م",
+            "info": "مزدحم قليلاً في العادة",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 54
+          },
+          {
+            "time": "٥ م",
+            "info": "مزدحم قليلاً في العادة",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 63
+          },
+          {
+            "time": "٦ م",
+            "info": "مزدحم قليلاً في العادة",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 59
+          },
+          {
+            "time": "٧ م",
+            "info": "مزدحم قليلاً في العادة",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 54
+          },
+          {
+            "time": "٨ م",
+            "info": "مزدحم قليلاً في العادة",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 54
+          },
+          {
+            "time": "٩ م",
+            "info": "مزدحم قليلاً في العادة",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 54
+          },
+          {
+            "time": "١٠ م",
+            "info": "مزدحم قليلاً في العادة",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 68
+          },
+          {
+            "time": "١١ م",
+            "info": "مزدحم قليلاً في العادة",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 68
+          },
+          {
+            "time": "١٢ ص",
+            "info": "ليس مزدحمًا جدًا في العادة",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 45
+          },
+          {
+            "time": "١ ص",
+            "info": "ليس مزدحمًا جدًا في العادة",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 31
+          }
+        ],
+        "friday": [
+          {
+            "time": "٦ ص",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 0
+          },
+          {
+            "time": "٧ ص",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 0
+          },
+          {
+            "time": "٨ ص",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 0
+          },
+          {
+            "time": "٩ ص",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 0
+          },
+          {
+            "time": "١٠ ص",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 0
+          },
+          {
+            "time": "١١ ص",
+            "info": "ليس مزدحمًا جدًا في العادة",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 31
+          },
+          {
+            "time": "١٢ م",
+            "info": "ليس مزدحمًا جدًا في العادة",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 36
+          },
+          {
+            "time": "١ م",
+            "info": "ليس مزدحمًا جدًا في العادة",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 27
+          },
+          {
+            "time": "٢ م",
+            "info": "ليس مزدحمًا جدًا في العادة",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 27
+          },
+          {
+            "time": "٣ م",
+            "info": "ليس مزدحمًا جدًا في العادة",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 40
+          },
+          {
+            "time": "٤ م",
+            "info": "مزدحم قليلاً في العادة",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 54
+          },
+          {
+            "time": "٥ م",
+            "info": "مزدحم قليلاً في العادة",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 68
+          },
+          {
+            "time": "٦ م",
+            "info": "مزدحم قليلاً في العادة",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 63
+          },
+          {
+            "time": "٧ م",
+            "info": "مزدحم قليلاً في العادة",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 72
+          },
+          {
+            "time": "٨ م",
+            "info": "مزدحم في العادة",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 81
+          },
+          {
+            "time": "٩ م",
+            "info": "مزدحم في العادة",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 90
+          },
+          {
+            "time": "١٠ م",
+            "info": "مزدحم في العادة",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 86
+          },
+          {
+            "time": "١١ م",
+            "info": "مزدحم قليلاً في العادة",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 72
+          },
+          {
+            "time": "١٢ ص",
+            "info": "ليس مزدحمًا جدًا في العادة",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 40
+          },
+          {
+            "time": "١ ص",
+            "info": "ليس مزدحمًا جدًا في العادة",
+            "wait_time": "بلا انتظار",
+            "busyness_score": 27
+          }
+        ]
+      }
+    },
+    "web_results": [
+      {
+        "link": "https://www.google.com.eg/maps/place/Jettz+Burger/data=!4m2!3m1!1s0x14f5c5007cc1005d:0x70f7d18eddedc1cd?sa=X&ved=2ahUKEwj50s7dhdaYAxVJ4MkDHWW0FcAQ8gF6BAgfEAA&hl=ar&gl=eg"
+      },
+      {
+        "title": "ساعات العمل"
+      },
+      {
+        "title": "أوقات الزحمة"
+      },
+      {
+        "title": "المراجعات",
+        "rating": 4.8,
+        "reviews": 169,
+        "link": "https://www.google.com.eg/search?sca_esv=8bf86c1bf5887e12&hl=ar&gl=eg&sxsrf=AKL5yDjReJxyBMBs7cyGAgAZINFQDTbw0w:1797359452543&q=Jettz+Burger&si=AE1YtOqiKPb2pdLXAi8quZ9vbH4aVq_aX8-3H9iFBLpRNK95cxUG_TWZ8WpKne2124LcBuNQIqdo3A66XiNx5zGSTiiJaQeBRiybg7WtxJ8z_19gBLacdRhV8CTUYnZ8Rh2tdNSHEQI2On3dBsgOXc6SxhNUuaAJeQ%3D%3D&uds=AE2AFgaDNcEbMjNEyfMKBLP7bk3Gq5TZFOQQy6v9Awsc6o8GdBSP-HcKanEnbK1VWfRAU581h6RGRAqEHh3Z8kTDHhmD6djq9J3dw9KNgcrmyvm3-TuXpSs&sa=X&ved=2ahUKEwj50s7dhdaYAxVJ4MkDHWW0FcAQrrQLegQIJRAA"
+      }
+    ]
+  },
+  "organic_results": [
+    {
+      "position": 1,
+      "title": "Jettz Burger Egypt | Alexandria",
+      "link": "https://www.facebook.com/p/Jettz-Burger-Egypt-61587201087654/?locale=ar_AR",
+      "redirect_link": "https://www.google.com.eg/url?opi=89978449&q=https://www.facebook.com/p/Jettz-Burger-Egypt-61587201087654/%3Flocale%3Dar_AR&sa=U&ved=2ahUKEwj50s7dhdaYAxVJ4MkDHWW0FcAQFnoECEAQAQ&usg=AOvVaw300JO3y-lc4DKUifIXgc22",
+      "displayed_link": "أكثر من ٩٣٠ متابع",
+      "thumbnail": "https://serpapi.com/searches/6b21875bf240d740e6b2cace/images/EWIEDS-5CRAo4qbEpydiD8dxNDYGtuF0phYcJmJeqZs.jpg",
+      "favicon": "https://serpapi.com/images/i/iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAMAAABF0y-mAAAAXVBMVEVHcEwHZv8HaP8IZ_8IZ_8IZv8IaP8IZ_8HZv8Haf8IZ_8IaP8IZ_8AXv8AV_8AYv-SqP_P1__m6__e5f9wlP____-tvP9jiv82c_8IZ_8Iaf-fsf________8AW_-wrobhAAAAH3RSTlMAM4bC6v1h7v8Z3UL_______7_________wRiFwenBhp_Z0gAAAOhJREFUeAFtk0UWwzAMBWWHFHOZe_9bBn9Nr7Mdg5AiQjZt17WNFFTTDxwZ-kKNigvUmJw2XGF0dByx1jlnPTPDjiYqDofj8XQ4L9bsL6vozpedq13_3eJk4G-XXPIac8zBHUs5EIl48Q4Tws3ziiAZ5f7j3Vq7O5b0iOGE1Z0cRxpqS3mwSbbU4VHndukW8GwHiQ_BzUO2KceIw7MIqJBHyIZk_WwKSv6KcD_frlsqt_P5joBELJ-3iNZD8YDC_82zz1pWS5U1u5bmmY1JLdMQmVoaOIxmIdVYDXWUxVAD8Xp_FvnN1mEG0f0e5ixC4ikAAAAASUVORK5CYII.png",
+      "snippet": "Jettz Burger Egypt, Alexandria. 937 followers · 29 talking about this. For ordering: 01019494464 call and whatsapp for any...",
+      "snippet_highlighted_words": [
+        "Jettz Burger Egypt, Alexandria"
+      ],
+      "rich_snippet": {
+        "top": {
+          "detected_extensions": {
+            "rating": 5,
+            "reviews": 5
+          },
+          "extensions": [
+            "٥٫٠(٥)"
+          ]
+        }
+      },
+      "about_this_result": {
+        "source": {
+          "description": "Jettz Burger Egypt, Alexandria. 937 followers · 29 talking about this. For ordering: 01019494464 call and whatsapp for any...",
+          "source_info_link": "https://www.facebook.com/p/Jettz-Burger-Egypt-61587201087654/?locale=ar_AR",
+          "icon": "https://serpapi.com/images/i/iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAMAAABF0y-mAAAAXVBMVEVHcEwHZv8HaP8IZ_8IZ_8IZv8IaP8IZ_8HZv8Haf8IZ_8IaP8IZ_8AXv8AV_8AYv-SqP_P1__m6__e5f9wlP____-tvP9jiv82c_8IZ_8Iaf-fsf________8AW_-wrobhAAAAH3RSTlMAM4bC6v1h7v8Z3UL_______7_________wRiFwenBhp_Z0gAAAOhJREFUeAFtk0UWwzAMBWWHFHOZe_9bBn9Nr7Mdg5AiQjZt17WNFFTTDxwZ-kKNigvUmJw2XGF0dByx1jlnPTPDjiYqDofj8XQ4L9bsL6vozpedq13_3eJk4G-XXPIac8zBHUs5EIl48Q4Tws3ziiAZ5f7j3Vq7O5b0iOGE1Z0cRxpqS3mwSbbU4VHndukW8GwHiQ_BzUO2KceIw7MIqJBHyIZk_WwKSv6KcD_frlsqt_P5joBELJ-3iNZD8YDC_82zz1pWS5U1u5bmmY1JLdMQmVoaOIxmIdVYDXWUxVAD8Xp_FvnN1mEG0f0e5ixC4ikAAAAASUVORK5CYII.png"
+        },
+        "languages": [
+          "ar"
+        ],
+        "regions": [
+          "EG"
+        ]
+      },
+      "about_page_link": "https://www.google.com.eg/search/about-this-result?origin=www.google.com&req=CkpodHRwczovL3d3dy5mYWNlYm9vay5jb20vcC9KZXR0ei1CdXJnZXItRWd5cHQtNjE1ODcyMDEwODc2NTQvP2xvY2FsZT1hcl9BUhIEGgIIABqzAxIAGgIIASIAKgA6AEIECAEQNko_CAESN9in2YTYpdiz2YPZhtiv2LHZitipLCDZhdit2KfZgdi42Kkg2KfZhNil2LPZg9mG2K_YsdmK2KkaAggBWgByAHoAgkDWAgg2EAAYACAAKgwKBWpldHR6FejSoUAqNwoGYnVyZ2VyFWrAsUAaB2J1cmdlcnMaB2LDvHJnZXIaDNin2YTYqNix2KzYsRoI2KjYsdis2LEySmh0dHBzOi8vd3d3LmZhY2Vib29rLmNvbS9wL0pldHR6LUJ1cmdlci1FZ3lwdC02MTU4NzIwMTA4NzY1NC8_bG9jYWxlPWFyX0FSOjE8Yj5KZXR0eiBCdXJnZXI8L2I-IEVneXB0IHwgQWxleGFuZHJpYSAtIEZhY2Vib29rQoUBPGI-SmV0dHogQnVyZ2VyIEVneXB0LCBBbGV4YW5kcmlhPC9iPi4gOTM3IGZvbGxvd2VycyDCtyAyOSB0YWxraW5nIGFib3V0IHRoaXMuIEZvciBvcmRlcmluZzogMDEwMTk0OTQ0NjQgY2FsbCBhbmQgd2hhdHNhcHAgZm9yIGFueS4uLiICEAFIAFgAaAA",
+      "about_page_serpapi_link": "https://serpapi.com/search.json?engine=google_about_this_result&google_domain=google.com.eg&req_token=CkpodHRwczovL3d3dy5mYWNlYm9vay5jb20vcC9KZXR0ei1CdXJnZXItRWd5cHQtNjE1ODcyMDEwODc2NTQvP2xvY2FsZT1hcl9BUhIEGgIIABqzAxIAGgIIASIAKgA6AEIECAEQNko_CAESN9in2YTYpdiz2YPZhtiv2LHZitipLCDZhdit2KfZgdi42Kkg2KfZhNil2LPZg9mG2K_YsdmK2KkaAggBWgByAHoAgkDWAgg2EAAYACAAKgwKBWpldHR6FejSoUAqNwoGYnVyZ2VyFWrAsUAaB2J1cmdlcnMaB2LDvHJnZXIaDNin2YTYqNix2KzYsRoI2KjYsdis2LEySmh0dHBzOi8vd3d3LmZhY2Vib29rLmNvbS9wL0pldHR6LUJ1cmdlci1FZ3lwdC02MTU4NzIwMTA4NzY1NC8_bG9jYWxlPWFyX0FSOjE8Yj5KZXR0eiBCdXJnZXI8L2I-IEVneXB0IHwgQWxleGFuZHJpYSAtIEZhY2Vib29rQoUBPGI-SmV0dHogQnVyZ2VyIEVneXB0LCBBbGV4YW5kcmlhPC9iPi4gOTM3IGZvbGxvd2VycyDCtyAyOSB0YWxraW5nIGFib3V0IHRoaXMuIEZvciBvcmRlcmluZzogMDEwMTk0OTQ0NjQgY2FsbCBhbmQgd2hhdHNhcHAgZm9yIGFueS4uLiICEAFIAFgAaAA",
+      "source": "Facebook · Jettz Burger Egypt"
+    },
+    {
+      "position": 2,
+      "title": "(@jettzburgeregypt) • Instagram photos and videos",
+      "link": "https://www.instagram.com/jettzburgeregypt/",
+      "redirect_link": "https://www.google.com.eg/url?opi=89978449&q=https://www.instagram.com/jettzburgeregypt/&sa=U&ved=2ahUKEwj50s7dhdaYAxVJ4MkDHWW0FcAQFnoECEEQAQ&usg=AOvVaw171bpQQF0kahal2XPfFP9Y",
+      "displayed_link": "أكثر من ٣٫٨ ألف متابع",
+      "thumbnail": "https://serpapi.com/searches/6b21875bf240d740e6b2cace/images/EWIEDS-5CRAo4qbEpydiD30wGwTBL87A7FXwl_V00ho.jpg",
+      "favicon": "https://serpapi.com/searches/6b21875bf240d740e6b2cace/images/EWIEDS-5CRAo4qbEpydiD7UxtoW8NykwJPFmsvxUsao.png",
+      "snippet": "@jettzburger @jettzburgernorge Alexanderia Egypt 15 Port Said Street , Shatebi, Alexandria Governorate Whatsapp 01019494464 · Related posts.",
+      "snippet_highlighted_words": [
+        "15 Port Said Street , Shatebi, Alexandria Governorate"
+      ],
+      "about_this_result": {
+        "source": {
+          "description": "@jettzburger @jettzburgernorge Alexanderia Egypt 15 Port Said Street , Shatebi, Alexandria Governorate Whatsapp 01019494464 · Related posts.",
+          "source_info_link": "https://www.instagram.com/jettzburgeregypt/",
+          "icon": "https://serpapi.com/searches/6b21875bf240d740e6b2cace/images/EWIEDS-5CRAo4qbEpydiD-DEzswxI_F0KKfbx_Ja8fR2GrhaFOtzrEHkWRsyKfQK.png"
+        },
+        "languages": [
+          "ar"
+        ],
+        "regions": [
+          "EG"
+        ]
+      },
+      "about_page_link": "https://www.google.com.eg/search/about-this-result?origin=www.google.com&req=CitodHRwczovL3d3dy5pbnN0YWdyYW0uY29tL2pldHR6YnVyZ2VyZWd5cHQvEgQaAggAGrkDEgIIABoCCAEiACoAOgBCBAgBEDZKPwgBEjfYp9mE2KXYs9mD2YbYr9ix2YrYqSwg2YXYrdin2YHYuNipINin2YTYpdiz2YPZhtiv2LHZitipGgIIAVoAcgB6AIJA2gIINhAAGAAgACoMCgVqZXR0ehXSvTo_KjcKBmJ1cmdlchVKAIZAGgdidXJnZXJzGgdiw7xyZ2VyGgzYp9mE2KjYsdis2LEaCNio2LHYrNixMitodHRwczovL3d3dy5pbnN0YWdyYW0uY29tL2pldHR6YnVyZ2VyZWd5cHQvOj9qZXR0emJ1cmdlcmVneXB0IMK3IFNoYXRlYmksIEFsZXhhbmRyaWEgR292ZXJub3JhdGUgLSBJbnN0YWdyYW1CmgFAamV0dHpidXJnZXIgQGpldHR6YnVyZ2Vybm9yZ2UgQWxleGFuZGVyaWEgRWd5cHQgPGI-MTUgUG9ydCBTYWlkIFN0cmVldCAsIFNoYXRlYmksIEFsZXhhbmRyaWEgR292ZXJub3JhdGU8L2I-IFdoYXRzYXBwIDAxMDE5NDk0NDY0ICZtaWRkb3Q7IFJlbGF0ZWQgcG9zdHMuIgIQAUgAWABoAA",
+      "about_page_serpapi_link": "https://serpapi.com/search.json?engine=google_about_this_result&google_domain=google.com.eg&req_token=CitodHRwczovL3d3dy5pbnN0YWdyYW0uY29tL2pldHR6YnVyZ2VyZWd5cHQvEgQaAggAGrkDEgIIABoCCAEiACoAOgBCBAgBEDZKPwgBEjfYp9mE2KXYs9mD2YbYr9ix2YrYqSwg2YXYrdin2YHYuNipINin2YTYpdiz2YPZhtiv2LHZitipGgIIAVoAcgB6AIJA2gIINhAAGAAgACoMCgVqZXR0ehXSvTo_KjcKBmJ1cmdlchVKAIZAGgdidXJnZXJzGgdiw7xyZ2VyGgzYp9mE2KjYsdis2LEaCNio2LHYrNixMitodHRwczovL3d3dy5pbnN0YWdyYW0uY29tL2pldHR6YnVyZ2VyZWd5cHQvOj9qZXR0emJ1cmdlcmVneXB0IMK3IFNoYXRlYmksIEFsZXhhbmRyaWEgR292ZXJub3JhdGUgLSBJbnN0YWdyYW1CmgFAamV0dHpidXJnZXIgQGpldHR6YnVyZ2Vybm9yZ2UgQWxleGFuZGVyaWEgRWd5cHQgPGI-MTUgUG9ydCBTYWlkIFN0cmVldCAsIFNoYXRlYmksIEFsZXhhbmRyaWEgR292ZXJub3JhdGU8L2I-IFdoYXRzYXBwIDAxMDE5NDk0NDY0ICZtaWRkb3Q7IFJlbGF0ZWQgcG9zdHMuIgIQAUgAWABoAA",
+      "source": "Instagram"
+    },
+    {
+      "position": 3,
+      "title": "jettz burger menu for delivery in Semouha - Talabat",
+      "link": "https://www.talabat.com/egypt/restaurant/799771/jettz-burger-shatby?aid=8315",
+      "redirect_link": "https://www.google.com.eg/url?opi=89978449&q=https://www.talabat.com/egypt/restaurant/799771/jettz-burger-shatby%3Faid%3D8315&sa=U&ved=2ahUKEwj50s7dhdaYAxVJ4MkDHWW0FcAQFnoECD8QAQ&usg=AOvVaw2Ib5Ik2v-yRRbg8nrnvWxK",
+      "displayed_link": "https://www.talabat.com › restaurant",
+      "thumbnail": "https://serpapi.com/searches/6b21875bf240d740e6b2cace/images/EWIEDS-5CRAo4qbEpydiD6FkkE6DOTLdfAJPjhfZY54.jpg",
+      "favicon": "https://serpapi.com/images/i/iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAMAAABF0y-mAAAAtFBMVEVRFxpOExZPExZKDRBKDQ9BBxA3ABEyABFFCRAuABGGKg2qPQrCSAjfUAXwVgNpHg8rABL_YgD_WwD_WgDzWwJyJQ__WQD_UQD_SQA7AxD7l3r5vqqVNgzPTQf41MP1-vX19u727eL_YwD_VQD8fFD0__r37OKZMwy7Rgn_QQD_NgD8knGyQQnZTwb8kGn4zLf-cUX7por-azv8g1z6r5X-XyD4xKphGA9VFhH238_-ZTJ8KQ51QnynAAABdklEQVR4AW3TBYLCMBBAURrFIQlS93bdF7__vXZi6x_nUR8Gg8CFEHJPPjBMdJgybmJD4sLBICAYGtHxZDqbz2fTyWLJsIlYpGQqhJRKKSmlWE0o-0K6FnKj24ahfpFiQiPikIiNKYyTZGveiVXKicFlJq3lRVmFG1udRhoxtgs2bVdVvceN4IAoujILqm1caFQexxSQX0tNN7d3Gm9vGovyniHAB8DtY_6UV9BT_mxVZhwNAj5XgC9F5bsxqGYamcbmuYNdhYqiCy3OWaDRHP_r2zto3769uY06VOZIQrNDYQNmMfIIbS1ufCuN_DtWHu02Ec_kfygfYG8RHbvT9whYxjehsjhhSJ94t0e7rgLN93ZhcRgGgMNjbT6GT6XW040y52DpLvZhJf01Kx3Wx88xGWZC681j8vR-bmC5OmUOoeV97eYkBBOzNSMeIX7xEybE_LIcwldfSOjwPjOjOSYj-jma2M8w4yyCoaafX-iR9_39O3wAt742Lsv_u8YAAAAASUVORK5CYII.png",
+      "snippet": "Do you feel like eating from jettz burger in Semouha - Sidi Gaber Station? Take a look at the menu, order your favorite meal and get it delivered to you.",
+      "snippet_highlighted_words": [
+        "jettz burger in Semouha - Sidi Gaber Station"
+      ],
+      "about_this_result": {
+        "source": {
+          "description": "Do you feel like eating from jettz burger in Semouha - Sidi Gaber Station? Take a look at the menu, order your favorite meal and get it delivered to you.",
+          "source_info_link": "https://www.talabat.com/egypt/restaurant/799771/jettz-burger-shatby?aid=8315",
+          "icon": "https://serpapi.com/images/i/iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAMAAABF0y-mAAAAtFBMVEVRFxpOExZPExZKDRBKDQ9BBxA3ABEyABFFCRAuABGGKg2qPQrCSAjfUAXwVgNpHg8rABL_YgD_WwD_WgDzWwJyJQ__WQD_UQD_SQA7AxD7l3r5vqqVNgzPTQf41MP1-vX19u727eL_YwD_VQD8fFD0__r37OKZMwy7Rgn_QQD_NgD8knGyQQnZTwb8kGn4zLf-cUX7por-azv8g1z6r5X-XyD4xKphGA9VFhH238_-ZTJ8KQ51QnynAAABdklEQVR4AW3TBYLCMBBAURrFIQlS93bdF7__vXZi6x_nUR8Gg8CFEHJPPjBMdJgybmJD4sLBICAYGtHxZDqbz2fTyWLJsIlYpGQqhJRKKSmlWE0o-0K6FnKj24ahfpFiQiPikIiNKYyTZGveiVXKicFlJq3lRVmFG1udRhoxtgs2bVdVvceN4IAoujILqm1caFQexxSQX0tNN7d3Gm9vGovyniHAB8DtY_6UV9BT_mxVZhwNAj5XgC9F5bsxqGYamcbmuYNdhYqiCy3OWaDRHP_r2zto3769uY06VOZIQrNDYQNmMfIIbS1ufCuN_DtWHu02Ec_kfygfYG8RHbvT9whYxjehsjhhSJ94t0e7rgLN93ZhcRgGgMNjbT6GT6XW040y52DpLvZhJf01Kx3Wx88xGWZC681j8vR-bmC5OmUOoeV97eYkBBOzNSMeIX7xEybE_LIcwldfSOjwPjOjOSYj-jma2M8w4yyCoaafX-iR9_39O3wAt742Lsv_u8YAAAAASUVORK5CYII.png"
+        },
+        "languages": [
+          "ar"
+        ],
+        "regions": [
+          "EG"
+        ]
+      },
+      "about_page_link": "https://www.google.com.eg/search/about-this-result?origin=www.google.com&req=CkxodHRwczovL3d3dy50YWxhYmF0LmNvbS9lZ3lwdC9yZXN0YXVyYW50Lzc5OTc3MS9qZXR0ei1idXJnZXItc2hhdGJ5P2FpZD04MzE1EgQaAggAGuQDEgAaAggBIgAqADoAQgQIAhA2Sj8IARI32KfZhNil2LPZg9mG2K_YsdmK2KksINmF2K3Yp9mB2LjYqSDYp9mE2KXYs9mD2YbYr9ix2YrYqRoCCAFaAHIAegCCQIcDCDYQABgAIAAqDAoFamV0dHoVrvmdQCo3CgZidXJnZXIV7UKpQBoHYnVyZ2VycxoHYsO8cmdlchoM2KfZhNio2LHYrNixGgjYqNix2KzYsTJMaHR0cHM6Ly93d3cudGFsYWJhdC5jb20vZWd5cHQvcmVzdGF1cmFudC83OTk3NzEvamV0dHotYnVyZ2VyLXNoYXRieT9haWQ9ODMxNTpFPGI-amV0dHogYnVyZ2VyPC9iPiBtZW51IGZvciBkZWxpdmVyeSBpbiBTZW1vdWhhIC0gU2lkaSBHYWJlciBTdGF0aW9uQqABRG8geW91IGZlZWwgbGlrZSBlYXRpbmcgZnJvbSA8Yj5qZXR0eiBidXJnZXIgaW4gU2Vtb3VoYSAtIFNpZGkgR2FiZXIgU3RhdGlvbjwvYj4_IFRha2UgYSBsb29rIGF0IHRoZSBtZW51LCBvcmRlciB5b3VyIGZhdm9yaXRlIG1lYWwgYW5kIGdldCBpdCBkZWxpdmVyZWQgdG8geW91LiICEAFIAFgAaAA",
+      "about_page_serpapi_link": "https://serpapi.com/search.json?engine=google_about_this_result&google_domain=google.com.eg&req_token=CkxodHRwczovL3d3dy50YWxhYmF0LmNvbS9lZ3lwdC9yZXN0YXVyYW50Lzc5OTc3MS9qZXR0ei1idXJnZXItc2hhdGJ5P2FpZD04MzE1EgQaAggAGuQDEgAaAggBIgAqADoAQgQIAhA2Sj8IARI32KfZhNil2LPZg9mG2K_YsdmK2KksINmF2K3Yp9mB2LjYqSDYp9mE2KXYs9mD2YbYr9ix2YrYqRoCCAFaAHIAegCCQIcDCDYQABgAIAAqDAoFamV0dHoVrvmdQCo3CgZidXJnZXIV7UKpQBoHYnVyZ2VycxoHYsO8cmdlchoM2KfZhNio2LHYrNixGgjYqNix2KzYsTJMaHR0cHM6Ly93d3cudGFsYWJhdC5jb20vZWd5cHQvcmVzdGF1cmFudC83OTk3NzEvamV0dHotYnVyZ2VyLXNoYXRieT9haWQ9ODMxNTpFPGI-amV0dHogYnVyZ2VyPC9iPiBtZW51IGZvciBkZWxpdmVyeSBpbiBTZW1vdWhhIC0gU2lkaSBHYWJlciBTdGF0aW9uQqABRG8geW91IGZlZWwgbGlrZSBlYXRpbmcgZnJvbSA8Yj5qZXR0eiBidXJnZXIgaW4gU2Vtb3VoYSAtIFNpZGkgR2FiZXIgU3RhdGlvbjwvYj4_IFRha2UgYSBsb29rIGF0IHRoZSBtZW51LCBvcmRlciB5b3VyIGZhdm9yaXRlIG1lYWwgYW5kIGdldCBpdCBkZWxpdmVyZWQgdG8geW91LiICEAFIAFgAaAA",
+      "source": "Talabat"
+    },
+    {
+      "position": 4,
+      "title": "Jettz Burger Helt Jettade Burgere | Smash Burgers, Meal ...",
+      "link": "https://jettzburger.no/",
+      "redirect_link": "https://www.google.com.eg/url?opi=89978449&q=https://jettzburger.no/&sa=U&ved=2ahUKEwj50s7dhdaYAxVJ4MkDHWW0FcAQFnoECD4QAQ&usg=AOvVaw0nYIfEQgvYTA9Ovf4CK9V2",
+      "displayed_link": "https://jettzburger.no",
+      "thumbnail": "https://serpapi.com/searches/6b21875bf240d740e6b2cace/images/EWIEDS-5CRAo4qbEpydiD2IPKxu_WKQPjk8Y98czwaE.jpg",
+      "snippet": "Jettz Burger serves premium smash burgers made with 100% fresh Norwegian beef. Visit our restaurants in Oslo, Sarpsborg, Lillestrøm, Fredrikstad and Rena.",
+      "snippet_highlighted_words": [
+        "Jettz Burger serves premium smash burgers made with 100% fresh Norwegian beef"
+      ],
+      "about_this_result": {
+        "source": {
+          "description": "Jettz Burger serves premium smash burgers made with 100% fresh Norwegian beef. Visit our restaurants in Oslo, Sarpsborg, Lillestrøm, Fredrikstad and Rena.",
+          "source_info_link": "https://jettzburger.no/"
+        },
+        "languages": [
+          "ar"
+        ],
+        "regions": [
+          "EG"
+        ]
+      },
+      "about_page_link": "https://www.google.com.eg/search/about-this-result?origin=www.google.com&req=ChdodHRwczovL2pldHR6YnVyZ2VyLm5vLxIEGgIIABr5AhICCAEaAggBIgAqADIGCAISAmVnOgBCBAgCEDZKAFoAcgB6AIJA0QIINhAAGAAgACoMCgVqZXR0ehUznKBAKjcKBmJ1cmdlchUqbo9AGgdidXJnZXJzGgdiw7xyZ2VyGgzYp9mE2KjYsdis2LEaCNio2LHYrNixMhdodHRwczovL2pldHR6YnVyZ2VyLm5vLzpCPGI-SmV0dHogQnVyZ2VyPC9iPiBIZWx0IEpldHRhZGUgQnVyZ2VyZSB8IFNtYXNoIEJ1cmdlcnMsIE1lYWwgLi4uQqIBPGI-SmV0dHogQnVyZ2VyIHNlcnZlcyBwcmVtaXVtIHNtYXNoIGJ1cmdlcnMgbWFkZSB3aXRoIDEwMCUgZnJlc2ggTm9yd2VnaWFuIGJlZWY8L2I-LiBWaXNpdCBvdXIgcmVzdGF1cmFudHMgaW4gT3NsbywgU2FycHNib3JnLCBMaWxsZXN0csO4bSwgRnJlZHJpa3N0YWQgYW5kIFJlbmEuIgIQAUgAWABoAA",
+      "about_page_serpapi_link": "https://serpapi.com/search.json?engine=google_about_this_result&google_domain=google.com.eg&req_token=ChdodHRwczovL2pldHR6YnVyZ2VyLm5vLxIEGgIIABr5AhICCAEaAggBIgAqADIGCAISAmVnOgBCBAgCEDZKAFoAcgB6AIJA0QIINhAAGAAgACoMCgVqZXR0ehUznKBAKjcKBmJ1cmdlchUqbo9AGgdidXJnZXJzGgdiw7xyZ2VyGgzYp9mE2KjYsdis2LEaCNio2LHYrNixMhdodHRwczovL2pldHR6YnVyZ2VyLm5vLzpCPGI-SmV0dHogQnVyZ2VyPC9iPiBIZWx0IEpldHRhZGUgQnVyZ2VyZSB8IFNtYXNoIEJ1cmdlcnMsIE1lYWwgLi4uQqIBPGI-SmV0dHogQnVyZ2VyIHNlcnZlcyBwcmVtaXVtIHNtYXNoIGJ1cmdlcnMgbWFkZSB3aXRoIDEwMCUgZnJlc2ggTm9yd2VnaWFuIGJlZWY8L2I-LiBWaXNpdCBvdXIgcmVzdGF1cmFudHMgaW4gT3NsbywgU2FycHNib3JnLCBMaWxsZXN0csO4bSwgRnJlZHJpa3N0YWQgYW5kIFJlbmEuIgIQAUgAWABoAA",
+      "source": "jettzburger.no"
+    },
+    {
+      "position": 5,
+      "title": "Jettz Burger – Menu & Prices, Shatby, Alexandria",
+      "link": "https://nearbygpt.app/shatby/jettz-burger",
+      "redirect_link": "https://www.google.com.eg/url?opi=89978449&q=https://nearbygpt.app/shatby/jettz-burger&sa=U&ved=2ahUKEwj50s7dhdaYAxVJ4MkDHWW0FcAQFnoECEIQAQ&usg=AOvVaw3D8Z885KZr7NJ-hxMlFk3W",
+      "displayed_link": "https://nearbygpt.app › Restaurants › Alexandria › Shatby",
+      "thumbnail": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR0OTpEUVLmiHKyQ9NPuLDS2ytIdB3wugNWLQ7nk4vmfLshKqpw7-O0&usqp=CAE&s",
+      "favicon": "https://serpapi.com/images/i/iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAAflBMVEX____9_f-rvfZkivA3b-0ua-0va-3O2PoUYOwdY-wqaO0AWOshZex_nfG0xfZ7mvEAXOyXr_P4-vz___3G0vfV3vnj6fr4_f_82q9njfBOfO790JL_uED805u6yvb-xnP_ukz-yX757d33_v-QqvPy9ftHeO5Vge9UgO9xlPEEh-tNAAABDklEQVR4AXzShXIDMQxFUS_JkEUpzAz__4N1lWkUuW3uYOadLJtYlhdlBUlVWeSZ4azzQXYRwTvL-wj-bRRF5uBDLjO5B6n2Tp_P56YI8ss1rbVtV4sIhZHr7wckbuzf7sW8djch5MzEgQjz-j_v3LQH6Qf44bnPZohU1BB-AXw2n2NsEZZBg7oh_v9qvd58H4OoCwr47RPs9vtDBJG0XgE3MXyG435_RAbW_QnwdMK_wZhQRVt9inpIwblWIJQpAFAgPQdtnQYxfO9SQwrCklC6BgW4-iZiWYMGWhDvCihB9xokU4HkC0r3ypSJoJvaS_loufqxkD0WCvXZx4LyXwMme4IZh1DWI5x5CWZ_AKHbJqdjrDchAAAAAElFTkSuQmCC.png",
+      "date": "٢٣‏/٠٧‏/٢٠٢٦",
+      "snippet": "Jettz Burger menu with prices in Shatby, Alexandria: 20 items from 15 to 149 EGP. See photos, location, phone and opening hours.",
+      "snippet_highlighted_words": [
+        "Jettz Burger menu with prices in Shatby, Alexandria"
+      ],
+      "about_this_result": {
+        "source": {
+          "description": "Jettz Burger menu with prices in Shatby, Alexandria: 20 items from 15 to 149 EGP. See photos, location, phone and opening hours.",
+          "source_info_link": "https://nearbygpt.app/shatby/jettz-burger",
+          "icon": "https://serpapi.com/images/i/iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAAflBMVEX____9_f-rvfZkivA3b-0ua-0va-3O2PoUYOwdY-wqaO0AWOshZex_nfG0xfZ7mvEAXOyXr_P4-vz___3G0vfV3vnj6fr4_f_82q9njfBOfO790JL_uED805u6yvb-xnP_ukz-yX757d33_v-QqvPy9ftHeO5Vge9UgO9xlPEEh-tNAAABDklEQVR4AXzShXIDMQxFUS_JkEUpzAz__4N1lWkUuW3uYOadLJtYlhdlBUlVWeSZ4azzQXYRwTvL-wj-bRRF5uBDLjO5B6n2Tp_P56YI8ss1rbVtV4sIhZHr7wckbuzf7sW8djch5MzEgQjz-j_v3LQH6Qf44bnPZohU1BB-AXw2n2NsEZZBg7oh_v9qvd58H4OoCwr47RPs9vtDBJG0XgE3MXyG435_RAbW_QnwdMK_wZhQRVt9inpIwblWIJQpAFAgPQdtnQYxfO9SQwrCklC6BgW4-iZiWYMGWhDvCihB9xokU4HkC0r3ypSJoJvaS_loufqxkD0WCvXZx4LyXwMme4IZh1DWI5x5CWZ_AKHbJqdjrDchAAAAAElFTkSuQmCC.png"
+        },
+        "languages": [
+          "ar"
+        ],
+        "regions": [
+          "EG"
+        ]
+      },
+      "about_page_link": "https://www.google.com.eg/search/about-this-result?origin=www.google.com&req=CilodHRwczovL25lYXJieWdwdC5hcHAvc2hhdGJ5L2pldHR6LWJ1cmdlchIEGgIIABqsAxIAGgIIASIAKgA6AEIECAEQNko_CAESN9in2YTYpdiz2YPZhtiv2LHZitipLCDZhdit2KfZgdi42Kkg2KfZhNil2LPZg9mG2K_YsdmK2KkaAggBWgByAHoAgkDPAgg2EAAYACAAKgwKBWpldHR6FYpYrkAqNwoGYnVyZ2VyFcQQs0AaB2J1cmdlcnMaB2LDvHJnZXIaDNin2YTYqNix2KzYsRoI2KjYsdis2LEyKWh0dHBzOi8vbmVhcmJ5Z3B0LmFwcC9zaGF0YnkvamV0dHotYnVyZ2VyOkk8Yj5KZXR0eiBCdXJnZXI8L2I-IOKAkyBNZW51ICZhbXA7IFByaWNlcywgU2hhdGJ5LCBBbGV4YW5kcmlhIC0gTmVhcmJ5R1BUQocBPGI-SmV0dHogQnVyZ2VyIG1lbnUgd2l0aCBwcmljZXMgaW4gU2hhdGJ5LCBBbGV4YW5kcmlhPC9iPjogMjAgaXRlbXMgZnJvbSAxNSB0byAxNDkgRUdQLiBTZWUgcGhvdG9zLCBsb2NhdGlvbiwgcGhvbmUgYW5kIG9wZW5pbmcgaG91cnMuIgIQAUgAWABoAA",
+      "about_page_serpapi_link": "https://serpapi.com/search.json?engine=google_about_this_result&google_domain=google.com.eg&req_token=CilodHRwczovL25lYXJieWdwdC5hcHAvc2hhdGJ5L2pldHR6LWJ1cmdlchIEGgIIABqsAxIAGgIIASIAKgA6AEIECAEQNko_CAESN9in2YTYpdiz2YPZhtiv2LHZitipLCDZhdit2KfZgdi42Kkg2KfZhNil2LPZg9mG2K_YsdmK2KkaAggBWgByAHoAgkDPAgg2EAAYACAAKgwKBWpldHR6FYpYrkAqNwoGYnVyZ2VyFcQQs0AaB2J1cmdlcnMaB2LDvHJnZXIaDNin2YTYqNix2KzYsRoI2KjYsdis2LEyKWh0dHBzOi8vbmVhcmJ5Z3B0LmFwcC9zaGF0YnkvamV0dHotYnVyZ2VyOkk8Yj5KZXR0eiBCdXJnZXI8L2I-IOKAkyBNZW51ICZhbXA7IFByaWNlcywgU2hhdGJ5LCBBbGV4YW5kcmlhIC0gTmVhcmJ5R1BUQocBPGI-SmV0dHogQnVyZ2VyIG1lbnUgd2l0aCBwcmljZXMgaW4gU2hhdGJ5LCBBbGV4YW5kcmlhPC9iPjogMjAgaXRlbXMgZnJvbSAxNSB0byAxNDkgRUdQLiBTZWUgcGhvdG9zLCBsb2NhdGlvbiwgcGhvbmUgYW5kIG9wZW5pbmcgaG91cnMuIgIQAUgAWABoAA",
+      "source": "nearbygpt.app"
+    },
+    {
+      "position": 6,
+      "title": "الحلقة الرابعة من سلسلة أفضل مطاعم البرجر في إسكندرية! المرة ...",
+      "link": "https://www.facebook.com/habashy6002/videos/%D8%A7%D9%84%D8%AD%D9%84%D9%82%D8%A9-%D8%A7%D9%84%D8%B1%D8%A7%D8%A8%D8%B9%D8%A9-%D9%85%D9%86-%D8%B3%D9%84%D8%B3%D9%84%D8%A9-%D8%A3%D9%81%D8%B6%D9%84-%D9%85%D8%B7%D8%A7%D8%B9%D9%85-%D8%A7%D9%84%D8%A8%D8%B1%D8%AC%D8%B1-%D9%81%D9%8A-%D8%A5%D8%B3%D9%83%D9%86%D8%AF%D8%B1%D9%8A%D8%A9-%D8%A7%D9%84%D9%85%D8%B1%D8%A9-%D8%AF%D9%8A-%D9%83%D8%A7%D9%86%D8%AA-%D8%B9%D9%86%D8%AF-jettz-%D9%88%D9%85/1746782103406980/",
+      "displayed_link": "أكثر من ١٩٠ تفاعل",
+      "date": "قبل ٤ أشهر",
+      "thumbnail": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT5Ei0muj-0CaQolpLp5SrjdiTCPHtbXGMViBH6UplC3s519PlXcScw-w&s",
+      "favicon": "https://serpapi.com/images/i/iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAMAAABF0y-mAAAAXVBMVEVHcEwHZv8HaP8IZ_8IZ_8IZv8IaP8IZ_8HZv8Haf8IZ_8IaP8IZ_8AXv8AV_8AYv-SqP_P1__m6__e5f9wlP____-tvP9jiv82c_8IZ_8Iaf-fsf________8AW_-wrobhAAAAH3RSTlMAM4bC6v1h7v8Z3UL_______7_________wRiFwenBhp_Z0gAAAOhJREFUeAFtk0UWwzAMBWWHFHOZe_9bBn9Nr7Mdg5AiQjZt17WNFFTTDxwZ-kKNigvUmJw2XGF0dByx1jlnPTPDjiYqDofj8XQ4L9bsL6vozpedq13_3eJk4G-XXPIac8zBHUs5EIl48Q4Tws3ziiAZ5f7j3Vq7O5b0iOGE1Z0cRxpqS3mwSbbU4VHndukW8GwHiQ_BzUO2KceIw7MIqJBHyIZk_WwKSv6KcD_frlsqt_P5joBELJ-3iNZD8YDC_82zz1pWS5U1u5bmmY1JLdMQmVoaOIxmIdVYDXWUxVAD8Xp_FvnN1mEG0f0e5ixC4ikAAAAASUVORK5CYII.png",
+      "snippet": "المرة دي كانت عند Jettz… ومن أول نظره عرفنا إننا قدام حاجة مختلفة! اللحمة طعمها ممتاز، المكونات فريش، وكل حاجة كانت معمولة بإتقان.",
+      "duration": "2:06",
+      "about_this_result": {
+        "source": {
+          "description": "المرة دي كانت عند Jettz…",
+          "icon": "https://serpapi.com/images/i/iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAMAAABF0y-mAAAAXVBMVEVHcEwHZv8HaP8IZ_8IZ_8IZv8IaP8IZ_8HZv8Haf8IZ_8IaP8IZ_8AXv8AV_8AYv-SqP_P1__m6__e5f9wlP____-tvP9jiv82c_8IZ_8Iaf-fsf________8AW_-wrobhAAAAH3RSTlMAM4bC6v1h7v8Z3UL_______7_________wRiFwenBhp_Z0gAAAOhJREFUeAFtk0UWwzAMBWWHFHOZe_9bBn9Nr7Mdg5AiQjZt17WNFFTTDxwZ-kKNigvUmJw2XGF0dByx1jlnPTPDjiYqDofj8XQ4L9bsL6vozpedq13_3eJk4G-XXPIac8zBHUs5EIl48Q4Tws3ziiAZ5f7j3Vq7O5b0iOGE1Z0cRxpqS3mwSbbU4VHndukW8GwHiQ_BzUO2KceIw7MIqJBHyIZk_WwKSv6KcD_frlsqt_P5joBELJ-3iNZD8YDC_82zz1pWS5U1u5bmmY1JLdMQmVoaOIxmIdVYDXWUxVAD8Xp_FvnN1mEG0f0e5ixC4ikAAAAASUVORK5CYII.png"
+        }
+      },
+      "about_page_link": "https://www.google.com.eg/search/about-this-result?origin=www.google.com&req=Cr8DaHR0cHM6Ly93d3cuZmFjZWJvb2suY29tL2hhYmFzaHk2MDAyL3ZpZGVvcy8lRDglQTclRDklODQlRDglQUQlRDklODQlRDklODIlRDglQTktJUQ4JUE3JUQ5JTg0JUQ4JUIxJUQ4JUE3JUQ4JUE4JUQ4JUI5JUQ4JUE5LSVEOSU4NSVEOSU4Ni0lRDglQjMlRDklODQlRDglQjMlRDklODQlRDglQTktJUQ4JUEzJUQ5JTgxJUQ4JUI2JUQ5JTg0LSVEOSU4NSVEOCVCNyVEOCVBNyVEOCVCOSVEOSU4NS0lRDglQTclRDklODQlRDglQTglRDglQjElRDglQUMlRDglQjEtJUQ5JTgxJUQ5JThBLSVEOCVBNSVEOCVCMyVEOSU4MyVEOSU4NiVEOCVBRiVEOCVCMSVEOSU4QSVEOCVBOS0lRDglQTclRDklODQlRDklODUlRDglQjElRDglQTktJUQ4JUFGJUQ5JThBLSVEOSU4MyVEOCVBNyVEOSU4NiVEOCVBQS0lRDglQjklRDklODYlRDglQUYtamV0dHotJUQ5JTg4JUQ5JTg1LzE3NDY3ODIxMDM0MDY5ODAvEhYKEAoECDBIAgoECEhIAgoCCD8aAggAGhYSABoAIgAqADIAOgBCAEoAWgByAHoAIgIQAUgAWABoAA",
+      "about_page_serpapi_link": "https://serpapi.com/search.json?engine=google_about_this_result&google_domain=google.com.eg&req_token=Cr8DaHR0cHM6Ly93d3cuZmFjZWJvb2suY29tL2hhYmFzaHk2MDAyL3ZpZGVvcy8lRDglQTclRDklODQlRDglQUQlRDklODQlRDklODIlRDglQTktJUQ4JUE3JUQ5JTg0JUQ4JUIxJUQ4JUE3JUQ4JUE4JUQ4JUI5JUQ4JUE5LSVEOSU4NSVEOSU4Ni0lRDglQjMlRDklODQlRDglQjMlRDklODQlRDglQTktJUQ4JUEzJUQ5JTgxJUQ4JUI2JUQ5JTg0LSVEOSU4NSVEOCVCNyVEOCVBNyVEOCVCOSVEOSU4NS0lRDglQTclRDklODQlRDglQTglRDglQjElRDglQUMlRDglQjEtJUQ5JTgxJUQ5JThBLSVEOCVBNSVEOCVCMyVEOSU4MyVEOSU4NiVEOCVBRiVEOCVCMSVEOSU4QSVEOCVBOS0lRDglQTclRDklODQlRDklODUlRDglQjElRDglQTktJUQ4JUFGJUQ5JThBLSVEOSU4MyVEOCVBNyVEOSU4NiVEOCVBQS0lRDglQjklRDklODYlRDglQUYtamV0dHotJUQ5JTg4JUQ5JTg1LzE3NDY3ODIxMDM0MDY5ODAvEhYKEAoECDBIAgoECEhIAgoCCD8aAggAGhYSABoAIgAqADIAOgBCAEoAWgByAHoAIgIQAUgAWABoAA",
+      "video_link": "https://encrypted-vtbn0.gstatic.com/video?q=tbn:ANd9GcT2y2HKxbvHzc4vj9rmOznRXHAf4h3uRPIxCg",
+      "source": "Facebook · Ahmed Habashy"
+    },
+    {
+      "position": 7,
+      "title": "#egypt #burger #jettzburger #alexanderia #sweden",
+      "link": "https://www.instagram.com/reel/DUBC-kVgsW2/?hl=ar",
+      "displayed_link": "أكثر من ٧٠ معجب",
+      "date": "قبل ١٠ أشهر",
+      "thumbnail": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRDblSVufp1aWu3Nu4K3TUs3J6NTQGHhhYH-rhjBhMI5XhdBtiejCXq4A&s",
+      "favicon": "https://serpapi.com/searches/6b21875bf240d740e6b2cace/images/EWIEDS-5CRAo4qbEpydiD5LB0LNHvlHz6QE81egaYyg.png",
+      "snippet": "28 likes. mlek_el_dawaan. Jettz burger جابلك السويد للاسكندريه ... Burger Truffle من Burger Stack إذا تحب النكهات المميزة والتجربة اللي غير",
+      "duration": "1:06",
+      "about_this_result": {
+        "source": {
+          "description": "28 likes. mlek_el_dawaan. Jettz burger جابلك السويد للاسكندريه ... Burger Truffle من Burger Stack إذا تحب النكهات المميزة والتجربة اللي غير",
+          "icon": "https://serpapi.com/searches/6b21875bf240d740e6b2cace/images/EWIEDS-5CRAo4qbEpydiD9qgHf4YCakuc0IVIFlnd4-oaxDAiF2gQwFAvYMADl04.png"
+        }
+      },
+      "about_page_link": "https://www.google.com.eg/search/about-this-result?origin=www.google.com&req=CjFodHRwczovL3d3dy5pbnN0YWdyYW0uY29tL3JlZWwvRFVCQy1rVmdzVzIvP2hsPWFyEhYKEAoECDBIAgoECEhIAgoCCD8aAggAGhYSABoAIgAqADIAOgBCAEoAWgByAHoAIgIQAUgAWABoAA",
+      "about_page_serpapi_link": "https://serpapi.com/search.json?engine=google_about_this_result&google_domain=google.com.eg&req_token=CjFodHRwczovL3d3dy5pbnN0YWdyYW0uY29tL3JlZWwvRFVCQy1rVmdzVzIvP2hsPWFyEhYKEAoECDBIAgoECEhIAgoCCD8aAggAGhYSABoAIgAqADIAOgBCAEoAWgByAHoAIgIQAUgAWABoAA",
+      "source": "Instagram"
+    },
+    {
+      "position": 8,
+      "title": "jettz burger menu for delivery in Glim-2",
+      "link": "https://www.talabat.com/egypt/restaurant/799771/jettz-burger-shatby?aid=9975",
+      "redirect_link": "https://www.google.com.eg/url?opi=89978449&q=https://www.talabat.com/egypt/restaurant/799771/jettz-burger-shatby%3Faid%3D9975&sa=U&ved=2ahUKEwj50s7dhdaYAxVJ4MkDHWW0FcAQFnoECD0QAQ&usg=AOvVaw3k8dyAvNEK-VeZKh4JQBaQ",
+      "displayed_link": "https://www.talabat.com › ... › Glim-2",
+      "favicon": "https://serpapi.com/images/i/iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAMAAABF0y-mAAAAtFBMVEVRFxpOExZPExZKDRBKDQ9BBxA3ABEyABFFCRAuABGGKg2qPQrCSAjfUAXwVgNpHg8rABL_YgD_WwD_WgDzWwJyJQ__WQD_UQD_SQA7AxD7l3r5vqqVNgzPTQf41MP1-vX19u727eL_YwD_VQD8fFD0__r37OKZMwy7Rgn_QQD_NgD8knGyQQnZTwb8kGn4zLf-cUX7por-azv8g1z6r5X-XyD4xKphGA9VFhH238_-ZTJ8KQ51QnynAAABdklEQVR4AW3TBYLCMBBAURrFIQlS93bdF7__vXZi6x_nUR8Gg8CFEHJPPjBMdJgybmJD4sLBICAYGtHxZDqbz2fTyWLJsIlYpGQqhJRKKSmlWE0o-0K6FnKj24ahfpFiQiPikIiNKYyTZGveiVXKicFlJq3lRVmFG1udRhoxtgs2bVdVvceN4IAoujILqm1caFQexxSQX0tNN7d3Gm9vGovyniHAB8DtY_6UV9BT_mxVZhwNAj5XgC9F5bsxqGYamcbmuYNdhYqiCy3OWaDRHP_r2zto3769uY06VOZIQrNDYQNmMfIIbS1ufCuN_DtWHu02Ec_kfygfYG8RHbvT9whYxjehsjhhSJ94t0e7rgLN93ZhcRgGgMNjbT6GT6XW040y52DpLvZhJf01Kx3Wx88xGWZC681j8vR-bmC5OmUOoeV97eYkBBOzNSMeIX7xEybE_LIcwldfSOjwPjOjOSYj-jma2M8w4yyCoaafX-iR9_39O3wAt742Lsv_u8YAAAAASUVORK5CYII.png",
+      "snippet": "Do you feel like eating from jettz burger in Glim-2? Take a look at the menu, order your favorite meal and get it delivered to you. Ready, steady, Talabat!",
+      "snippet_highlighted_words": [
+        "jettz burger in Glim-2"
+      ],
+      "about_this_result": {
+        "source": {
+          "description": "Do you feel like eating from jettz burger in Glim-2? Take a look at the menu, order your favorite meal and get it delivered to you. Ready, steady, Talabat!",
+          "source_info_link": "https://www.talabat.com/egypt/restaurant/799771/jettz-burger-shatby?aid=9975",
+          "icon": "https://serpapi.com/images/i/iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAMAAABF0y-mAAAAtFBMVEVRFxpOExZPExZKDRBKDQ9BBxA3ABEyABFFCRAuABGGKg2qPQrCSAjfUAXwVgNpHg8rABL_YgD_WwD_WgDzWwJyJQ__WQD_UQD_SQA7AxD7l3r5vqqVNgzPTQf41MP1-vX19u727eL_YwD_VQD8fFD0__r37OKZMwy7Rgn_QQD_NgD8knGyQQnZTwb8kGn4zLf-cUX7por-azv8g1z6r5X-XyD4xKphGA9VFhH238_-ZTJ8KQ51QnynAAABdklEQVR4AW3TBYLCMBBAURrFIQlS93bdF7__vXZi6x_nUR8Gg8CFEHJPPjBMdJgybmJD4sLBICAYGtHxZDqbz2fTyWLJsIlYpGQqhJRKKSmlWE0o-0K6FnKj24ahfpFiQiPikIiNKYyTZGveiVXKicFlJq3lRVmFG1udRhoxtgs2bVdVvceN4IAoujILqm1caFQexxSQX0tNN7d3Gm9vGovyniHAB8DtY_6UV9BT_mxVZhwNAj5XgC9F5bsxqGYamcbmuYNdhYqiCy3OWaDRHP_r2zto3769uY06VOZIQrNDYQNmMfIIbS1ufCuN_DtWHu02Ec_kfygfYG8RHbvT9whYxjehsjhhSJ94t0e7rgLN93ZhcRgGgMNjbT6GT6XW040y52DpLvZhJf01Kx3Wx88xGWZC681j8vR-bmC5OmUOoeV97eYkBBOzNSMeIX7xEybE_LIcwldfSOjwPjOjOSYj-jma2M8w4yyCoaafX-iR9_39O3wAt742Lsv_u8YAAAAASUVORK5CYII.png"
+        },
+        "languages": [
+          "ar"
+        ],
+        "regions": [
+          "EG"
+        ]
+      },
+      "about_page_link": "https://www.google.com.eg/search/about-this-result?origin=www.google.com&req=CkxodHRwczovL3d3dy50YWxhYmF0LmNvbS9lZ3lwdC9yZXN0YXVyYW50Lzc5OTc3MS9qZXR0ei1idXJnZXItc2hhdGJ5P2FpZD05OTc1EgQaAggAGqEDEgAaACIAKgAyBggDEgJlZzoAQgQIAhA2SgBaAHIAegCCQP0CCDYQABgAIAAqDAoFamV0dHoVHhydQCo3CgZidXJnZXIVAvejQBoHYnVyZ2VycxoHYsO8cmdlchoM2KfZhNio2LHYrNixGgjYqNix2KzYsTJMaHR0cHM6Ly93d3cudGFsYWJhdC5jb20vZWd5cHQvcmVzdGF1cmFudC83OTk3NzEvamV0dHotYnVyZ2VyLXNoYXRieT9haWQ9OTk3NTo5PGI-amV0dHogYnVyZ2VyPC9iPiBtZW51IGZvciBkZWxpdmVyeSBpbiBHbGltLTIgLSBUYWxhYmF0QqIBRG8geW91IGZlZWwgbGlrZSBlYXRpbmcgZnJvbSA8Yj5qZXR0eiBidXJnZXIgaW4gR2xpbS0yPC9iPj8gVGFrZSBhIGxvb2sgYXQgdGhlIG1lbnUsIG9yZGVyIHlvdXIgZmF2b3JpdGUgbWVhbCBhbmQgZ2V0IGl0IGRlbGl2ZXJlZCB0byB5b3UuIFJlYWR5LCBzdGVhZHksIFRhbGFiYXQhIgIQAUgAWABoAA",
+      "about_page_serpapi_link": "https://serpapi.com/search.json?engine=google_about_this_result&google_domain=google.com.eg&req_token=CkxodHRwczovL3d3dy50YWxhYmF0LmNvbS9lZ3lwdC9yZXN0YXVyYW50Lzc5OTc3MS9qZXR0ei1idXJnZXItc2hhdGJ5P2FpZD05OTc1EgQaAggAGqEDEgAaACIAKgAyBggDEgJlZzoAQgQIAhA2SgBaAHIAegCCQP0CCDYQABgAIAAqDAoFamV0dHoVHhydQCo3CgZidXJnZXIVAvejQBoHYnVyZ2VycxoHYsO8cmdlchoM2KfZhNio2LHYrNixGgjYqNix2KzYsTJMaHR0cHM6Ly93d3cudGFsYWJhdC5jb20vZWd5cHQvcmVzdGF1cmFudC83OTk3NzEvamV0dHotYnVyZ2VyLXNoYXRieT9haWQ9OTk3NTo5PGI-amV0dHogYnVyZ2VyPC9iPiBtZW51IGZvciBkZWxpdmVyeSBpbiBHbGltLTIgLSBUYWxhYmF0QqIBRG8geW91IGZlZWwgbGlrZSBlYXRpbmcgZnJvbSA8Yj5qZXR0eiBidXJnZXIgaW4gR2xpbS0yPC9iPj8gVGFrZSBhIGxvb2sgYXQgdGhlIG1lbnUsIG9yZGVyIHlvdXIgZmF2b3JpdGUgbWVhbCBhbmQgZ2V0IGl0IGRlbGl2ZXJlZCB0byB5b3UuIFJlYWR5LCBzdGVhZHksIFRhbGFiYXQhIgIQAUgAWABoAA",
+      "source": "Talabat"
+    },
+    {
+      "position": 9,
+      "title": "Jettz Burger Egypt | Alexandria",
+      "link": "https://www.facebook.com/61587201087654?locale=bg_BG",
+      "redirect_link": "https://www.google.com.eg/url?opi=89978449&q=https://www.facebook.com/61587201087654%3Flocale%3Dbg_BG&sa=U&ved=2ahUKEwj50s7dhdaYAxVJ4MkDHWW0FcAQFnoECDwQAQ&usg=AOvVaw3E6ToFOhIHqlpcfCcgoOu9",
+      "displayed_link": "https://www.facebook.com › ... › Ресторант за бургери",
+      "favicon": "https://serpapi.com/images/i/iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAMAAABF0y-mAAAAXVBMVEVHcEwHZv8HaP8IZ_8IZ_8IZv8IaP8IZ_8HZv8Haf8IZ_8IaP8IZ_8AXv8AV_8AYv-SqP_P1__m6__e5f9wlP____-tvP9jiv82c_8IZ_8Iaf-fsf________8AW_-wrobhAAAAH3RSTlMAM4bC6v1h7v8Z3UL_______7_________wRiFwenBhp_Z0gAAAOhJREFUeAFtk0UWwzAMBWWHFHOZe_9bBn9Nr7Mdg5AiQjZt17WNFFTTDxwZ-kKNigvUmJw2XGF0dByx1jlnPTPDjiYqDofj8XQ4L9bsL6vozpedq13_3eJk4G-XXPIac8zBHUs5EIl48Q4Tws3ziiAZ5f7j3Vq7O5b0iOGE1Z0cRxpqS3mwSbbU4VHndukW8GwHiQ_BzUO2KceIw7MIqJBHyIZk_WwKSv6KcD_frlsqt_P5joBELJ-3iNZD8YDC_82zz1pWS5U1u5bmmY1JLdMQmVoaOIxmIdVYDXWUxVAD8Xp_FvnN1mEG0f0e5ixC4ikAAAAASUVORK5CYII.png",
+      "snippet": "Jettz Burger Egypt ... 15 Port Said St. Al Azaritah WA Ash Shatebi. Bab Shar. Alexandria Governorate , Alexandria, Egypt, ...",
+      "snippet_highlighted_words": [
+        "15 Port Said St. Al Azaritah WA Ash Shatebi"
+      ],
+      "rich_snippet": {
+        "top": {
+          "detected_extensions": {
+            "rating": 5,
+            "reviews": 4
+          },
+          "extensions": [
+            "٥٫٠(٤)"
+          ]
+        }
+      },
+      "about_this_result": {
+        "source": {
+          "description": "Jettz Burger Egypt ... 15 Port Said St. Al Azaritah WA Ash Shatebi. Bab Shar. Alexandria Governorate , Alexandria, Egypt, ...",
+          "source_info_link": "https://www.facebook.com/61587201087654?locale=bg_BG",
+          "icon": "https://serpapi.com/images/i/iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAMAAABF0y-mAAAAXVBMVEVHcEwHZv8HaP8IZ_8IZ_8IZv8IaP8IZ_8HZv8Haf8IZ_8IaP8IZ_8AXv8AV_8AYv-SqP_P1__m6__e5f9wlP____-tvP9jiv82c_8IZ_8Iaf-fsf________8AW_-wrobhAAAAH3RSTlMAM4bC6v1h7v8Z3UL_______7_________wRiFwenBhp_Z0gAAAOhJREFUeAFtk0UWwzAMBWWHFHOZe_9bBn9Nr7Mdg5AiQjZt17WNFFTTDxwZ-kKNigvUmJw2XGF0dByx1jlnPTPDjiYqDofj8XQ4L9bsL6vozpedq13_3eJk4G-XXPIac8zBHUs5EIl48Q4Tws3ziiAZ5f7j3Vq7O5b0iOGE1Z0cRxpqS3mwSbbU4VHndukW8GwHiQ_BzUO2KceIw7MIqJBHyIZk_WwKSv6KcD_frlsqt_P5joBELJ-3iNZD8YDC_82zz1pWS5U1u5bmmY1JLdMQmVoaOIxmIdVYDXWUxVAD8Xp_FvnN1mEG0f0e5ixC4ikAAAAASUVORK5CYII.png"
+        },
+        "languages": [
+          "ar"
+        ],
+        "regions": [
+          "EG"
+        ]
+      },
+      "about_page_link": "https://www.google.com.eg/search/about-this-result?origin=www.google.com&req=CjRodHRwczovL3d3dy5mYWNlYm9vay5jb20vNjE1ODcyMDEwODc2NTQ_bG9jYWxlPWJnX0JHEgQaAggAGpwDEgAaAggBIgAqADoAQgQIAhA2Sj8IARI32KfZhNil2LPZg9mG2K_YsdmK2KksINmF2K3Yp9mB2LjYqSDYp9mE2KXYs9mD2YbYr9ix2YrYqRoCCAFaAHIAegCCQL8CCDYQABgAIAAqDAoFamV0dHoVCKKGQCo3CgZidXJnZXIVGJSQQBoHYnVyZ2VycxoHYsO8cmdlchoM2KfZhNio2LHYrNixGgjYqNix2KzYsTI0aHR0cHM6Ly93d3cuZmFjZWJvb2suY29tLzYxNTg3MjAxMDg3NjU0P2xvY2FsZT1iZ19CRzoxPGI-SmV0dHogQnVyZ2VyPC9iPiBFZ3lwdCB8IEFsZXhhbmRyaWEgLSBGYWNlYm9va0KEAUpldHR6IEJ1cmdlciBFZ3lwdCAuLi4gPGI-MTUgUG9ydCBTYWlkIFN0LiBBbCBBemFyaXRhaCBXQSBBc2ggU2hhdGViaTwvYj4uIEJhYiBTaGFyLiBBbGV4YW5kcmlhIEdvdmVybm9yYXRlICwgQWxleGFuZHJpYSwgRWd5cHQsIC4uLiICEAFIAFgAaAA",
+      "about_page_serpapi_link": "https://serpapi.com/search.json?engine=google_about_this_result&google_domain=google.com.eg&req_token=CjRodHRwczovL3d3dy5mYWNlYm9vay5jb20vNjE1ODcyMDEwODc2NTQ_bG9jYWxlPWJnX0JHEgQaAggAGpwDEgAaAggBIgAqADoAQgQIAhA2Sj8IARI32KfZhNil2LPZg9mG2K_YsdmK2KksINmF2K3Yp9mB2LjYqSDYp9mE2KXYs9mD2YbYr9ix2YrYqRoCCAFaAHIAegCCQL8CCDYQABgAIAAqDAoFamV0dHoVCKKGQCo3CgZidXJnZXIVGJSQQBoHYnVyZ2VycxoHYsO8cmdlchoM2KfZhNio2LHYrNixGgjYqNix2KzYsTI0aHR0cHM6Ly93d3cuZmFjZWJvb2suY29tLzYxNTg3MjAxMDg3NjU0P2xvY2FsZT1iZ19CRzoxPGI-SmV0dHogQnVyZ2VyPC9iPiBFZ3lwdCB8IEFsZXhhbmRyaWEgLSBGYWNlYm9va0KEAUpldHR6IEJ1cmdlciBFZ3lwdCAuLi4gPGI-MTUgUG9ydCBTYWlkIFN0LiBBbCBBemFyaXRhaCBXQSBBc2ggU2hhdGViaTwvYj4uIEJhYiBTaGFyLiBBbGV4YW5kcmlhIEdvdmVybm9yYXRlICwgQWxleGFuZHJpYSwgRWd5cHQsIC4uLiICEAFIAFgAaAA",
+      "source": "Facebook"
+    },
+    {
+      "position": 10,
+      "title": "Discover the Best Burgers in Alexandria, Egypt",
+      "link": "https://www.tiktok.com/@jettzburger/video/7600673829584751894",
+      "displayed_link": "أكثر من ٥٫٨ ألف مشاهدة",
+      "date": "قبل ١٠ أشهر",
+      "thumbnail": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTZdDpPMejOhK93YUS_YuSgfsD1ZhBm5EgiA4YAZKBWYBGpJ5eWY5JIHA&s",
+      "favicon": "https://serpapi.com/images/i/iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAMAAABF0y-mAAAAw1BMVEUAAAAAAAAFT1IAQUNBub6u5eexxcpyQ0wIAABaxsv5____9_nGj5oyAAD____84eeEYmvm4uN4f4A5P0MAFBXx-vu019khAAD60tr37vDlmqpXAAsALzAKc3gpo6hjpqr_6O3idYqcbHTSrLP6iJ9rABOc5Ofi-vvJYnXLbn8_AAI9HyWWIDhRz9TH9PffY3oDAAC99vjhSGe7KEenACiF4-f_1961PVaB09bFkZswjJGwuLr__f7xqbYYHh_9tsTiL1Yh8R0_AAAAAXRSTlP-GuMHfQAAANJJREFUeAG90kUCg1AMBNDiPtTd3d2V-5-quMOS2b6vSXI5IjnZIElSyUgzLMcnoSBKspKMUPMpiEKxVE5EVKr5WgTLBkr1BtBsBbHd6fZKOvYHw1F9PAkgSU9njXlNx8Vyxa2XfmxvtoC0M1GH_d6P3QPU8fFkY_Ar7Q0ag3ONIOKQvOB60i0WqSnUG6FnI6rzMJbvkB76zo5-wk0JIf8EGq9ndzN7f9bRrlQBcTYTcT22iAh-X9Ib7_dPm8Q1u5Zvfpq7c4uIQ56otVrLjEYzJX-4mxcG80U-CwAAAABJRU5ErkJggg.png",
+      "snippet": "112 من تسجيلات الإعجاب،فيديو TikTok(تيك توك) من Jettz Burger (@jettzburger): \"Explore the top burger spots in Alexandria, Egypt—savor ...",
+      "duration": "1:06",
+      "about_this_result": {
+        "source": {
+          "description": "112 من تسجيلات الإعجاب،فيديو TikTok(تيك توك) من Jettz Burger (@jettzburger): \"Explore the top burger spots in Alexandria, Egypt—savor ...",
+          "icon": "https://serpapi.com/images/i/iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAMAAABF0y-mAAAAw1BMVEUAAAAAAAAFT1IAQUNBub6u5eexxcpyQ0wIAABaxsv5____9_nGj5oyAAD____84eeEYmvm4uN4f4A5P0MAFBXx-vu019khAAD60tr37vDlmqpXAAsALzAKc3gpo6hjpqr_6O3idYqcbHTSrLP6iJ9rABOc5Ofi-vvJYnXLbn8_AAI9HyWWIDhRz9TH9PffY3oDAAC99vjhSGe7KEenACiF4-f_1961PVaB09bFkZswjJGwuLr__f7xqbYYHh_9tsTiL1Yh8R0_AAAAAXRSTlP-GuMHfQAAANJJREFUeAG90kUCg1AMBNDiPtTd3d2V-5-quMOS2b6vSXI5IjnZIElSyUgzLMcnoSBKspKMUPMpiEKxVE5EVKr5WgTLBkr1BtBsBbHd6fZKOvYHw1F9PAkgSU9njXlNx8Vyxa2XfmxvtoC0M1GH_d6P3QPU8fFkY_Ar7Q0ag3ONIOKQvOB60i0WqSnUG6FnI6rzMJbvkB76zo5-wk0JIf8EGq9ndzN7f9bRrlQBcTYTcT22iAh-X9Ib7_dPm8Q1u5Zvfpq7c4uIQ56otVrLjEYzJX-4mxcG80U-CwAAAABJRU5ErkJggg.png"
+        }
+      },
+      "about_page_link": "https://www.google.com.eg/search/about-this-result?origin=www.google.com&req=Cj1odHRwczovL3d3dy50aWt0b2suY29tL0BqZXR0emJ1cmdlci92aWRlby83NjAwNjczODI5NTg0NzUxODk0EhYKEAoECDBIAgoECEhIAgoCCD8aAggAGhYSABoAIgAqADIAOgBCAEoAWgByAHoAIgIQAUgAWABoAA",
+      "about_page_serpapi_link": "https://serpapi.com/search.json?engine=google_about_this_result&google_domain=google.com.eg&req_token=Cj1odHRwczovL3d3dy50aWt0b2suY29tL0BqZXR0emJ1cmdlci92aWRlby83NjAwNjczODI5NTg0NzUxODk0EhYKEAoECDBIAgoECEhIAgoCCD8aAggAGhYSABoAIgAqADIAOgBCAEoAWgByAHoAIgIQAUgAWABoAA",
+      "source": "TikTok · Jettz Burger 🍔"
+    }
+  ],
+  "pagination": {
+    "current": 1,
+    "next": "https://www.google.com.eg/search?q=Jettz+Burger&sca_esv=8bf86c1bf5887e12&hl=ar&gl=eg&sxsrf=AKL5yDjReJxyBMBs7cyGAgAZINFQDTbw0w:1797359452543&ei=XIcha_m0IMnAp84P5ejWgAw&start=10&sa=N&sstk=AYl2yk_Iy28DkOQqiRy8VYYueBEMPHwyPQj2yFvGW_e7H4H3SUCATe-L4phz0c4TxhLuxs9HsvcvtqGvDXi6_n_l5MVIb7Utlbg3lg&ved=2ahUKEwj50s7dhdaYAxVJ4MkDHWW0FcAQ8NMDegQIUBAM"
+  },
+  "serpapi_pagination": {
+    "current": 1,
+    "next_link": "https://serpapi.com/search.json?device=desktop&engine=google&gl=eg&google_domain=google.com.eg&hl=ar&location=Alexandria%2C+Alexandria+Governorate%2C+Egypt&q=Jettz+Burger&start=10",
+    "next": "https://serpapi.com/search.json?device=desktop&engine=google&gl=eg&google_domain=google.com.eg&hl=ar&location=Alexandria%2C+Alexandria+Governorate%2C+Egypt&q=Jettz+Burger&start=10"
+  }
+}

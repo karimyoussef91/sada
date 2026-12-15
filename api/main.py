@@ -1,4 +1,5 @@
 import json
+import logging
 import os
 import re
 from datetime import date
@@ -17,6 +18,9 @@ from connectors.google_maps import (
 )
 from core.clients import get_engine, get_redis
 from core.settings import settings
+
+logging.getLogger("httpx").setLevel(logging.WARNING)
+logging.getLogger("httpcore").setLevel(logging.WARNING)
 
 app = FastAPI(title="Sada API", version="0.1.0")
 
