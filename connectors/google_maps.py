@@ -15,25 +15,22 @@ class GoogleMapsProviderError(ValueError):
 
 def search_google_maps_place(
     business_name: str,
-    branch_name: str,
     city: str,
     api_key: str,
     *,
     language: str = "ar",
     client: httpx.Client | None = None,
 ) -> dict:
-    query_parts = []
-    seen_parts = set()
-    for part in (business_name, branch_name, city):
-        normalized = part.strip()
-        key = normalized.casefold()
-        if normalized and key not in seen_parts:
-            query_parts.append(normalized)
-            seen_parts.add(key)
-    query = " ".join(query_parts)
-    if not query:
-        raise ValueError("Business name, branch name, and city are required")
-    log.info("SerpApi Google Maps place search query=%r language=%s", query, language)
+    query = business_name.strip()
+    location = city.strip()
+    if not query or not location:
+        raise ValueError("Business name and city are required")
+    log.info(
+        "SerpApi Google Maps place search query=%r location=%r language=%s",
+        query,
+        location,
+        language,
+    )
 
     owns_client = client is None
     session = client or httpx.Client(timeout=20)
@@ -45,6 +42,8 @@ def search_google_maps_place(
                     "engine": "google_maps",
                     "type": "search",
                     "q": query,
+                    "location": location,
+                    "z": 14,
                     "api_key": api_key,
                     "hl": language,
                 },
@@ -52,8 +51,22 @@ def search_google_maps_place(
             response.raise_for_status()
             payload = response.json()
         except (httpx.HTTPError, ValueError) as exc:
+            status_code = getattr(getattr(exc, "response", None), "status_code", None)
+            log.warning(
+                "SerpApi Google Maps place search request failed "
+                "query=%r location=%r status=%s error_type=%s",
+                query,
+                location,
+                status_code,
+                type(exc).__name__,
+            )
             raise GoogleMapsProviderError("Google Maps place search failed") from exc
         if not isinstance(payload, Mapping) or payload.get("error"):
+            log.warning(
+                "SerpApi Google Maps place search returned an error query=%r location=%r",
+                query,
+                location,
+            )
             raise GoogleMapsProviderError("Google Maps place search failed")
 
         results = payload.get("local_results", [])
@@ -79,6 +92,14 @@ def search_google_maps_place(
                 "title": result.get("title"),
                 "address": result.get("address"),
             }
+        log.warning(
+            "SerpApi Google Maps place search found no usable candidate "
+            "query=%r location=%r results_count=%d candidates=%s",
+            query,
+            location,
+            len(results),
+            candidates,
+        )
         raise GoogleMapsProviderError("No Google Maps business matched the branch details")
     finally:
         if owns_client:
@@ -113,14 +134,27 @@ def fetch_google_maps_reviews(
     rows = []
     place_info = {}
     try:
-        for _ in range(max_pages):
+        for page_number in range(1, max_pages + 1):
             try:
                 response = session.get(SERPAPI_ENDPOINT, params=params)
                 response.raise_for_status()
                 payload = response.json()
             except (httpx.HTTPError, ValueError) as exc:
+                status_code = getattr(getattr(exc, "response", None), "status_code", None)
+                log.warning(
+                    "SerpApi review request failed place_id=%s page=%d status=%s error_type=%s",
+                    place_id,
+                    page_number,
+                    status_code,
+                    type(exc).__name__,
+                )
                 raise GoogleMapsProviderError("Google Maps review provider request failed") from exc
             if not isinstance(payload, Mapping) or payload.get("error"):
+                log.warning(
+                    "SerpApi review request returned an error place_id=%s page=%d",
+                    place_id,
+                    page_number,
+                )
                 raise GoogleMapsProviderError("Google Maps review provider returned an error")
 
             place_info = payload.get("place_info") or place_info

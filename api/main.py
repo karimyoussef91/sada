@@ -229,7 +229,6 @@ async def collect_google_maps_reviews(branch_id: int, request: GoogleMapsCollect
             resolved_place = await run_in_threadpool(
                 search_google_maps_place,
                 branch["brand_name"],
-                branch["branch_name"],
                 branch["city"],
                 settings.serpapi_api_key,
                 language=request.language,

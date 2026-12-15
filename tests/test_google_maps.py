@@ -11,10 +11,12 @@ from connectors.google_maps import (
 )
 
 
-def test_search_google_maps_place_uses_business_branch_and_city():
+def test_search_google_maps_place_uses_business_name_and_city_location():
     def handler(request):
         assert request.url.params["engine"] == "google_maps"
-        assert request.url.params["q"] == "Cafe Downtown Cairo"
+        assert request.url.params["q"] == "Cafe"
+        assert request.url.params["location"] == "Cairo"
+        assert request.url.params["z"] == "14"
         return httpx.Response(
             200,
             json={
@@ -29,7 +31,7 @@ def test_search_google_maps_place_uses_business_branch_and_city():
         )
 
     with httpx.Client(transport=httpx.MockTransport(handler)) as client:
-        result = search_google_maps_place("Cafe", "Downtown", "Cairo", "test-key", client=client)
+        result = search_google_maps_place("Cafe", "Cairo", "test-key", client=client)
 
     assert result == {
         "place_id": "ChIJexample123",
@@ -38,16 +40,16 @@ def test_search_google_maps_place_uses_business_branch_and_city():
     }
 
 
-def test_search_google_maps_place_deduplicates_same_branch_and_city():
+def test_search_google_maps_place_does_not_send_branch_name():
     def handler(request):
-        assert request.url.params["q"] == "Jettz Burger Alexandria"
+        assert request.url.params["q"] == "Jettz Burger"
+        assert request.url.params["location"] == "Alexandria"
+        assert request.url.params["z"] == "14"
         return httpx.Response(200, json={"local_results": []})
 
     with httpx.Client(transport=httpx.MockTransport(handler)) as client:
         with pytest.raises(GoogleMapsProviderError, match="No Google Maps business matched"):
-            search_google_maps_place(
-                "Jettz Burger", "Alexandria", "Alexandria", "test-key", client=client
-            )
+            search_google_maps_place("Jettz Burger", "Alexandria", "test-key", client=client)
 
 
 def test_search_google_maps_place_sanitizes_no_match_error():
@@ -56,11 +58,11 @@ def test_search_google_maps_place_sanitizes_no_match_error():
 
     with httpx.Client(transport=httpx.MockTransport(handler)) as client:
         with pytest.raises(GoogleMapsProviderError, match="No Google Maps business matched"):
-            search_google_maps_place("Cafe", "Downtown", "Cairo", "test-key", client=client)
+            search_google_maps_place("Cafe", "Cairo", "test-key", client=client)
 
 
 def test_search_google_maps_place_logs_safe_provider_diagnostics(caplog):
-    caplog.set_level(logging.INFO, logger="connectors.google_maps")
+    caplog.set_level(logging.WARNING, logger="connectors.google_maps")
 
     def handler(request):
         return httpx.Response(
@@ -68,7 +70,6 @@ def test_search_google_maps_place_logs_safe_provider_diagnostics(caplog):
             json={
                 "local_results": [
                     {
-                        "place_id": "ChIJexample123",
                         "title": "Cafe Downtown",
                         "address": "Alexandria, Egypt",
                         "reviews": [{"snippet": "Private customer review"}],
@@ -78,11 +79,29 @@ def test_search_google_maps_place_logs_safe_provider_diagnostics(caplog):
         )
 
     with httpx.Client(transport=httpx.MockTransport(handler)) as client:
-        search_google_maps_place("Cafe", "Downtown", "Alexandria", "private-api-key", client=client)
+        with pytest.raises(GoogleMapsProviderError, match="No Google Maps business matched"):
+            search_google_maps_place("Cafe", "Alexandria", "private-api-key", client=client)
 
-    assert "Cafe Downtown Alexandria" in caplog.text
+    assert "query='Cafe' location='Alexandria'" in caplog.text
     assert "Alexandria, Egypt" in caplog.text
     assert "Private customer review" not in caplog.text
+    assert "private-api-key" not in caplog.text
+
+
+def test_fetch_google_maps_reviews_logs_safe_provider_failure(caplog):
+    caplog.set_level(logging.WARNING, logger="connectors.google_maps")
+
+    def handler(request):
+        return httpx.Response(403, json={"error": "private provider response"})
+
+    with httpx.Client(transport=httpx.MockTransport(handler)) as client:
+        with pytest.raises(GoogleMapsProviderError, match="request failed"):
+            fetch_google_maps_reviews("ChIJexample123", "private-api-key", client=client)
+
+    assert "place_id=ChIJexample123" in caplog.text
+    assert "page=1" in caplog.text
+    assert "status=403" in caplog.text
+    assert "private provider response" not in caplog.text
     assert "private-api-key" not in caplog.text
 
 

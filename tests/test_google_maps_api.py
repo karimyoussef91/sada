@@ -45,10 +45,10 @@ def google_maps_api(monkeypatch):
 def test_branch_list_and_google_maps_collection_enqueue_new_reviews(google_maps_api, monkeypatch):
     client, connection, branch_id = google_maps_api
     requested_place_ids = []
-    searched_branches = []
+    searched_location = []
 
-    def search_place(business_name, branch_name, city, *args, **kwargs):
-        searched_branches.append((business_name, branch_name, city))
+    def search_place(business_name, city, *args, **kwargs):
+        searched_location.append((business_name, city))
         return {
             "place_id": "ChIJexample123",
             "title": "Cafe",
@@ -89,9 +89,9 @@ def test_branch_list_and_google_maps_collection_enqueue_new_reviews(google_maps_
     assert first.json()["place_resolution"] == "searched"
     assert first.json()["place_address"] == "Downtown, Cairo"
     assert requested_place_ids == ["ChIJexample123"]
-    assert len(searched_branches) == 1
-    assert searched_branches[0][0].startswith("google-maps-test-")
-    assert searched_branches[0][1:] == ("test", "Cairo")
+    assert len(searched_location) == 1
+    assert searched_location[0][0].startswith("google-maps-test-")
+    assert searched_location[0][1] == "Cairo"
     assert first.json()["place_name"] == "Cafe"
     assert first.json()["provider_reviews"] == 1
     assert (first.json()["inserted"], first.json()["queued"]) == (1, 1)
@@ -100,7 +100,7 @@ def test_branch_list_and_google_maps_collection_enqueue_new_reviews(google_maps_
     assert second.status_code == 200
     assert second.json()["place_resolution"] == "saved_or_explicit"
     assert (second.json()["duplicates"], second.json()["queued"]) == (1, 0)
-    assert len(searched_branches) == 1
+    assert len(searched_location) == 1
     assert requested_place_ids == ["ChIJexample123", "ChIJexample123"]
     assert connection.execute(text("SELECT count(*) FROM analysis_outbox")).scalar_one() == (
         before_outbox + 1

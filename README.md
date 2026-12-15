@@ -100,10 +100,11 @@ The Place ID identifies the Google Maps business; the Sada branch is selected se
 In the dashboard's **Businesses and branches** section, create a business and one of its
 branches if they are not listed yet. Mark the business as a competitor when appropriate;
 branch name and city are required. Choose the branch in the Google Maps form and collect;
-on the first collection Sada searches using the business name, branch name, and city, then
-stores the resolved Place ID for later collections. That first run uses one search request
-in addition to the selected review-page requests. Check the returned place name and
-address to confirm the match. If the automatic match is wrong, use the Place ID guide
+on the first collection Sada searches using the business name as the query and the city as
+the location context, then stores the resolved Place ID for later collections. The branch
+name is not sent to search. That first run uses one search request in addition to the
+selected review-page requests. Check the returned place name and address to confirm the
+match. If the automatic match is wrong, use the Place ID guide
 above and set an explicit mapping with `PUT /branches/{branch_id}/google-maps/place-id`.
 If the search returns no match, inspect the API logs with
 `docker compose -f infra/docker-compose.yml logs --tail=100 api`. Place-search logs include
