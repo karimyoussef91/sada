@@ -36,6 +36,18 @@ def test_search_google_maps_place_uses_business_branch_and_city():
     }
 
 
+def test_search_google_maps_place_deduplicates_same_branch_and_city():
+    def handler(request):
+        assert request.url.params["q"] == "Jettz Burger Alexandria"
+        return httpx.Response(200, json={"local_results": []})
+
+    with httpx.Client(transport=httpx.MockTransport(handler)) as client:
+        with pytest.raises(GoogleMapsProviderError, match="No Google Maps business matched"):
+            search_google_maps_place(
+                "Jettz Burger", "Alexandria", "Alexandria", "test-key", client=client
+            )
+
+
 def test_search_google_maps_place_sanitizes_no_match_error():
     def handler(request):
         return httpx.Response(200, json={"local_results": []})

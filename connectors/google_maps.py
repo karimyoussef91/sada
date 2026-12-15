@@ -20,7 +20,15 @@ def search_google_maps_place(
     language: str = "ar",
     client: httpx.Client | None = None,
 ) -> dict:
-    query = " ".join(part.strip() for part in (business_name, branch_name, city) if part.strip())
+    query_parts = []
+    seen_parts = set()
+    for part in (business_name, branch_name, city):
+        normalized = part.strip()
+        key = normalized.casefold()
+        if normalized and key not in seen_parts:
+            query_parts.append(normalized)
+            seen_parts.add(key)
+    query = " ".join(query_parts)
     if not query:
         raise ValueError("Business name, branch name, and city are required")
 
