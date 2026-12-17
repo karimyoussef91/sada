@@ -2,14 +2,15 @@ import json
 import logging
 import os
 import re
-from datetime import date
-from typing import Annotated
+from datetime import UTC, date, datetime, timedelta
+from typing import Annotated, Literal
 
 from fastapi import FastAPI, File, Form, HTTPException, Query, Response, UploadFile, status
 from pydantic import BaseModel, Field, field_validator
 from sqlalchemy import text
 from starlette.concurrency import run_in_threadpool
 
+from analysis.absa import Aspect
 from connectors.csv_import import MAX_FILE_BYTES, ImportFileError, import_rows, read_csv, read_excel
 from connectors.google_maps import (
     GoogleMapsProviderError,
@@ -144,9 +145,18 @@ def get_branches() -> dict:
 @app.get("/branches/{branch_id}/metrics")
 def get_branch_metrics(
     branch_id: int,
+    start_date: date | None = None,
+    end_date: date | None = None,
+    metric: Literal["avg_rating", "negative_ratio"] | None = None,
+    aspect: Aspect | None = None,
     limit: int = Query(default=50, ge=1, le=100),
     offset: int = Query(default=0, ge=0),
 ) -> dict:
+    if (start_date is None) != (end_date is None):
+        raise HTTPException(422, "start_date and end_date must be supplied together")
+    if start_date is not None and end_date is not None and start_date > end_date:
+        raise HTTPException(422, "start_date must be on or before end_date")
+
     with get_engine().connect() as connection:
         if (
             connection.execute(
@@ -155,15 +165,76 @@ def get_branch_metrics(
             is None
         ):
             raise HTTPException(404, "Branch not found")
+        filters = ["branch_id = :branch_id"]
+        params = {"branch_id": branch_id}
+        if metric is not None:
+            filters.append("metric = :metric")
+            params["metric"] = metric
+        if aspect is not None:
+            filters.append("aspect = :aspect")
+            params["aspect"] = aspect
+
+        dimension_filter = " AND ".join(filters)
+        has_date_range = start_date is not None and end_date is not None
+        if has_date_range:
+            start_week = start_date - timedelta(days=start_date.weekday())
+            end_week = end_date - timedelta(days=end_date.weekday())
+            filters.extend(["period_start >= :start_week", "period_start < :end_week"])
+            params["start_week"] = datetime.combine(start_week, datetime.min.time(), UTC)
+            params["end_week"] = datetime.combine(
+                end_week + timedelta(days=7), datetime.min.time(), UTC
+            )
+        where_clause = " AND ".join(filters)
+        pagination = "" if has_date_range else "LIMIT :limit OFFSET :offset"
         rows = connection.execute(
             text(
                 "SELECT period_start, metric, aspect, value, volume FROM branch_metrics "
-                "WHERE branch_id = :branch_id ORDER BY period_start DESC, metric, aspect, id DESC "
-                "LIMIT :limit OFFSET :offset"
+                f"WHERE {where_clause} "
+                f"ORDER BY period_start {'ASC' if has_date_range else 'DESC'}, "
+                "metric, aspect, id DESC "
+                f"{pagination}"
             ),
-            {"branch_id": branch_id, "limit": limit, "offset": offset},
+            {
+                **params,
+                **({} if has_date_range else {"limit": limit, "offset": offset}),
+            },
         ).mappings()
-        return {"items": [dict(row) for row in rows]}
+        items = [dict(row) for row in rows]
+        if not has_date_range:
+            return {"items": items}
+
+        dimensions = connection.execute(
+            text(f"SELECT DISTINCT metric, aspect FROM branch_metrics WHERE {dimension_filter}"),
+            {key: value for key, value in params.items() if key not in {"start_week", "end_week"}},
+        ).all()
+        series_dimensions = {(row.metric, row.aspect) for row in dimensions}
+        if metric == "avg_rating" and aspect is None:
+            series_dimensions.add(("avg_rating", None))
+        if metric is not None and aspect is not None:
+            series_dimensions.add((metric, aspect))
+
+        values_by_key = {(row["period_start"], row["metric"], row["aspect"]): row for row in items}
+        weekly_items = []
+        week = start_week
+        while week <= end_week:
+            period_start = datetime.combine(week, datetime.min.time(), UTC)
+            for series_metric, series_aspect in sorted(
+                series_dimensions, key=lambda item: (item[0], item[1] or "")
+            ):
+                row = values_by_key.get((period_start, series_metric, series_aspect))
+                weekly_items.append(
+                    dict(row)
+                    if row is not None
+                    else {
+                        "period_start": period_start,
+                        "metric": series_metric,
+                        "aspect": series_aspect,
+                        "value": None,
+                        "volume": 0,
+                    }
+                )
+            week += timedelta(days=7)
+        return {"items": weekly_items[offset : offset + limit]}
 
 
 @app.get("/branches/{branch_id}/alerts")

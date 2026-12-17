@@ -140,3 +140,73 @@ def test_branch_metrics_and_alerts_are_scoped_and_paginated(business_api):
     assert client.get(f"/branches/{branch_id}/alerts?limit=0").status_code == 422
     assert client.get("/branches/999999999/metrics").status_code == 404
     assert client.get("/branches/999999999/alerts").status_code == 404
+
+
+def test_branch_metrics_support_filtered_weekly_series_with_missing_weeks(business_api):
+    client, connection = business_api
+    brand = client.post("/brands", json={"name": f"Series {uuid.uuid4().hex}"}).json()
+    branch = client.post(
+        "/branches", json={"brand_id": brand["id"], "name": "one", "city": "Cairo"}
+    ).json()
+    connection.execute(
+        text(
+            "INSERT INTO branch_metrics (branch_id, period_start, metric, aspect, value, volume) "
+            "VALUES (:branch_id, '2026-12-14T00:00:00Z', 'avg_rating', 'delivery', 3.5, 2), "
+            "(:branch_id, '2026-12-28T00:00:00Z', 'avg_rating', 'delivery', 4, 3), "
+            "(:branch_id, '2026-12-14T00:00:00Z', 'negative_ratio', 'delivery', 0.5, 4)"
+        ),
+        {"branch_id": branch["id"]},
+    )
+
+    response = client.get(
+        f"/branches/{branch['id']}/metrics",
+        params={
+            "start_date": "2026-12-15",
+            "end_date": "2026-12-27",
+            "metric": "avg_rating",
+            "aspect": "delivery",
+            "limit": 100,
+        },
+    )
+    assert response.status_code == 200
+    assert response.json()["items"] == [
+        {
+            "period_start": "2026-12-14T00:00:00Z",
+            "metric": "avg_rating",
+            "aspect": "delivery",
+            "value": 3.5,
+            "volume": 2,
+        },
+        {
+            "period_start": "2026-12-21T00:00:00Z",
+            "metric": "avg_rating",
+            "aspect": "delivery",
+            "value": None,
+            "volume": 0,
+        },
+    ]
+    assert (
+        client.get(
+            f"/branches/{branch['id']}/metrics", params={"start_date": "2026-12-14"}
+        ).status_code
+        == 422
+    )
+    assert (
+        client.get(
+            f"/branches/{branch['id']}/metrics",
+            params={"start_date": "2026-12-28", "end_date": "2026-12-14"},
+        ).status_code
+        == 422
+    )
+    assert (
+        client.get(
+            f"/branches/{branch['id']}/metrics", params={"metric": "unknown_metric"}
+        ).status_code
+        == 422
+    )
+    assert (
+        client.get(
+            f"/branches/{branch['id']}/metrics", params={"aspect": "unknown_aspect"}
+        ).status_code
+        == 422
+    )

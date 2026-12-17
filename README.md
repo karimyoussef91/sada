@@ -214,8 +214,15 @@ docker compose -f infra/docker-compose.yml exec metrics-worker \
 
 The date must be a completed Sunday in UTC. This processes all branches and exits nonzero
 if a branch fails. Read results through `GET /branches/{branch_id}/metrics` and
-`GET /branches/{branch_id}/alerts`; both accept `limit` (1-100) and `offset`. These endpoints
-share the local API's lack of authentication and should not be exposed publicly.
+`GET /branches/{branch_id}/alerts`; both accept `limit` (1-100) and `offset`. The metrics
+endpoint also accepts `metric` (`avg_rating` or `negative_ratio`), `aspect` (for example,
+`delivery`), and `start_date`/`end_date` as an inclusive date range. Supply both dates; the
+range includes every Monday-to-Sunday UTC week that intersects those dates. A ranged response
+is ordered chronologically and fills known metric/aspect series with `value: null, volume: 0`
+when a week has no observations; measured zero remains `value: 0`. Filters can be combined,
+such as `?metric=avg_rating&aspect=delivery&start_date=2026-10-01&end_date=2026-12-31`.
+Without a date range, the endpoint keeps its sparse, newest-first records behavior. These
+endpoints share the local API's lack of authentication and should not be exposed publicly.
 
 ## Investigation Agent CLI
 
