@@ -4,13 +4,14 @@ from datetime import UTC, date, datetime
 from sqlalchemy import text
 
 from agent.investigate import _critic, run_investigation
+from agent.schemas import InvestigationEvidence
 from core.clients import get_engine
 
 
 def test_critic_abstains_without_supporting_evidence():
     state = {
-        "hypotheses": [{"aspect": "delivery", "delta": 0.02, "evidence_count": 0}],
-        "evidence": {"quotes": {"evidence": []}},
+        "hypotheses": [],
+        "evidence": InvestigationEvidence().model_dump(mode="json"),
     }
     result = _critic(state)
     assert result["critic"]["supported"] is False
@@ -41,7 +42,8 @@ def test_investigation_persists_evidence_backed_report():
         ).scalar_one()
         source_id = connection.execute(
             text(
-                "INSERT INTO sources (kind) VALUES (:kind) ON CONFLICT (kind) DO UPDATE SET kind = EXCLUDED.kind RETURNING id"
+                "INSERT INTO sources (kind) VALUES (:kind) "
+                "ON CONFLICT (kind) DO UPDATE SET kind = EXCLUDED.kind RETURNING id"
             ),
             {"kind": "investigation_test"},
         ).scalar_one()
@@ -49,8 +51,10 @@ def test_investigation_persists_evidence_backed_report():
         test_suffix = uuid.uuid4().hex
         review_id = connection.execute(
             text(
-                "INSERT INTO reviews (branch_id, source_id, external_id, content_hash, rating, rating_raw, rating_scale, text, created_at) "
-                "VALUES (:branch_id, :source_id, :external_id, :content_hash, 2, '2', '1-5', :text, :created_at) "
+                "INSERT INTO reviews (branch_id, source_id, external_id, content_hash, "
+                "rating, rating_raw, rating_scale, text, created_at) "
+                "VALUES (:branch_id, :source_id, :external_id, :content_hash, "
+                "2, '2', '1-5', :text, :created_at) "
                 "RETURNING id"
             ),
             {
@@ -64,8 +68,11 @@ def test_investigation_persists_evidence_backed_report():
         ).scalar_one()
         analysis_id = connection.execute(
             text(
-                "INSERT INTO review_analysis (review_id, analyzer, model, version, review_hash, overall_sentiment, dialect, is_sarcastic, summary_ar, aspects_supported) "
-                "VALUES (:review_id, 'test', 'test-model', 'v1', 'review-hash', 'negative', 'egyptian', false, 'تأخر التوصيل', true) "
+                "INSERT INTO review_analysis (review_id, analyzer, model, version, "
+                "review_hash, overall_sentiment, dialect, is_sarcastic, summary_ar, "
+                "aspects_supported) "
+                "VALUES (:review_id, 'test', 'test-model', 'v1', 'review-hash', "
+                "'negative', 'egyptian', false, 'تأخر التوصيل', true) "
                 "RETURNING id"
             ),
             {"review_id": review_id},
@@ -80,8 +87,10 @@ def test_investigation_persists_evidence_backed_report():
 
         connection.execute(
             text(
-                "INSERT INTO reviews (branch_id, source_id, external_id, content_hash, rating, rating_raw, rating_scale, text, created_at) "
-                "VALUES (:branch_id, :source_id, :external_id, :content_hash, 5, '5', '1-5', 'خدمة ممتازة', :created_at) "
+                "INSERT INTO reviews (branch_id, source_id, external_id, content_hash, "
+                "rating, rating_raw, rating_scale, text, created_at) "
+                "VALUES (:branch_id, :source_id, :external_id, :content_hash, "
+                "5, '5', '1-5', 'خدمة ممتازة', :created_at) "
                 "RETURNING id"
             ),
             {
@@ -115,3 +124,11 @@ def test_investigation_persists_evidence_backed_report():
     assert persisted["report_md"]
     assert "التوصيل تأخر" in persisted["report_md"]
     assert persisted["steps_json"]
+    report = result["report"]
+    assert report["status"] == "supported"
+    assert report["evidence"]["review_quotes"][0]["quote"] == "التوصيل تأخر"
+    assert set(report["hypotheses"][0]["evidence_ids"]) == {
+        report["evidence"]["aspect_metrics"][0]["evidence_id"],
+        report["evidence"]["review_quotes"][0]["evidence_id"],
+    }
+    assert report["critic"]["supported"] is True

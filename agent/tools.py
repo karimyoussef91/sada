@@ -32,7 +32,8 @@ def aspect_breakdown(connection, branch_id: int, before: date, after: date) -> d
             "FROM review_aspects ra JOIN review_analysis analysis ON analysis.id = ra.analysis_id "
             "JOIN reviews r ON r.id = analysis.review_id "
             "WHERE r.branch_id = :branch_id AND r.created_at >= :before "
-            "AND r.created_at < :after GROUP BY ra.aspect, ra.polarity ORDER BY ra.aspect, ra.polarity"
+            "AND r.created_at < :after GROUP BY ra.aspect, ra.polarity "
+            "ORDER BY ra.aspect, ra.polarity"
         ),
         {
             "branch_id": branch_id,
@@ -71,11 +72,17 @@ def search_reviews(
 ) -> dict:
     rows = connection.execute(
         text(
-            "SELECT r.id AS review_id, r.text, r.created_at, s.kind AS source, ra.polarity "
+            "SELECT r.id AS review_id, r.text, r.created_at, s.kind AS source, "
+            "aspect_result.polarity, aspect_result.evidence_span "
             "FROM reviews r JOIN sources s ON s.id = r.source_id "
-            "JOIN review_analysis analysis ON analysis.review_id = r.id "
-            "JOIN review_aspects ra ON ra.analysis_id = analysis.id "
-            "WHERE r.branch_id = :branch_id AND ra.aspect = :aspect AND ra.polarity = 'negative' "
+            "JOIN LATERAL ("
+            " SELECT aspect.polarity, aspect.evidence_span "
+            " FROM review_analysis analysis "
+            " JOIN review_aspects aspect ON aspect.analysis_id = analysis.id "
+            " WHERE analysis.review_id = r.id AND aspect.aspect = :aspect "
+            " ORDER BY analysis.created_at DESC, analysis.id DESC LIMIT 1"
+            ") AS aspect_result ON true "
+            "WHERE r.branch_id = :branch_id AND aspect_result.polarity = 'negative' "
             "AND r.created_at >= :start AND r.created_at < :end "
             "ORDER BY r.created_at DESC, r.id DESC LIMIT :limit"
         ),
@@ -87,7 +94,22 @@ def search_reviews(
             "limit": limit,
         },
     ).mappings()
-    return {"evidence": [dict(row) for row in rows]}
+    evidence = []
+    for row in rows:
+        evidence_span = row["evidence_span"]
+        if not evidence_span or evidence_span not in row["text"]:
+            continue
+        evidence.append(
+            {
+                "review_id": row["review_id"],
+                "source": row["source"],
+                "created_at": row["created_at"],
+                "aspect": aspect,
+                "polarity": row["polarity"],
+                "quote": evidence_span,
+            }
+        )
+    return {"evidence": evidence}
 
 
 def compare_branches(connection, branch_id: int, period_start: date, period_end: date) -> dict:

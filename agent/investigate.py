@@ -5,6 +5,17 @@ from typing import TypedDict
 from langgraph.graph import END, StateGraph
 from sqlalchemy import text
 
+from agent.schemas import (
+    AspectMetricEvidence,
+    BranchComparisonEvidence,
+    CriticDecision,
+    InvestigationEvidence,
+    InvestigationHypothesis,
+    InvestigationReport,
+    InvestigationRequest,
+    ReviewQuoteEvidence,
+    SourceComparisonEvidence,
+)
 from agent.tools import aspect_breakdown, compare_branches, search_reviews, source_split
 
 
@@ -13,9 +24,11 @@ class InvestigationState(TypedDict, total=False):
     period_start: date
     period_end: date
     aspect: str | None
+    metric_input: dict
     evidence: dict
     hypotheses: list[dict]
     critic: dict
+    report: dict
     report_md: str
 
 
@@ -31,25 +44,32 @@ def _scope(state: InvestigationState) -> InvestigationState:
 
 
 def _quantify(connection, state: InvestigationState) -> InvestigationState:
+    period_days = (state["period_end"] - state["period_start"]).days + 1
+    before_period_start = state["period_start"] - timedelta(days=period_days)
+    before_period_end = state["period_start"] - timedelta(days=1)
     breakdown = aspect_breakdown(
         connection,
         state["branch_id"],
-        state["period_start"] - timedelta(days=28),
-        state["period_end"] - timedelta(days=28),
+        before_period_start,
+        before_period_end,
     )
     recent = aspect_breakdown(
         connection, state["branch_id"], state["period_start"], state["period_end"]
     )
     return {
         **state,
-        "evidence": {"before": breakdown, "recent": recent, "sources": {}},
+        "metric_input": {
+            "before": breakdown,
+            "recent": recent,
+            "before_period_start": before_period_start,
+            "before_period_end": before_period_end,
+        },
     }
 
 
 def _gather(connection, state: InvestigationState) -> InvestigationState:
     aspect = state["aspect"] or "delivery"
-    evidence = dict(state.get("evidence") or {})
-    evidence["quotes"] = search_reviews(
+    raw_quotes = search_reviews(
         connection,
         state["branch_id"],
         aspect,
@@ -57,21 +77,22 @@ def _gather(connection, state: InvestigationState) -> InvestigationState:
         state["period_end"],
         5,
     )
-    evidence["sources"] = source_split(
+    raw_sources = source_split(
         connection,
         state["branch_id"],
         state["period_start"],
         state["period_end"],
     )
-    evidence["branches"] = compare_branches(
+    raw_branches = compare_branches(
         connection,
         state["branch_id"],
         state["period_start"],
         state["period_end"],
     )
 
-    recent = evidence["recent"].get(aspect, {})
-    before = evidence["before"].get(aspect, {})
+    metric_input = state["metric_input"]
+    recent = metric_input["recent"].get(aspect, {})
+    before = metric_input["before"].get(aspect, {})
     recent_negative = recent.get("negative", 0)
     recent_total = sum(recent.values())
     before_negative = before.get("negative", 0)
@@ -79,59 +100,196 @@ def _gather(connection, state: InvestigationState) -> InvestigationState:
     recent_share = recent_negative / recent_total if recent_total else 0.0
     before_share = before_negative / before_total if before_total else 0.0
 
-    hypotheses = [
-        {
-            "aspect": aspect,
-            "before_negative_share": round(before_share, 3),
-            "recent_negative_share": round(recent_share, 3),
-            "delta": round(recent_share - before_share, 3),
-            "evidence_count": len(evidence["quotes"]["evidence"]),
-        }
+    metrics = []
+    if before_total or recent_total:
+        metrics.append(
+            AspectMetricEvidence(
+                evidence_id=(
+                    f"metric:{aspect}:{state['period_start'].isoformat()}:{state['period_end'].isoformat()}"
+                ),
+                aspect=aspect,
+                before_period_start=metric_input["before_period_start"],
+                before_period_end=metric_input["before_period_end"],
+                current_period_start=state["period_start"],
+                current_period_end=state["period_end"],
+                before_negative_ratio=before_share,
+                current_negative_ratio=recent_share,
+                delta=recent_share - before_share,
+                before_volume=before_total,
+                current_volume=recent_total,
+            )
+        )
+
+    review_quotes = [
+        ReviewQuoteEvidence(
+            evidence_id=f"review:{quote['review_id']}:{aspect}",
+            review_id=quote["review_id"],
+            source=quote["source"],
+            created_at=quote["created_at"],
+            aspect=quote["aspect"],
+            polarity=quote["polarity"],
+            quote=quote["quote"],
+        )
+        for quote in raw_quotes["evidence"]
     ]
-    return {**state, "evidence": evidence, "hypotheses": hypotheses}
+    source_comparisons = [
+        SourceComparisonEvidence(
+            evidence_id=f"source:{item['source']}:{state['period_start'].isoformat()}",
+            source=item["source"],
+            average_rating=item["avg_rating"],
+            volume=item["volume"],
+        )
+        for item in raw_sources["sources"]
+    ]
+    branch_comparisons = [
+        BranchComparisonEvidence(
+            evidence_id=f"branch:{item['id']}:{state['period_start'].isoformat()}",
+            branch_id=item["id"],
+            branch_name=item["name"],
+            average_rating=item["avg_rating"],
+            volume=item["volume"],
+        )
+        for item in raw_branches["branches"]
+    ]
+    evidence = InvestigationEvidence(
+        aspect_metrics=metrics,
+        review_quotes=review_quotes,
+        source_comparisons=source_comparisons,
+        branch_comparisons=branch_comparisons,
+    )
 
+    delta = recent_share - before_share
+    hypotheses = []
+    if metrics and review_quotes and delta >= 0.05:
+        hypotheses.append(
+            InvestigationHypothesis(
+                hypothesis_id=f"increased-negative-{aspect}",
+                aspect=aspect,
+                statement=(
+                    f"The share of negative {aspect} mentions increased from "
+                    f"{before_share:.1%} to {recent_share:.1%} in the selected period."
+                ),
+                evidence_ids=[
+                    metrics[0].evidence_id,
+                    *(quote.evidence_id for quote in review_quotes),
+                ],
+                confidence="low",
+            )
+        )
 
-def _critic(state: InvestigationState) -> InvestigationState:
-    hypothesis = (state.get("hypotheses") or [{}])[0]
-    evidence_count = hypothesis.get("evidence_count", 0)
-    delta = hypothesis.get("delta", 0.0)
-    supported = evidence_count > 0 and abs(delta) >= 0.05
     return {
         **state,
-        "critic": {
-            "supported": supported,
-            "reason": "Evidence includes matching negative quotes and a measurable aspect change."
-            if supported
-            else "Insufficient evidence: no matching negative quotes or no meaningful aspect change.",
-        },
+        "evidence": evidence.model_dump(mode="json"),
+        "hypotheses": [hypothesis.model_dump(mode="json") for hypothesis in hypotheses],
     }
 
 
+def _critic(state: InvestigationState) -> InvestigationState:
+    hypotheses = state.get("hypotheses") or []
+    evidence = InvestigationEvidence.model_validate(state.get("evidence") or {})
+    metrics_by_id = {item.evidence_id: item for item in evidence.aspect_metrics}
+    quotes_by_id = {item.evidence_id: item for item in evidence.review_quotes}
+    supported_hypothesis = None
+    for hypothesis in hypotheses:
+        cited_metrics = [
+            metrics_by_id[item]
+            for item in hypothesis.get("evidence_ids", [])
+            if item in metrics_by_id
+        ]
+        cited_quotes = [
+            quotes_by_id[item]
+            for item in hypothesis.get("evidence_ids", [])
+            if item in quotes_by_id
+        ]
+        if cited_quotes and any(metric.delta >= 0.05 for metric in cited_metrics):
+            supported_hypothesis = hypothesis
+            break
+    supported = supported_hypothesis is not None
+    evidence_ids = supported_hypothesis["evidence_ids"] if supported else []
+    return {
+        **state,
+        "critic": CriticDecision(
+            supported=supported,
+            reason=(
+                "A measured increase in negative aspect mentions is linked "
+                "to exact review evidence."
+                if supported
+                else "Insufficient evidence: no meaningful increase with matching review evidence."
+            ),
+            evidence_ids=evidence_ids,
+        ).model_dump(mode="json"),
+    }
+
+
+def _render_report(report: InvestigationReport) -> str:
+    lines = ["## نتيجة التحقيق", "", report.summary_ar, ""]
+    if report.hypotheses:
+        lines.extend(["### الفرضيات المدعومة", ""])
+        for hypothesis in report.hypotheses:
+            refs = ", ".join(hypothesis.evidence_ids)
+            lines.append(f"- {hypothesis.statement} (الأدلة: {refs})")
+        lines.append("")
+    if report.evidence.aspect_metrics:
+        lines.extend(["### المؤشرات", ""])
+        for metric in report.evidence.aspect_metrics:
+            lines.append(
+                f"- {metric.aspect}: {metric.before_negative_ratio:.1%} → "
+                f"{metric.current_negative_ratio:.1%} (الدليل: {metric.evidence_id})"
+            )
+        lines.append("")
+    if report.evidence.review_quotes:
+        lines.extend(["### اقتباسات داعمة", ""])
+        for quote in report.evidence.review_quotes[:3]:
+            lines.append(
+                f'- "{quote.quote}" ({quote.source}, {quote.created_at.date()}, '
+                f"review {quote.review_id}; {quote.evidence_id})"
+            )
+        lines.append("")
+    if report.recommendation_ar:
+        lines.extend(
+            [
+                "### الإجراء المقترح",
+                "",
+                report.recommendation_ar,
+                "",
+                f"**مؤشر المتابعة:** {report.follow_up_kpi}",
+            ]
+        )
+    return "\n".join(lines)
+
+
 def _recommend(state: InvestigationState) -> InvestigationState:
-    hypothesis = (state.get("hypotheses") or [{}])[0]
-    critic = state.get("critic") or {}
-    quotes = (state.get("evidence") or {}).get("quotes", {}).get("evidence", [])
-    if not critic.get("supported"):
-        report = (
-            "## نتيجة التحقيق\n\n"
-            "لا توجد أدلة كافية لإسناد سبب محدد للتراجع. لا يُنصح بافتراض سبب.\n"
-            "\n**المؤشر المقترح:** زيادة بيانات العملاء وزيادة فترة المقارنة."
-        )
+    critic = CriticDecision.model_validate(state["critic"])
+    evidence = InvestigationEvidence.model_validate(state["evidence"])
+    hypotheses = [InvestigationHypothesis.model_validate(item) for item in state["hypotheses"]]
+    supported = critic.supported
+    aspect = state.get("aspect") or "delivery"
+    if supported:
+        summary_ar = "تشير البيانات إلى ارتفاع الشكاوى السلبية عن الجانب المحدد، مع اقتباسات مؤيدة."
+        recommendation = f"راجع أداء العملية المرتبطة بموضوع {aspect} وتحقق من السبب التشغيلي."
+        follow_up = f"نسبة الشكاوى السلبية عن {aspect} أسبوعياً"
     else:
-        aspect = hypothesis["aspect"]
-        quote_lines = "\n".join(
-            f'- "{quote["text"]}" ({quote["source"]}, {quote["review_id"]})' for quote in quotes[:3]
-        )
-        report = (
-            "## النتيجة الرئيسية\n\n"
-            f"الجانب الأكثر تغيراً: {aspect}. ارتفع حصة الشكاوى السلبية من "
-            f"{hypothesis['before_negative_share']:.1%} إلى {hypothesis['recent_negative_share']:.1%}.\n\n"
-            "### الأدلة\n"
-            f"{quote_lines or 'لا توجد اقتباسات مطابقة.'}\n\n"
-            "### الإجراء المقترح\n"
-            f"راجع عمليات الأداء المرتبط بموضوع {aspect}، وتتبع انحسار الشكاوى السلبية أسبوعياً."
-        )
-    return {**state, "report_md": report}
+        summary_ar = "لا توجد أدلة كافية لإسناد سبب محدد. لا تستنتج سبباً دون بيانات إضافية."
+        recommendation = None
+        follow_up = None
+
+    report = InvestigationReport(
+        status="supported" if supported else "insufficient_evidence",
+        branch_id=state["branch_id"],
+        period_start=state["period_start"],
+        period_end=state["period_end"],
+        summary_ar=summary_ar,
+        evidence=evidence,
+        hypotheses=hypotheses,
+        critic=critic,
+        recommendation_ar=recommendation,
+        follow_up_kpi=follow_up,
+    )
+    return {
+        **state,
+        "report": report.model_dump(mode="json"),
+        "report_md": _render_report(report),
+    }
 
 
 def build_investigation_graph(connection):
@@ -159,15 +317,15 @@ def run_investigation(
     aspect: str | None = None,
     anomaly_id: int | None = None,
 ) -> dict:
-    app = build_investigation_graph(connection)
-    state = app.invoke(
-        {
-            "branch_id": branch_id,
-            "period_start": period_start,
-            "period_end": period_end,
-            "aspect": aspect,
-        }
+    request = InvestigationRequest(
+        branch_id=branch_id,
+        period_start=period_start,
+        period_end=period_end,
+        aspect=aspect,
+        anomaly_id=anomaly_id,
     )
+    app = build_investigation_graph(connection)
+    state = app.invoke(request.model_dump())
 
     payload = json.dumps(state, ensure_ascii=False, default=str)
     row = (
@@ -178,9 +336,12 @@ def run_investigation(
                 "RETURNING id"
             ),
             {
-                "branch_id": branch_id,
-                "anomaly_id": anomaly_id,
-                "query": f"Investigation for branch {branch_id} from {period_start} to {period_end}",
+                "branch_id": request.branch_id,
+                "anomaly_id": request.anomaly_id,
+                "query": (
+                    f"Investigation for branch {request.branch_id} "
+                    f"from {request.period_start} to {request.period_end}"
+                ),
                 "steps_json": payload,
                 "report_md": state["report_md"],
             },
