@@ -254,7 +254,8 @@ def get_branch_alerts(
         rows = connection.execute(
             text(
                 "SELECT id, metric, aspect, period_start, window_start, current_value, "
-                "baseline_value, z_score, status, detected_at FROM anomalies "
+                "baseline_value, z_score, status, qualification_state, detected_at, evaluated_at "
+                "FROM anomalies "
                 "WHERE branch_id = :branch_id ORDER BY period_start DESC, id DESC "
                 "LIMIT :limit OFFSET :offset"
             ),

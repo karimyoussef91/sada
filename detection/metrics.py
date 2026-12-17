@@ -159,41 +159,86 @@ def detect_and_persist_rating_anomaly(
         },
     ).mappings()
 
-    values = [
-        (row["period_start"].astimezone(UTC).date(), float(row["value"]))
+    weekly_values = {
+        row["period_start"].astimezone(UTC).date(): (float(row["value"]), row["volume"])
         for row in rows
-        if row["volume"] >= min_weekly_reviews
+    }
+    existing_id = connection.execute(
+        text(
+            "SELECT id FROM anomalies WHERE branch_id = :branch_id "
+            "AND metric = 'avg_rating' AND aspect IS NULL AND period_start = :period_start"
+        ),
+        {"branch_id": branch_id, "period_start": _utc_day(latest_period)},
+    ).scalar_one_or_none()
+
+    current_record = weekly_values.get(latest_period)
+    if current_record is None or current_record[1] < min_weekly_reviews:
+        if existing_id is not None:
+            connection.execute(
+                text(
+                    "UPDATE anomalies SET qualification_state = 'insufficient_data', "
+                    "evaluated_at = now() WHERE id = :id"
+                ),
+                {"id": existing_id},
+            )
+        return 0
+
+    current = current_record[0]
+    baseline_values = [
+        (week, value)
+        for week, (value, volume) in sorted(weekly_values.items())
+        if week < latest_period and volume >= min_weekly_reviews
     ]
-    if not values or values[-1][0] != latest_period:
-        return 0
-    current = values[-1][1]
-    baseline_values = values[:-1]
     if len(baseline_values) < min_baseline_weeks:
+        if existing_id is not None:
+            connection.execute(
+                text(
+                    "UPDATE anomalies SET qualification_state = 'insufficient_data', "
+                    "evaluated_at = now() WHERE id = :id"
+                ),
+                {"id": existing_id},
+            )
         return 0
+
     baseline = [value for _, value in baseline_values]
     baseline_value = sum(baseline) / len(baseline)
     spread = pstdev(baseline)
     z_score = (current - baseline_value) / max(spread, 0.1)
-    if baseline_value - current < min_rating_drop or z_score > z_threshold:
+    qualification_state = (
+        "active"
+        if baseline_value - current >= min_rating_drop and z_score <= z_threshold
+        else "cleared"
+    )
+    values = {
+        "branch_id": branch_id,
+        "period_start": _utc_day(latest_period),
+        "window_start": _utc_day(baseline_values[0][0]),
+        "current": current,
+        "baseline": baseline_value,
+        "z_score": z_score,
+        "qualification_state": qualification_state,
+    }
+    if existing_id is not None:
+        connection.execute(
+            text(
+                "UPDATE anomalies SET window_start = :window_start, current_value = :current, "
+                "baseline_value = :baseline, z_score = :z_score, "
+                "qualification_state = :qualification_state, evaluated_at = now() "
+                "WHERE id = :id"
+            ),
+            {**values, "id": existing_id},
+        )
+        return 0
+    if qualification_state != "active":
         return 0
 
-    result = connection.execute(
+    connection.execute(
         text(
             "INSERT INTO anomalies (branch_id, metric, aspect, period_start, window_start, "
-            "current_value, baseline_value, z_score, status) "
-            "SELECT :branch_id, 'avg_rating', NULL, :period_start, :window_start, "
-            ":current, :baseline, :z_score, 'open' "
-            "WHERE NOT EXISTS (SELECT 1 FROM anomalies WHERE branch_id = :branch_id "
-            "AND metric = 'avg_rating' AND period_start = :period_start) "
-            "RETURNING id"
+            "current_value, baseline_value, z_score, status, qualification_state, evaluated_at) "
+            "VALUES (:branch_id, 'avg_rating', NULL, :period_start, :window_start, "
+            ":current, :baseline, :z_score, 'open', 'active', now())"
         ),
-        {
-            "branch_id": branch_id,
-            "period_start": _utc_day(latest_period),
-            "window_start": _utc_day(baseline_values[0][0]),
-            "current": current,
-            "baseline": baseline_value,
-            "z_score": z_score,
-        },
-    ).scalar_one_or_none()
-    return 1 if result is not None else 0
+        values,
+    )
+    return 1

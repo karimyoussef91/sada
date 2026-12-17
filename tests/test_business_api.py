@@ -136,6 +136,8 @@ def test_branch_metrics_and_alerts_are_scoped_and_paginated(business_api):
     assert len(metrics) == len(alerts) == 1
     assert metrics[0]["value"] == 4
     assert alerts[0]["baseline_value"] == 5
+    assert alerts[0]["qualification_state"] == "active"
+    assert alerts[0]["evaluated_at"]
     assert client.get(f"/branches/{branch_id}/metrics?offset=1").json()["items"] == []
     assert client.get(f"/branches/{branch_id}/alerts?limit=0").status_code == 422
     assert client.get("/branches/999999999/metrics").status_code == 404

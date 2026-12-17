@@ -1,4 +1,5 @@
 import uuid
+from contextlib import contextmanager
 from datetime import UTC, date, datetime, timedelta
 
 import pytest
@@ -340,6 +341,27 @@ def test_branch_cycle_detects_a_drop_from_completed_weeks(metrics_branch):
         5.0,
         -10.0,
     )
+    connection.execute(
+        text(
+            "UPDATE reviews SET rating = 4 WHERE branch_id = :branch_id "
+            "AND created_at >= :week_start AND created_at < :week_end"
+        ),
+        {
+            "branch_id": branch_id,
+            "week_start": datetime(2026, 11, 23, tzinfo=UTC),
+            "week_end": datetime(2026, 11, 30, tzinfo=UTC),
+        },
+    )
+    assert process_branch(connection, branch_id, date(2026, 12, 20)) == (4, 0)
+    anomaly = (
+        connection.execute(
+            text("SELECT status, qualification_state FROM anomalies WHERE branch_id = :branch_id"),
+            {"branch_id": branch_id},
+        )
+        .mappings()
+        .one()
+    )
+    assert (anomaly["status"], anomaly["qualification_state"]) == ("open", "cleared")
 
 
 def test_incomplete_metric_week_is_rejected(metrics_branch):
@@ -367,6 +389,163 @@ def test_detector_suppresses_small_drop_and_sparse_baseline(metrics_branch):
             },
         )
     assert detect_and_persist_rating_anomaly(connection, branch_id, date(2026, 12, 20)) == 0
+
+
+def test_detector_reconciles_late_data_without_changing_workflow_status(metrics_branch):
+    connection, branch_id, _ = metrics_branch
+    start = date(2026, 11, 23)
+    for week, value in enumerate((5.0, 5.0, 5.0, 4.0)):
+        connection.execute(
+            text(
+                "INSERT INTO branch_metrics (branch_id, period_start, metric, value, volume) "
+                "VALUES (:branch_id, :period_start, 'avg_rating', :value, 5)"
+            ),
+            {
+                "branch_id": branch_id,
+                "period_start": datetime.combine(
+                    start + timedelta(weeks=week), datetime.min.time(), UTC
+                ),
+                "value": value,
+            },
+        )
+
+    assert detect_and_persist_rating_anomaly(connection, branch_id, date(2026, 12, 20)) == 1
+    anomaly = (
+        connection.execute(
+            text(
+                "SELECT id, status, qualification_state, current_value "
+                "FROM anomalies WHERE branch_id = :branch_id"
+            ),
+            {"branch_id": branch_id},
+        )
+        .mappings()
+        .one()
+    )
+    anomaly_id = anomaly["id"]
+    assert (anomaly["status"], anomaly["qualification_state"], anomaly["current_value"]) == (
+        "open",
+        "active",
+        4.0,
+    )
+    connection.execute(
+        text("UPDATE anomalies SET status = 'investigating' WHERE id = :id"),
+        {"id": anomaly_id},
+    )
+    connection.execute(
+        text(
+            "UPDATE branch_metrics SET value = 4.8 WHERE branch_id = :branch_id "
+            "AND period_start = :period_start"
+        ),
+        {"branch_id": branch_id, "period_start": datetime(2026, 12, 14, tzinfo=UTC)},
+    )
+    assert detect_and_persist_rating_anomaly(connection, branch_id, date(2026, 12, 20)) == 0
+    anomaly = (
+        connection.execute(
+            text(
+                "SELECT id, status, qualification_state, current_value "
+                "FROM anomalies WHERE branch_id = :branch_id"
+            ),
+            {"branch_id": branch_id},
+        )
+        .mappings()
+        .one()
+    )
+    assert (
+        anomaly["id"],
+        anomaly["status"],
+        anomaly["qualification_state"],
+        anomaly["current_value"],
+    ) == (
+        anomaly_id,
+        "investigating",
+        "cleared",
+        4.8,
+    )
+    connection.execute(
+        text(
+            "UPDATE branch_metrics SET volume = 4 WHERE branch_id = :branch_id "
+            "AND period_start = :period_start"
+        ),
+        {"branch_id": branch_id, "period_start": datetime(2026, 12, 14, tzinfo=UTC)},
+    )
+    assert detect_and_persist_rating_anomaly(connection, branch_id, date(2026, 12, 20)) == 0
+    anomaly = (
+        connection.execute(
+            text("SELECT status, qualification_state FROM anomalies WHERE id = :id"),
+            {"id": anomaly_id},
+        )
+        .mappings()
+        .one()
+    )
+    assert (anomaly["status"], anomaly["qualification_state"]) == (
+        "investigating",
+        "insufficient_data",
+    )
+    connection.execute(
+        text(
+            "UPDATE branch_metrics SET value = 4, volume = 5 WHERE branch_id = :branch_id "
+            "AND period_start = :period_start"
+        ),
+        {"branch_id": branch_id, "period_start": datetime(2026, 12, 14, tzinfo=UTC)},
+    )
+    assert detect_and_persist_rating_anomaly(connection, branch_id, date(2026, 12, 20)) == 0
+    anomaly = (
+        connection.execute(
+            text(
+                "SELECT id, status, qualification_state FROM anomalies WHERE branch_id = :branch_id"
+            ),
+            {"branch_id": branch_id},
+        )
+        .mappings()
+        .one()
+    )
+    assert (anomaly["id"], anomaly["status"], anomaly["qualification_state"]) == (
+        anomaly_id,
+        "investigating",
+        "active",
+    )
+
+
+def test_backfill_recomputes_range_and_is_resumable(metrics_branch):
+    connection, branch_id, source_id = metrics_branch
+    start = date(2026, 11, 23)
+    for week, rating in enumerate((5, 5, 5, 4)):
+        for _ in range(5):
+            connection.execute(
+                text(
+                    "INSERT INTO reviews (branch_id, source_id, external_id, content_hash, "
+                    "rating, rating_raw, rating_scale, text, created_at) "
+                    "VALUES (:branch_id, :source_id, :external_id, :hash, :rating, "
+                    "'5', '1-5', 'test', :created_at)"
+                ),
+                {
+                    "branch_id": branch_id,
+                    "source_id": source_id,
+                    "external_id": uuid.uuid4().hex,
+                    "hash": uuid.uuid4().hex,
+                    "rating": rating,
+                    "created_at": datetime.combine(
+                        start + timedelta(weeks=week), datetime.min.time(), UTC
+                    ),
+                },
+            )
+    from detection.run import backfill_branch
+
+    class TestEngine:
+        @contextmanager
+        def begin(self):
+            yield connection
+
+    engine = TestEngine()
+    assert backfill_branch(engine, branch_id, start, date(2026, 12, 20)) == (4, 1)
+    assert backfill_branch(engine, branch_id, start, date(2026, 12, 20)) == (4, 0)
+    assert (
+        connection.execute(
+            text("SELECT count(*) FROM anomalies WHERE branch_id = :branch_id"),
+            {"branch_id": branch_id},
+        ).scalar_one()
+        == 1
+    )
     connection.execute(
         text(
             "UPDATE branch_metrics SET value = 4 WHERE branch_id = :branch_id "

@@ -180,7 +180,7 @@ embeddings, investigation agent, and accuracy evaluation remain future work.
 ## Weekly metrics and rating-drop alerts
 
 After `make migrate`, the `metrics-worker` service processes every branch immediately and
-then hourly. It computes the latest 11 completed Monday-to-Sunday UTC weeks: branch-wide
+then hourly. It refreshes the latest 21 completed Monday-to-Sunday UTC weeks: branch-wide
 average rating and rated-review count, plus the negative-label share and analyzed-review
 count for each aspect. For each aspect, it also records the average overall rating of rated
 reviews that mention it and the corresponding rated-review count. This is not a direct rating
@@ -192,6 +192,12 @@ metrics, including removing metrics that no longer have data. In the metrics API
 and aspect-linked averages both use `avg_rating`; their `aspect` is null or the aspect name,
 respectively.
 
+After applying migrations, start just the metrics worker with:
+
+```bash
+docker compose -f infra/docker-compose.yml up -d metrics-worker
+```
+
 The detector evaluates the most recently completed week against up to ten prior calendar
 weeks, using an equally weighted mean and population standard deviation of qualifying weekly
 average ratings. By default, it requires at least five rated reviews per qualifying week,
@@ -201,19 +207,28 @@ are initial heuristics, not validated statistical guarantees; calibrate them for
 Set `METRICS_MIN_WEEKLY_REVIEWS`, `METRICS_MIN_BASELINE_WEEKS`, `METRICS_MIN_RATING_DROP`,
 `METRICS_Z_THRESHOLD`, and `METRICS_INTERVAL_SECONDS` in `.env` to adjust them.
 
-Alerts are persisted in `anomalies`, and repeated runs do not create another alert for the
-same branch and week. The worker does not send notifications or start investigations.
-It refreshes the rolling 11-week window but evaluates only its final week. Late data can
-change metrics; existing alerts are not automatically revised or resolved. To evaluate an
-older completed week explicitly, run:
+Alerts are persisted once per branch, metric, aspect, and week. `qualification_state` records
+whether the latest evaluation is `active`, `cleared`, or `insufficient_data`, independently
+from workflow `status` (`open`, `investigating`, `resolved`, or `dismissed`). Re-evaluation
+updates alert measurements and qualification state without changing the workflow status or
+original detection time. The worker does not send notifications or start investigations.
+
+Each hourly cycle refreshes the latest 21 completed weeks and re-evaluates the latest 11 target
+weeks. This lets late reviews or analyses revise metrics and the baseline of recently affected
+alerts. Weeks older than this rolling window require explicit backfill. Backfills process each
+branch-week independently, so completed weeks are safe to rerun after interruption. To
+backfill multiple weeks, provide a Monday start and a completed Sunday:
 
 ```bash
 docker compose -f infra/docker-compose.yml exec metrics-worker \
-	python -m detection.run --once --through 2026-12-13
+	python -m detection.run --once --from-week 2026-01-05 --through 2026-12-13
 ```
 
-The date must be a completed Sunday in UTC. This processes all branches and exits nonzero
-if a branch fails. Read results through `GET /branches/{branch_id}/metrics` and
+Omit `--from-week` to re-evaluate only the week containing `--through`. Add `--branch-id 12`
+to backfill only one branch. The dates must delimit complete Monday-to-Sunday UTC weeks;
+the first target week also refreshes up to ten prior weeks needed for its baseline. The
+backfill exits nonzero if any branch fails; earlier committed weeks remain safe to rerun.
+Read results through `GET /branches/{branch_id}/metrics` and
 `GET /branches/{branch_id}/alerts`; both accept `limit` (1-100) and `offset`. The metrics
 endpoint also accepts `metric` (`avg_rating` or `negative_ratio`), `aspect` (for example,
 `delivery`), and `start_date`/`end_date` as an inclusive date range. Supply both dates; the
