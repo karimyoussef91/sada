@@ -247,10 +247,14 @@ Run a bounded, evidence-backed investigation from the terminal:
 python -m agent.run --branch-id 2008 --period-start 2026-09-01 --period-end 2026-12-31 --aspect delivery
 ```
 
-The CLI reads stored reviews and aspect analyses, applies the support/critic gate, and persists
-an Arabic Markdown report in `investigations`. It abstains with an insufficient-evidence message
-when no measurable aspect change or matching negative evidence is available. This first CLI slice
-does not stream steps to the UI or call an external LLM.
+The CLI reads the shared weekly `branch_metrics` series for aspect-level negative ratios and
+uses stored reviews for exact supporting quotes and source comparisons. For arbitrary input
+dates, metric comparisons expand to the intersecting complete Monday-to-Sunday UTC weeks; the
+report's metric evidence records those actual comparison windows and aggregates weekly ratios
+weighted by their mention volumes. Precompute history with the metrics worker or backfill before
+investigating older periods. The CLI applies the support/critic gate and persists an Arabic
+Markdown report in `investigations`. It abstains when metrics or matching negative quotes are
+insufficient. This first CLI slice does not stream steps to the UI or call an external LLM.
 
 ## Testing Analyzer Workflow
 

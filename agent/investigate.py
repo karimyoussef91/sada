@@ -16,7 +16,7 @@ from agent.schemas import (
     ReviewQuoteEvidence,
     SourceComparisonEvidence,
 )
-from agent.tools import aspect_breakdown, compare_branches, search_reviews, source_split
+from agent.tools import compare_branches, get_branch_trend, search_reviews, source_split
 
 
 class InvestigationState(TypedDict, total=False):
@@ -44,37 +44,56 @@ def _scope(state: InvestigationState) -> InvestigationState:
 
 
 def _quantify(connection, state: InvestigationState) -> InvestigationState:
-    period_days = (state["period_end"] - state["period_start"]).days + 1
-    before_period_start = state["period_start"] - timedelta(days=period_days)
-    before_period_end = state["period_start"] - timedelta(days=1)
-    breakdown = aspect_breakdown(
+    current_period_start = state["period_start"] - timedelta(days=state["period_start"].weekday())
+    current_period_end = state["period_end"] + timedelta(days=6 - state["period_end"].weekday())
+    period_weeks = ((current_period_end - current_period_start).days + 1) // 7
+    before_period_end = current_period_start - timedelta(days=1)
+    before_period_start = current_period_start - timedelta(weeks=period_weeks)
+    aspect = state.get("aspect") or "delivery"
+    before_trend = get_branch_trend(
         connection,
         state["branch_id"],
+        "negative_ratio",
         before_period_start,
         before_period_end,
+        aspect,
     )
-    recent = aspect_breakdown(
-        connection, state["branch_id"], state["period_start"], state["period_end"]
+    recent_trend = get_branch_trend(
+        connection,
+        state["branch_id"],
+        "negative_ratio",
+        current_period_start,
+        current_period_end,
+        aspect,
     )
+
+    def weighted_metric(trend: dict) -> dict:
+        volume = sum(point["volume"] for point in trend["points"])
+        weighted_value = sum(point["value"] * point["volume"] for point in trend["points"])
+        return {"value": weighted_value / volume if volume else 0.0, "volume": volume}
+
     return {
         **state,
         "metric_input": {
-            "before": breakdown,
-            "recent": recent,
+            "before": weighted_metric(before_trend),
+            "recent": weighted_metric(recent_trend),
             "before_period_start": before_period_start,
             "before_period_end": before_period_end,
+            "current_period_start": current_period_start,
+            "current_period_end": current_period_end,
         },
     }
 
 
 def _gather(connection, state: InvestigationState) -> InvestigationState:
     aspect = state["aspect"] or "delivery"
+    metric_input = state["metric_input"]
     raw_quotes = search_reviews(
         connection,
         state["branch_id"],
         aspect,
-        state["period_start"],
-        state["period_end"],
+        metric_input["current_period_start"],
+        metric_input["current_period_end"],
         5,
     )
     raw_sources = source_split(
@@ -90,28 +109,26 @@ def _gather(connection, state: InvestigationState) -> InvestigationState:
         state["period_end"],
     )
 
-    metric_input = state["metric_input"]
-    recent = metric_input["recent"].get(aspect, {})
-    before = metric_input["before"].get(aspect, {})
-    recent_negative = recent.get("negative", 0)
-    recent_total = sum(recent.values())
-    before_negative = before.get("negative", 0)
-    before_total = sum(before.values())
-    recent_share = recent_negative / recent_total if recent_total else 0.0
-    before_share = before_negative / before_total if before_total else 0.0
+    recent = metric_input["recent"]
+    before = metric_input["before"]
+    recent_share = recent["value"]
+    recent_total = recent["volume"]
+    before_share = before["value"]
+    before_total = before["volume"]
 
     metrics = []
-    if before_total or recent_total:
+    if before_total and recent_total:
         metrics.append(
             AspectMetricEvidence(
                 evidence_id=(
-                    f"metric:{aspect}:{state['period_start'].isoformat()}:{state['period_end'].isoformat()}"
+                    f"metric:{aspect}:{metric_input['current_period_start'].isoformat()}:"
+                    f"{metric_input['current_period_end'].isoformat()}"
                 ),
                 aspect=aspect,
                 before_period_start=metric_input["before_period_start"],
                 before_period_end=metric_input["before_period_end"],
-                current_period_start=state["period_start"],
-                current_period_end=state["period_end"],
+                current_period_start=metric_input["current_period_start"],
+                current_period_end=metric_input["current_period_end"],
                 before_negative_ratio=before_share,
                 current_negative_ratio=recent_share,
                 delta=recent_share - before_share,
@@ -167,7 +184,8 @@ def _gather(connection, state: InvestigationState) -> InvestigationState:
                 aspect=aspect,
                 statement=(
                     f"The share of negative {aspect} mentions increased from "
-                    f"{before_share:.1%} to {recent_share:.1%} in the selected period."
+                    f"{before_share:.1%} to {recent_share:.1%} across the "
+                    "complete-week windows overlapping the selected period."
                 ),
                 evidence_ids=[
                     metrics[0].evidence_id,
@@ -233,8 +251,11 @@ def _render_report(report: InvestigationReport) -> str:
         lines.extend(["### المؤشرات", ""])
         for metric in report.evidence.aspect_metrics:
             lines.append(
-                f"- {metric.aspect}: {metric.before_negative_ratio:.1%} → "
-                f"{metric.current_negative_ratio:.1%} (الدليل: {metric.evidence_id})"
+                f"- {metric.aspect}: {metric.before_period_start} to {metric.before_period_end} "
+                f"({metric.before_negative_ratio:.1%}, {metric.before_volume} mentions) → "
+                f"{metric.current_period_start} to {metric.current_period_end} "
+                f"({metric.current_negative_ratio:.1%}, {metric.current_volume} mentions; "
+                f"الدليل: {metric.evidence_id})"
             )
         lines.append("")
     if report.evidence.review_quotes:

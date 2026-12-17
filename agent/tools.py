@@ -1,53 +1,51 @@
-from datetime import date, datetime, time, timedelta
+from datetime import UTC, date, datetime, time, timedelta
 
 from sqlalchemy import text
 
 
 def _utc_day(value: date) -> datetime:
-    return datetime.combine(value, time.min)
+    return datetime.combine(value, time.min, tzinfo=UTC)
 
 
-def get_branch_trend(connection, branch_id: int, period_start: date, period_end: date) -> dict:
+def get_branch_trend(
+    connection,
+    branch_id: int,
+    metric: str,
+    period_start: date,
+    period_end: date,
+    aspect: str | None = None,
+) -> dict:
+    if metric not in {"avg_rating", "negative_ratio"}:
+        raise ValueError("Unsupported branch metric")
+    if metric == "negative_ratio" and aspect is None:
+        raise ValueError("negative_ratio trends require an aspect")
+    if period_end < period_start:
+        raise ValueError("period_end must be on or after period_start")
+    first_week = period_start - timedelta(days=period_start.weekday())
+    last_week = period_end - timedelta(days=period_end.weekday())
     rows = connection.execute(
         text(
-            "SELECT date_trunc('week', r.created_at) AS period, "
-            "avg(r.rating::float) AS avg_rating, count(*) AS volume "
-            "FROM reviews r WHERE r.branch_id = :branch_id "
-            "AND r.created_at >= :start AND r.created_at < :end "
-            "GROUP BY 1 ORDER BY 1"
+            "SELECT period_start, metric, aspect, value, volume FROM branch_metrics "
+            "WHERE branch_id = :branch_id AND metric = :metric "
+            "AND aspect IS NOT DISTINCT FROM :aspect "
+            "AND period_start >= :start AND period_start < :end "
+            "ORDER BY period_start"
         ),
         {
             "branch_id": branch_id,
-            "start": _utc_day(period_start),
-            "end": _utc_day(period_end + timedelta(days=1)),
+            "metric": metric,
+            "aspect": aspect,
+            "start": _utc_day(first_week),
+            "end": _utc_day(last_week + timedelta(days=7)),
         },
     ).mappings()
-    return {"points": [dict(row) for row in rows]}
-
-
-def aspect_breakdown(connection, branch_id: int, before: date, after: date) -> dict:
-    rows = connection.execute(
-        text(
-            "SELECT ra.aspect, ra.polarity, count(*) AS volume "
-            "FROM review_aspects ra JOIN review_analysis analysis ON analysis.id = ra.analysis_id "
-            "JOIN reviews r ON r.id = analysis.review_id "
-            "WHERE r.branch_id = :branch_id AND r.created_at >= :before "
-            "AND r.created_at < :after GROUP BY ra.aspect, ra.polarity "
-            "ORDER BY ra.aspect, ra.polarity"
-        ),
-        {
-            "branch_id": branch_id,
-            "before": _utc_day(before),
-            "after": _utc_day(after + timedelta(days=1)),
-        },
-    ).mappings()
-    breakdown = {}
-    for row in rows:
-        breakdown.setdefault(
-            row["aspect"], {"positive": 0, "negative": 0, "neutral": 0, "mixed": 0}
-        )
-        breakdown[row["aspect"]][row["polarity"]] = row["volume"]
-    return breakdown
+    return {
+        "metric": metric,
+        "aspect": aspect,
+        "period_start": first_week,
+        "period_end": last_week + timedelta(days=6),
+        "points": [dict(row) for row in rows],
+    }
 
 
 def source_split(connection, branch_id: int, period_start: date, period_end: date) -> dict:

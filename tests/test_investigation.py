@@ -84,6 +84,16 @@ def test_investigation_persists_evidence_backed_report():
             ),
             {"analysis_id": analysis_id},
         )
+        connection.execute(
+            text(
+                "INSERT INTO branch_metrics "
+                "(branch_id, period_start, metric, aspect, value, volume) "
+                "VALUES (:branch_id, '2026-08-24T00:00:00Z', 'negative_ratio', 'delivery', 0, 1), "
+                "(:branch_id, '2026-08-31T00:00:00Z', 'negative_ratio', 'delivery', 1, 3), "
+                "(:branch_id, '2026-10-12T00:00:00Z', 'negative_ratio', 'delivery', 1, 1)"
+            ),
+            {"branch_id": branch_id},
+        )
 
         connection.execute(
             text(
@@ -103,6 +113,36 @@ def test_investigation_persists_evidence_backed_report():
         ).scalar_one()
 
         result = run_investigation(
+            connection,
+            branch_id,
+            date(2026, 10, 1),
+            date(2026, 10, 31),
+            "delivery",
+        )
+        connection.execute(
+            text(
+                "UPDATE branch_metrics SET value = 0 WHERE branch_id = :branch_id "
+                "AND metric = 'negative_ratio' AND aspect = 'delivery' "
+                "AND period_start = '2026-10-12T00:00:00Z'"
+            ),
+            {"branch_id": branch_id},
+        )
+        inconsistent_metrics_result = run_investigation(
+            connection,
+            branch_id,
+            date(2026, 10, 1),
+            date(2026, 10, 31),
+            "delivery",
+        )
+        connection.execute(
+            text(
+                "DELETE FROM branch_metrics WHERE branch_id = :branch_id "
+                "AND metric = 'negative_ratio' AND aspect = 'delivery' "
+                "AND period_start < '2026-09-28T00:00:00Z'"
+            ),
+            {"branch_id": branch_id},
+        )
+        missing_baseline_result = run_investigation(
             connection,
             branch_id,
             date(2026, 10, 1),
@@ -132,3 +172,15 @@ def test_investigation_persists_evidence_backed_report():
         report["evidence"]["review_quotes"][0]["evidence_id"],
     }
     assert report["critic"]["supported"] is True
+    metric_evidence = report["evidence"]["aspect_metrics"][0]
+    assert metric_evidence["before_period_start"] == "2026-08-24"
+    assert metric_evidence["before_period_end"] == "2026-09-27"
+    assert metric_evidence["current_period_start"] == "2026-09-28"
+    assert metric_evidence["current_period_end"] == "2026-11-01"
+    assert metric_evidence["before_negative_ratio"] == 0.75
+    assert metric_evidence["before_volume"] == 4
+    assert metric_evidence["current_volume"] == 1
+
+    assert inconsistent_metrics_result["report"]["status"] == "insufficient_evidence"
+    assert missing_baseline_result["report"]["status"] == "insufficient_evidence"
+    assert missing_baseline_result["report"]["evidence"]["aspect_metrics"] == []
