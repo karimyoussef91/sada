@@ -177,6 +177,19 @@ analyzer. An overall-only classifier must report `aspects=None`, not an empty li
 CAMeLBERT is not installed or implemented. Source-specific ingestion workers, benchmark,
 embeddings, investigation agent, and accuracy evaluation remain future work.
 
+## Investigation Agent CLI
+
+Run a bounded, evidence-backed investigation from the terminal:
+
+```bash
+python -m agent.run --branch-id 2008 --period-start 2026-09-01 --period-end 2026-12-31 --aspect delivery
+```
+
+The CLI reads stored reviews and aspect analyses, applies the support/critic gate, and persists
+an Arabic Markdown report in `investigations`. It abstains with an insufficient-evidence message
+when no measurable aspect change or matching negative evidence is available. This first CLI slice
+does not stream steps to the UI or call an external LLM.
+
 ## Testing Analyzer Workflow
 
 This smoke test uploads one fictional review, lets the Redis worker analyze it, and reads
