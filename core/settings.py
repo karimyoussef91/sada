@@ -19,6 +19,11 @@ class Settings(BaseSettings):
     analysis_max_attempts: int = 5
     analysis_claim_idle_ms: int = 60000
     outbox_dispatch_batch_size: int = 100
+    metrics_interval_seconds: int = 3600
+    metrics_min_weekly_reviews: int = 5
+    metrics_min_baseline_weeks: int = 3
+    metrics_min_rating_drop: float = 0.3
+    metrics_z_threshold: float = -2.0
 
 
 settings = Settings()

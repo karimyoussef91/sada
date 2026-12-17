@@ -141,6 +141,57 @@ def get_branches() -> dict:
         return {"items": [dict(row) for row in rows]}
 
 
+@app.get("/branches/{branch_id}/metrics")
+def get_branch_metrics(
+    branch_id: int,
+    limit: int = Query(default=50, ge=1, le=100),
+    offset: int = Query(default=0, ge=0),
+) -> dict:
+    with get_engine().connect() as connection:
+        if (
+            connection.execute(
+                text("SELECT 1 FROM branches WHERE id = :id"), {"id": branch_id}
+            ).scalar_one_or_none()
+            is None
+        ):
+            raise HTTPException(404, "Branch not found")
+        rows = connection.execute(
+            text(
+                "SELECT period_start, metric, aspect, value, volume FROM branch_metrics "
+                "WHERE branch_id = :branch_id ORDER BY period_start DESC, metric, aspect, id DESC "
+                "LIMIT :limit OFFSET :offset"
+            ),
+            {"branch_id": branch_id, "limit": limit, "offset": offset},
+        ).mappings()
+        return {"items": [dict(row) for row in rows]}
+
+
+@app.get("/branches/{branch_id}/alerts")
+def get_branch_alerts(
+    branch_id: int,
+    limit: int = Query(default=50, ge=1, le=100),
+    offset: int = Query(default=0, ge=0),
+) -> dict:
+    with get_engine().connect() as connection:
+        if (
+            connection.execute(
+                text("SELECT 1 FROM branches WHERE id = :id"), {"id": branch_id}
+            ).scalar_one_or_none()
+            is None
+        ):
+            raise HTTPException(404, "Branch not found")
+        rows = connection.execute(
+            text(
+                "SELECT id, metric, aspect, period_start, window_start, current_value, "
+                "baseline_value, z_score, status, detected_at FROM anomalies "
+                "WHERE branch_id = :branch_id ORDER BY period_start DESC, id DESC "
+                "LIMIT :limit OFFSET :offset"
+            ),
+            {"branch_id": branch_id, "limit": limit, "offset": offset},
+        ).mappings()
+        return {"items": [dict(row) for row in rows]}
+
+
 @app.post("/branches", status_code=201)
 def create_branch(request: BranchCreateRequest) -> dict:
     with get_engine().begin() as connection:

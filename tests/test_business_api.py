@@ -102,3 +102,41 @@ def test_branch_creation_rejects_missing_brand_duplicate_and_invalid_coordinates
     assert client.post("/branches", json=payload).status_code == 409
     assert client.post("/branches", json={**payload, "lat": 91}).status_code == 422
     assert client.post("/branches", json={**payload, "city": "   "}).status_code == 422
+
+
+def test_branch_metrics_and_alerts_are_scoped_and_paginated(business_api):
+    client, connection = business_api
+    brand = client.post("/brands", json={"name": f"Metrics {uuid.uuid4().hex}"}).json()
+    branches = [
+        client.post(
+            "/branches", json={"brand_id": brand["id"], "name": name, "city": "Cairo"}
+        ).json()
+        for name in ("one", "two")
+    ]
+    for branch in branches:
+        connection.execute(
+            text(
+                "INSERT INTO branch_metrics (branch_id, period_start, metric, value, volume) "
+                "VALUES (:branch_id, '2026-12-14T00:00:00Z', 'avg_rating', 4, 5)"
+            ),
+            {"branch_id": branch["id"]},
+        )
+        connection.execute(
+            text(
+                "INSERT INTO anomalies (branch_id, metric, period_start, window_start, "
+                "current_value, baseline_value, z_score) VALUES "
+                "(:branch_id, 'avg_rating', '2026-12-14T00:00:00Z', '2026-11-23T00:00:00Z', "
+                "4, 5, -10)"
+            ),
+            {"branch_id": branch["id"]},
+        )
+    branch_id = branches[0]["id"]
+    metrics = client.get(f"/branches/{branch_id}/metrics").json()["items"]
+    alerts = client.get(f"/branches/{branch_id}/alerts").json()["items"]
+    assert len(metrics) == len(alerts) == 1
+    assert metrics[0]["value"] == 4
+    assert alerts[0]["baseline_value"] == 5
+    assert client.get(f"/branches/{branch_id}/metrics?offset=1").json()["items"] == []
+    assert client.get(f"/branches/{branch_id}/alerts?limit=0").status_code == 422
+    assert client.get("/branches/999999999/metrics").status_code == 404
+    assert client.get("/branches/999999999/alerts").status_code == 404

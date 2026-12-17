@@ -177,6 +177,41 @@ analyzer. An overall-only classifier must report `aspects=None`, not an empty li
 CAMeLBERT is not installed or implemented. Source-specific ingestion workers, benchmark,
 embeddings, investigation agent, and accuracy evaluation remain future work.
 
+## Weekly metrics and rating-drop alerts
+
+After `make migrate`, the `metrics-worker` service processes every branch immediately and
+then hourly. It computes the latest 11 completed Monday-to-Sunday UTC weeks: average rating
+and rated-review count, plus the negative-label share and analyzed-review count for each
+aspect. Unrated reviews do not contribute to rating volume. Only the latest analysis of a
+review is used; an analysis without aspect results contributes no aspect labels. Weeks with
+no data have no corresponding metric. Recomputing a week replaces its metrics, including
+removing metrics that no longer have data.
+
+The detector evaluates the most recently completed week against up to ten prior calendar
+weeks, using an equally weighted mean and population standard deviation of qualifying weekly
+average ratings. By default, it requires at least five rated reviews per qualifying week,
+three qualifying baseline weeks, a drop of at least 0.3 stars, and a z-score of at most -2.
+The z-score denominator has a floor of 0.1 stars to handle nearly constant baselines. These
+are initial heuristics, not validated statistical guarantees; calibrate them for the data.
+Set `METRICS_MIN_WEEKLY_REVIEWS`, `METRICS_MIN_BASELINE_WEEKS`, `METRICS_MIN_RATING_DROP`,
+`METRICS_Z_THRESHOLD`, and `METRICS_INTERVAL_SECONDS` in `.env` to adjust them.
+
+Alerts are persisted in `anomalies`, and repeated runs do not create another alert for the
+same branch and week. The worker does not send notifications or start investigations.
+It refreshes the rolling 11-week window but evaluates only its final week. Late data can
+change metrics; existing alerts are not automatically revised or resolved. To evaluate an
+older completed week explicitly, run:
+
+```bash
+docker compose -f infra/docker-compose.yml exec metrics-worker \
+	python -m detection.run --once --through 2026-12-13
+```
+
+The date must be a completed Sunday in UTC. This processes all branches and exits nonzero
+if a branch fails. Read results through `GET /branches/{branch_id}/metrics` and
+`GET /branches/{branch_id}/alerts`; both accept `limit` (1-100) and `offset`. These endpoints
+share the local API's lack of authentication and should not be exposed publicly.
+
 ## Investigation Agent CLI
 
 Run a bounded, evidence-backed investigation from the terminal:

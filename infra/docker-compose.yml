@@ -70,6 +70,10 @@ services:
     <<: *app
     command: ["python", "-m", "workers.main"]
 
+  metrics-worker:
+    <<: *app
+    command: ["python", "-m", "detection.run"]
+
   ui:
     <<: *app
     command: ["streamlit", "run", "ui/streamlit_app.py",
