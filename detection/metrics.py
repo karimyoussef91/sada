@@ -25,7 +25,7 @@ def compute_and_persist_branch_metrics(
             text(
                 "DELETE FROM branch_metrics WHERE branch_id = :branch_id "
                 "AND period_start = :period_start "
-                "AND (metric = 'negative_ratio' OR (metric = 'avg_rating' AND aspect IS NULL))"
+                "AND metric IN ('negative_ratio', 'avg_rating')"
             ),
             {"branch_id": branch_id, "period_start": _utc_day(week)},
         )
@@ -68,7 +68,8 @@ def compute_and_persist_branch_metrics(
             text(
                 "SELECT ra.aspect, "
                 "count(*) FILTER (WHERE ra.polarity = 'negative')::float / count(*) AS value, "
-                "count(*) AS volume "
+                "count(*) AS volume, avg(r.rating::float) AS avg_rating, "
+                "count(r.rating) AS rated_volume "
                 "FROM reviews r JOIN LATERAL ("
                 "SELECT id FROM review_analysis WHERE review_id = r.id "
                 "ORDER BY created_at DESC, id DESC LIMIT 1"
@@ -101,6 +102,25 @@ def compute_and_persist_branch_metrics(
                 },
             )
             persisted += 1
+            if aspect["rated_volume"]:
+                connection.execute(
+                    text(
+                        "INSERT INTO branch_metrics "
+                        "(branch_id, period_start, metric, aspect, value, volume) "
+                        "VALUES (:branch_id, :period_start, 'avg_rating', "
+                        ":aspect, :value, :volume) "
+                        "ON CONFLICT (branch_id, period_start, metric, aspect) "
+                        "DO UPDATE SET value = EXCLUDED.value, volume = EXCLUDED.volume"
+                    ),
+                    {
+                        "branch_id": branch_id,
+                        "period_start": _utc_day(week),
+                        "aspect": aspect["aspect"],
+                        "value": aspect["avg_rating"],
+                        "volume": aspect["rated_volume"],
+                    },
+                )
+                persisted += 1
         week += timedelta(days=7)
     return persisted
 

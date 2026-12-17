@@ -180,12 +180,17 @@ embeddings, investigation agent, and accuracy evaluation remain future work.
 ## Weekly metrics and rating-drop alerts
 
 After `make migrate`, the `metrics-worker` service processes every branch immediately and
-then hourly. It computes the latest 11 completed Monday-to-Sunday UTC weeks: average rating
-and rated-review count, plus the negative-label share and analyzed-review count for each
-aspect. Unrated reviews do not contribute to rating volume. Only the latest analysis of a
-review is used; an analysis without aspect results contributes no aspect labels. Weeks with
-no data have no corresponding metric. Recomputing a week replaces its metrics, including
-removing metrics that no longer have data.
+then hourly. It computes the latest 11 completed Monday-to-Sunday UTC weeks: branch-wide
+average rating and rated-review count, plus the negative-label share and analyzed-review
+count for each aspect. For each aspect, it also records the average overall rating of rated
+reviews that mention it and the corresponding rated-review count. This is not a direct rating
+of the aspect; a review mentioning multiple aspects contributes to each aspect's average.
+Unrated reviews do not contribute to rating averages or their volumes. Only the latest
+analysis of a review is used; an analysis without aspect results contributes no aspect
+labels. Weeks with no data have no corresponding metric. Recomputing a week replaces its
+metrics, including removing metrics that no longer have data. In the metrics API, branch-wide
+and aspect-linked averages both use `avg_rating`; their `aspect` is null or the aspect name,
+respectively.
 
 The detector evaluates the most recently completed week against up to ten prior calendar
 weeks, using an equally weighted mean and population standard deviation of qualifying weekly

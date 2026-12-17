@@ -113,6 +113,75 @@ def metrics_branch():
             transaction.rollback()
 
 
+def test_aspect_average_rating_uses_rated_reviews_and_replaces_stale_metrics(metrics_branch):
+    connection, branch_id, source_id = metrics_branch
+    for rating, aspects in (
+        (5, ("delivery", "food")),
+        (1, ("delivery",)),
+        (None, ("delivery", "service")),
+        (3, ("food",)),
+    ):
+        review_id = connection.execute(
+            text(
+                "INSERT INTO reviews (branch_id, source_id, external_id, content_hash, "
+                "rating, rating_raw, rating_scale, text, created_at) "
+                "VALUES (:branch_id, :source_id, :external_id, :hash, :rating, "
+                "NULL, '1-5', 'test', :created_at) RETURNING id"
+            ),
+            {
+                "branch_id": branch_id,
+                "source_id": source_id,
+                "external_id": uuid.uuid4().hex,
+                "hash": uuid.uuid4().hex,
+                "rating": rating,
+                "created_at": datetime(2026, 12, 14, tzinfo=UTC),
+            },
+        ).scalar_one()
+        analysis_id = connection.execute(
+            text(
+                "INSERT INTO review_analysis (review_id, analyzer, model, version, "
+                "review_hash, aspects_supported) VALUES "
+                "(:review_id, 'test', 'test', 'v1', 'hash', true) RETURNING id"
+            ),
+            {"review_id": review_id},
+        ).scalar_one()
+        for aspect in aspects:
+            connection.execute(
+                text(
+                    "INSERT INTO review_aspects (analysis_id, aspect, polarity, evidence_span) "
+                    "VALUES (:analysis_id, :aspect, 'negative', 'test')"
+                ),
+                {"analysis_id": analysis_id, "aspect": aspect},
+            )
+
+    def averages():
+        rows = connection.execute(
+            text(
+                "SELECT aspect, value, volume FROM branch_metrics WHERE branch_id = :branch_id "
+                "AND metric = 'avg_rating' AND aspect IS NOT NULL"
+            ),
+            {"branch_id": branch_id},
+        ).mappings()
+        return {row["aspect"]: (row["value"], row["volume"]) for row in rows}
+
+    compute_and_persist_branch_metrics(
+        connection, branch_id, date(2026, 12, 14), date(2026, 12, 20)
+    )
+    assert averages() == {"delivery": (3.0, 2), "food": (4.0, 2)}
+    connection.execute(
+        text(
+            "DELETE FROM review_aspects WHERE aspect = 'delivery' AND analysis_id IN "
+            "(SELECT a.id FROM review_analysis a JOIN reviews r ON r.id = a.review_id "
+            "WHERE r.branch_id = :branch_id)"
+        ),
+        {"branch_id": branch_id},
+    )
+    compute_and_persist_branch_metrics(
+        connection, branch_id, date(2026, 12, 14), date(2026, 12, 20)
+    )
+    assert averages() == {"food": (4.0, 2)}
+
+
 def test_metrics_use_latest_analysis_and_ignore_unrated_reviews(metrics_branch):
     connection, branch_id, source_id = metrics_branch
     review_ids = []
@@ -155,11 +224,17 @@ def test_metrics_use_latest_analysis_and_ignore_unrated_reviews(metrics_branch):
         connection, branch_id, date(2026, 12, 14), date(2026, 12, 20)
     )
     rows = connection.execute(
-        text("SELECT metric, value, volume FROM branch_metrics WHERE branch_id = :branch_id"),
+        text(
+            "SELECT metric, aspect, value, volume FROM branch_metrics WHERE branch_id = :branch_id"
+        ),
         {"branch_id": branch_id},
     ).mappings()
-    metrics = {row["metric"]: (row["value"], row["volume"]) for row in rows}
-    assert metrics == {"avg_rating": (5.0, 1), "negative_ratio": (0.0, 1)}
+    metrics = {(row["metric"], row["aspect"]): (row["value"], row["volume"]) for row in rows}
+    assert metrics == {
+        ("avg_rating", None): (5.0, 1),
+        ("avg_rating", "delivery"): (5.0, 1),
+        ("negative_ratio", "delivery"): (0.0, 1),
+    }
     connection.execute(
         text("DELETE FROM review_analysis WHERE review_id = :review_id AND version = 'new'"),
         {"review_id": review_ids[0]},
@@ -188,7 +263,7 @@ def test_metrics_use_latest_analysis_and_ignore_unrated_reviews(metrics_branch):
         connection.execute(
             text(
                 "SELECT count(*) FROM branch_metrics WHERE branch_id = :branch_id "
-                "AND metric = 'negative_ratio'"
+                "AND aspect IS NOT NULL"
             ),
             {"branch_id": branch_id},
         ).scalar_one()
