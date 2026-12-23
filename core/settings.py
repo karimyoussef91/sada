@@ -24,6 +24,12 @@ class Settings(BaseSettings):
     metrics_min_baseline_weeks: int = 3
     metrics_min_rating_drop: float = 0.3
     metrics_z_threshold: float = -2.0
+    investigation_llm_enabled: bool = False
+    investigation_llm_model: str = ""
+    investigation_max_steps: int = 12
+    investigation_max_regathers: int = 2
+    investigation_timeout_seconds: float = 30
+    investigation_max_tokens: int = 4096
 
 
 settings = Settings()

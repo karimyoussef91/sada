@@ -12,6 +12,85 @@ http://localhost:8000, with its OpenAPI docs at http://localhost:8000/docs.
 To run the full stack from a terminal, use `make up`. See [env-setup.md](env-setup.md)
 for the complete setup guide.
 
+## Core capabilities
+
+Sada provides six connected capabilities:
+
+- **Review ingestion:** create branches and sources, import CSV/XLSX review files, and collect
+  newest-first Google Maps reviews for a configured Place ID. Imports and collection calls are
+  deduplicated and publish transactional analysis jobs.
+- **Arabic sentiment analysis:** analyze review sentiment, dialect, sarcasm, aspect polarity,
+  intensity, and exact evidence spans through Anthropic or Gemini adapters. The analysis worker
+  uses Redis consumer groups, bounded batches, retries, acknowledgments, and a dead-letter stream.
+- **Branch metrics:** persist Monday-to-Sunday UTC weekly average rating, negative aspect ratio,
+  review volume, and aspect-linked average rating. The metrics worker refreshes recent history,
+  supports range backfills, and exposes filtered metric time series through the API.
+- **Rating-drop alerts:** detect significant rating drops against a bounded rolling baseline,
+  persist one alert per branch/week, and reconcile late-data changes independently from workflow
+  status. Alerts expose measured values, qualification state, and evaluation time.
+- **Investigation Agent:** quantify before/after changes, find change points and exact review
+  evidence, rank supporting aspects, gather bounded review and competitor evidence, run a critic
+  gate, optionally synthesize an Arabic report with a configured LLM, and persist the report and
+  compact step trace. Missing evidence produces abstention instead of an unsupported cause.
+- **API and dashboard foundations:** list/create brands and branches, import or collect reviews,
+  inspect sentiment and metrics, and access alerts. The Streamlit UI provides operational setup
+  flows; full report streaming and the final branches dashboard are separate feature work.
+
+## How to test
+
+Start the local stack and apply migrations before running integration tests:
+
+```bash
+make up
+make migrate
+```
+
+Run the complete automated suite inside the API container:
+
+```bash
+make test
+```
+
+Run the suite directly in the development container:
+
+```bash
+pytest -q
+```
+
+Run focused capability slices while iterating:
+
+```bash
+pytest -q tests/test_csv_import.py tests/test_google_maps.py tests/test_google_maps_api.py
+pytest -q tests/test_absa.py tests/test_absa_store.py tests/test_analysis_queue.py
+pytest -q tests/test_investigation_metrics.py tests/test_business_api.py
+pytest -q tests/test_investigation.py tests/test_investigation_schema.py tests/test_investigation_advanced.py
+pytest -q tests/test_seed_spec.py tests/test_seed_generator.py tests/test_seed_loader.py
+```
+
+These focused suites cover import and Maps collection, provider/store/queue behavior, metrics
+and alerts, the Investigation Agent and fake reasoners, and the fictional seed dataset. Core
+tests use mocked provider calls or database fixtures and do not require Anthropic/Gemini or
+SerpApi quota. Run lint and formatting with:
+
+```bash
+make lint
+ruff format --check .
+```
+
+Test live provider flows only with explicit configuration and a small data sample. Set a
+provider, model, and server-side key in `.env`, configure `INVESTIGATION_LLM_ENABLED` for
+Investigation Agent synthesis, then start the relevant workers:
+
+```bash
+make up
+docker compose -f infra/docker-compose.yml up -d worker metrics-worker
+```
+
+Use `POST /imports/reviews`, `POST /branches/{branch_id}/google-maps/reviews/collect`,
+`GET /branches/{branch_id}/metrics`, `GET /branches/{branch_id}/alerts`, and the investigation
+CLI to verify live behavior. SerpApi collection and LLM analysis/synthesis can consume provider
+quota; review the provider privacy, cost, and authorization terms before use.
+
 ## Demo data
 
 `make demo` starts the stack, applies the database migrations, and loads about 3,000
@@ -252,9 +331,14 @@ uses stored reviews for exact supporting quotes and source comparisons. For arbi
 dates, metric comparisons expand to the intersecting complete Monday-to-Sunday UTC weeks; the
 report's metric evidence records those actual comparison windows and aggregates weekly ratios
 weighted by their mention volumes. Precompute history with the metrics worker or backfill before
-investigating older periods. The CLI applies the support/critic gate and persists an Arabic
-Markdown report in `investigations`. It abstains when metrics or matching negative quotes are
-insufficient. This first CLI slice does not stream steps to the UI or call an external LLM.
+investigating older periods. The CLI applies the support/critic gate and persists an Arabic Markdown report in `investigations`.
+It ranks up to three evidence-backed hypotheses, gathers bounded supporting quotes in up to two
+re-gather attempts, and records a compact step trace. It abstains when metrics or matching
+negative quotes are insufficient. Optional Anthropic or Gemini synthesis is enabled with
+`INVESTIGATION_LLM_ENABLED=true`; provider failures, malformed output, timeouts, and invalid
+citations fall back to the deterministic critic/report. Configure
+`INVESTIGATION_LLM_MODEL`, `INVESTIGATION_MAX_STEPS`, `INVESTIGATION_MAX_REGATHERS`,
+`INVESTIGATION_TIMEOUT_SECONDS`, and `INVESTIGATION_MAX_TOKENS` in `.env`.
 
 ## Testing Analyzer Workflow
 

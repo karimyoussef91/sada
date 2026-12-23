@@ -63,11 +63,47 @@ class BranchComparisonEvidence(StrictModel):
     volume: int = Field(ge=0)
 
 
+class ChangePointEvidence(StrictModel):
+    evidence_id: str = Field(min_length=1)
+    metric: Literal["avg_rating", "negative_ratio"]
+    aspect: Aspect | None = None
+    period_start: date
+    before_value: float
+    after_value: float
+    change_magnitude: float
+
+
+class KeywordSearchEvidence(StrictModel):
+    evidence_id: str = Field(min_length=1)
+    review_id: int = Field(gt=0)
+    source: str = Field(min_length=1)
+    created_at: datetime
+    quote: str = Field(min_length=1)
+    keywords: list[str] = Field(default_factory=list)
+
+
+class CompetitorBranchEvidence(StrictModel):
+    evidence_id: str = Field(min_length=1)
+    branch_id: int = Field(gt=0)
+    branch_name: str = Field(min_length=1)
+    average_rating: float | None = Field(default=None, ge=1, le=5)
+    volume: int = Field(ge=0)
+    distance_km: float | None = Field(default=None, ge=0)
+
+
+class StepTrace(StrictModel):
+    step: str = Field(min_length=1)
+    result: dict = Field(default_factory=dict)
+
+
 class InvestigationEvidence(StrictModel):
     aspect_metrics: list[AspectMetricEvidence] = Field(default_factory=list)
     review_quotes: list[ReviewQuoteEvidence] = Field(default_factory=list)
     source_comparisons: list[SourceComparisonEvidence] = Field(default_factory=list)
     branch_comparisons: list[BranchComparisonEvidence] = Field(default_factory=list)
+    change_points: list[ChangePointEvidence] = Field(default_factory=list)
+    keyword_search: list[KeywordSearchEvidence] = Field(default_factory=list)
+    competitor_branches: list[CompetitorBranchEvidence] = Field(default_factory=list)
 
     @property
     def evidence_ids(self) -> set[str]:
@@ -78,6 +114,9 @@ class InvestigationEvidence(StrictModel):
                 self.review_quotes,
                 self.source_comparisons,
                 self.branch_comparisons,
+                self.change_points,
+                self.keyword_search,
+                self.competitor_branches,
             )
             for item in group
         }
@@ -91,6 +130,9 @@ class InvestigationEvidence(StrictModel):
                 self.review_quotes,
                 self.source_comparisons,
                 self.branch_comparisons,
+                self.change_points,
+                self.keyword_search,
+                self.competitor_branches,
             )
             for item in group
         ]

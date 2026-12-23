@@ -7,7 +7,11 @@ from sqlalchemy import text
 
 from core.clients import get_engine
 from core.settings import settings
-from detection.metrics import compute_and_persist_branch_metrics, detect_and_persist_rating_anomaly
+from detection.metrics import (
+    _utc_day,
+    compute_and_persist_branch_metrics,
+    detect_and_persist_rating_anomaly,
+)
 
 log = logging.getLogger("metrics-worker")
 DETECTOR_LOOKBACK_WEEKS = 10
@@ -28,7 +32,7 @@ def process_branch(connection, branch_id: int, through: date) -> tuple[int, int]
     anomalies = 0
     target_week = first_target_week
     while target_week <= latest_week:
-        anomalies += detect_and_persist_rating_anomaly(
+        detected = detect_and_persist_rating_anomaly(
             connection,
             branch_id,
             target_week + timedelta(days=6),
@@ -37,6 +41,37 @@ def process_branch(connection, branch_id: int, through: date) -> tuple[int, int]
             min_baseline_weeks=settings.metrics_min_baseline_weeks,
             min_rating_drop=settings.metrics_min_rating_drop,
         )
+        anomalies += detected
+        if detected:
+            anomaly = (
+                connection.execute(
+                    text(
+                        "SELECT id, period_start FROM anomalies WHERE branch_id = :branch_id "
+                        "AND period_start = :period_start AND status = 'open' "
+                        "AND qualification_state = 'active' "
+                        "AND NOT EXISTS ("
+                        "SELECT 1 FROM investigations i WHERE i.anomaly_id = anomalies.id"
+                        ")"
+                    ),
+                    {
+                        "branch_id": branch_id,
+                        "period_start": _utc_day(target_week + timedelta(days=6)),
+                    },
+                )
+                .mappings()
+                .one_or_none()
+            )
+            if anomaly is not None:
+                from agent.investigate import run_investigation
+
+                run_investigation(
+                    connection,
+                    branch_id,
+                    target_week,
+                    target_week + timedelta(days=6),
+                    None,
+                    anomaly["id"],
+                )
         target_week += timedelta(days=7)
     return metrics, anomalies
 
