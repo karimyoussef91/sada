@@ -32,9 +32,11 @@ Sada provides six connected capabilities:
   evidence, rank supporting aspects, gather bounded review and competitor evidence, run a critic
   gate, optionally synthesize an Arabic report with a configured LLM, and persist the report and
   compact step trace. Missing evidence produces abstention instead of an unsupported cause.
-- **API and dashboard foundations:** list/create brands and branches, import or collect reviews,
-  inspect sentiment and metrics, and access alerts. The Streamlit UI provides operational setup
-  flows; full report streaming and the final branches dashboard are separate feature work.
+- **API and dashboard:** list/create brands and branches, import or collect reviews, inspect
+	sentiment and metrics, and access alerts. The Streamlit home screen summarizes branches, ratings,
+	complaint topics, and alerts, with branch-level weekly trend drilldown. Review setup, import, and
+	collection live on a separate Review Operations page. Live investigation streaming and report
+	retrieval remain separate feature work.
 
 ## How to test
 
@@ -86,9 +88,11 @@ make up
 docker compose -f infra/docker-compose.yml up -d worker metrics-worker
 ```
 
-Use `POST /imports/reviews`, `POST /branches/{branch_id}/google-maps/reviews/collect`,
+Use `GET /dashboard/branches?start_date=2026-10-01&end_date=2026-12-31` for the cross-branch
+summary; the Streamlit dashboard calls it and then loads the selected branch's weekly series and
+alerts. Use `POST /imports/reviews`, `POST /branches/{branch_id}/google-maps/reviews/collect`,
 `GET /branches/{branch_id}/metrics`, `GET /branches/{branch_id}/alerts`, and the investigation
-CLI to verify live behavior. SerpApi collection and LLM analysis/synthesis can consume provider
+CLI to verify other flows. SerpApi collection and LLM analysis/synthesis can consume provider
 quota; review the provider privacy, cost, and authorization terms before use.
 
 ## Demo data

@@ -142,6 +142,121 @@ def get_branches() -> dict:
         return {"items": [dict(row) for row in rows]}
 
 
+@app.get("/dashboard/branches")
+def get_dashboard_branches(
+    start_date: date | None = None,
+    end_date: date | None = None,
+    top_aspects: int = Query(default=3, ge=1, le=6),
+) -> dict:
+    if (start_date is None) != (end_date is None):
+        raise HTTPException(422, "start_date and end_date must be supplied together")
+    if start_date is not None and end_date is not None and start_date > end_date:
+        raise HTTPException(422, "start_date must be on or before end_date")
+
+    period_start = None
+    period_end = None
+    if start_date is not None and end_date is not None:
+        period_start = start_date - timedelta(days=start_date.weekday())
+        period_end = end_date + timedelta(days=6 - end_date.weekday())
+    start_week = (
+        datetime.combine(period_start, datetime.min.time(), UTC)
+        if period_start is not None
+        else None
+    )
+    end_exclusive = (
+        datetime.combine(period_end + timedelta(days=1), datetime.min.time(), UTC)
+        if period_end is not None
+        else None
+    )
+
+    with get_engine().connect() as connection:
+        rows = connection.execute(
+            text(
+                "SELECT b.id AS branch_id, brand.name AS brand, b.name AS branch, b.city, "
+                "rating.period_start AS rating_period_start, rating.value AS latest_rating, "
+                "COALESCE(rating.volume, 0) AS rating_volume "
+                "FROM branches b JOIN brands brand ON brand.id = b.brand_id "
+                "LEFT JOIN LATERAL ("
+                " SELECT period_start, value, volume FROM branch_metrics m "
+                " WHERE m.branch_id = b.id AND m.metric = 'avg_rating' AND m.aspect IS NULL "
+                " AND (CAST(:start_week AS timestamptz) IS NULL OR m.period_start >= :start_week) "
+                " AND (CAST(:end_exclusive AS timestamptz) IS NULL "
+                "      OR m.period_start < :end_exclusive) "
+                " ORDER BY period_start DESC LIMIT 1"
+                ") rating ON true "
+                "ORDER BY brand.name, b.city, b.name, b.id"
+            ),
+            {"start_week": start_week, "end_exclusive": end_exclusive},
+        ).mappings()
+        items = [dict(row) for row in rows]
+        branch_ids = [item["branch_id"] for item in items]
+        if not branch_ids:
+            return {"period_start": period_start, "period_end": period_end, "items": []}
+
+        aspect_rows = connection.execute(
+            text(
+                "SELECT branch_id, aspect, "
+                "sum(value * volume) / NULLIF(sum(volume), 0) AS negative_ratio, "
+                "sum(volume)::integer AS volume FROM branch_metrics "
+                "WHERE branch_id = ANY(:branch_ids) AND metric = 'negative_ratio' "
+                "AND aspect IS NOT NULL "
+                "AND (CAST(:start_week AS timestamptz) IS NULL OR period_start >= :start_week) "
+                "AND (CAST(:end_exclusive AS timestamptz) IS NULL "
+                "     OR period_start < :end_exclusive) "
+                "GROUP BY branch_id, aspect "
+                "ORDER BY branch_id, negative_ratio DESC, aspect"
+            ),
+            {
+                "branch_ids": branch_ids,
+                "start_week": start_week,
+                "end_exclusive": end_exclusive,
+            },
+        ).mappings()
+        aspects_by_branch: dict[int, list[dict]] = {}
+        for row in aspect_rows:
+            aspects = aspects_by_branch.setdefault(row["branch_id"], [])
+            if len(aspects) < top_aspects:
+                aspects.append(
+                    {
+                        "aspect": row["aspect"],
+                        "negative_ratio": float(row["negative_ratio"]),
+                        "volume": row["volume"],
+                    }
+                )
+
+        alert_rows = connection.execute(
+            text(
+                "SELECT id, branch_id, metric, aspect, period_start, current_value, "
+                "baseline_value, z_score, status, qualification_state "
+                "FROM anomalies WHERE branch_id = ANY(:branch_ids) "
+                "AND qualification_state = 'active' AND status IN ('open', 'investigating') "
+                "AND (CAST(:start_week AS timestamptz) IS NULL OR period_start >= :start_week) "
+                "AND (CAST(:end_exclusive AS timestamptz) IS NULL "
+                "     OR period_start < :end_exclusive) "
+                "ORDER BY period_start DESC, id DESC"
+            ),
+            {
+                "branch_ids": branch_ids,
+                "start_week": start_week,
+                "end_exclusive": end_exclusive,
+            },
+        ).mappings()
+        alerts_by_branch: dict[int, list[dict]] = {}
+        for row in alert_rows:
+            alerts_by_branch.setdefault(row["branch_id"], []).append(dict(row))
+
+    for item in items:
+        alerts = alerts_by_branch.get(item["branch_id"], [])
+        item["latest_rating"] = (
+            float(item["latest_rating"]) if item["latest_rating"] is not None else None
+        )
+        item["rating_volume"] = int(item["rating_volume"])
+        item["top_negative_aspects"] = aspects_by_branch.get(item["branch_id"], [])
+        item["active_alert_count"] = len(alerts)
+        item["latest_active_alert"] = alerts[0] if alerts else None
+    return {"period_start": period_start, "period_end": period_end, "items": items}
+
+
 @app.get("/branches/{branch_id}/metrics")
 def get_branch_metrics(
     branch_id: int,

@@ -212,3 +212,64 @@ def test_branch_metrics_support_filtered_weekly_series_with_missing_weeks(busine
         ).status_code
         == 422
     )
+
+
+def test_dashboard_summary_aggregates_branch_metrics_aspects_and_alerts(business_api):
+    client, connection = business_api
+    brand = client.post("/brands", json={"name": f"Dashboard {uuid.uuid4().hex}"}).json()
+    branches = [
+        client.post(
+            "/branches", json={"brand_id": brand["id"], "name": name, "city": "Cairo"}
+        ).json()
+        for name in ("rated", "empty")
+    ]
+    connection.execute(
+        text(
+            "INSERT INTO branch_metrics (branch_id, period_start, metric, aspect, value, volume) "
+            "VALUES (:branch_id, '2026-12-14T00:00:00Z', 'avg_rating', NULL, 4.2, 12), "
+            "(:branch_id, '2026-12-14T00:00:00Z', 'negative_ratio', 'delivery', 0.5, 8), "
+            "(:branch_id, '2026-12-14T00:00:00Z', 'negative_ratio', 'taste', 0.25, 4), "
+            "(:branch_id, '2026-12-21T00:00:00Z', 'avg_rating', NULL, 3.8, 10), "
+            "(:branch_id, '2026-12-21T00:00:00Z', 'negative_ratio', 'delivery', 0.6, 10)"
+        ),
+        {"branch_id": branches[0]["id"]},
+    )
+    connection.execute(
+        text(
+            "INSERT INTO anomalies (branch_id, metric, period_start, window_start, "
+            "current_value, baseline_value, z_score, qualification_state) VALUES "
+            "(:branch_id, 'avg_rating', '2026-12-14T00:00:00Z', '2026-11-23T00:00:00Z', "
+            "3.8, 4.5, -2.5, 'active'), "
+            "(:branch_id, 'avg_rating', '2026-12-21T00:00:00Z', '2026-11-30T00:00:00Z', "
+            "3.8, 4.5, -2.5, 'cleared')"
+        ),
+        {"branch_id": branches[0]["id"]},
+    )
+
+    response = client.get(
+        "/dashboard/branches",
+        params={"start_date": "2026-12-15", "end_date": "2026-12-27"},
+    )
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["period_start"] == "2026-12-14"
+    assert payload["period_end"] == "2026-12-27"
+    rated = next(item for item in payload["items"] if item["branch_id"] == branches[0]["id"])
+    empty = next(item for item in payload["items"] if item["branch_id"] == branches[1]["id"])
+    assert rated["latest_rating"] == 3.8
+    assert rated["rating_volume"] == 10
+    assert [item["aspect"] for item in rated["top_negative_aspects"]] == ["delivery", "taste"]
+    assert rated["top_negative_aspects"][0]["negative_ratio"] == pytest.approx(10 / 18)
+    assert rated["top_negative_aspects"][0]["volume"] == 18
+    assert rated["top_negative_aspects"][1] == {
+        "aspect": "taste",
+        "negative_ratio": 0.25,
+        "volume": 4,
+    }
+    assert rated["active_alert_count"] == 1
+    assert rated["latest_active_alert"]["qualification_state"] == "active"
+    assert empty["latest_rating"] is None
+    assert empty["rating_volume"] == 0
+    assert empty["top_negative_aspects"] == []
+    assert empty["active_alert_count"] == 0
+    assert client.get("/dashboard/branches", params={"start_date": "2026-12-15"}).status_code == 422

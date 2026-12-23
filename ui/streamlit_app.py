@@ -1,176 +1,194 @@
-import json
 import os
+from datetime import date, timedelta
 
 import httpx
+import plotly.graph_objects as go
 import streamlit as st
 
-from ui.import_helpers import (
-    collect_google_maps_reviews,
-    create_branch,
-    create_brand,
-    get_branches,
-    get_brands,
-    upload_review_file,
-)
+from ui.dashboard_helpers import build_branch_overview_rows
 
 API_URL = os.getenv("API_URL", "http://localhost:8000")
+ASPECTS = ["taste", "price", "delivery", "cleanliness", "service", "waiting_time"]
 
 st.set_page_config(page_title="Sada", layout="wide")
-st.title("Sada: Arabic review analyzer")
+st.title("Branches")
+st.caption("Weekly ratings, customer topics, and active alerts")
 
-try:
-    health = httpx.get(f"{API_URL}/health", timeout=3).json()
-    st.success(f"API status: {health['status']}")
-except Exception as exc:
-    st.error(f"API not reachable at {API_URL}: {exc}")
-
-st.header("Businesses and branches")
-try:
-    brands = get_brands(API_URL)
-    branches = get_branches(API_URL)
-except httpx.HTTPError as exc:
-    brands = []
-    branches = []
-    st.error(f"Could not load businesses: {exc}")
-
-with st.expander("Create a business or branch"):
-    with st.form("create-brand"):
-        brand_name = st.text_input("Business name")
-        is_competitor = st.checkbox("Competitor")
-        create_brand_submitted = st.form_submit_button("Create business")
-
-    if create_brand_submitted:
-        if not brand_name.strip():
-            st.warning("Enter a business name.")
-        else:
-            try:
-                create_brand(API_URL, name=brand_name.strip(), is_competitor=is_competitor)
-            except httpx.HTTPStatusError as exc:
-                detail = exc.response.json().get("detail", "Could not create business")
-                st.error(str(detail))
-            except httpx.HTTPError as exc:
-                st.error(f"Could not reach the API: {exc}")
-            else:
-                st.success("Business created")
-                st.rerun()
-
-    if brands:
-        with st.form("create-branch"):
-            brand = st.selectbox(
-                "Business",
-                brands,
-                format_func=lambda item: item["name"],
-            )
-            branch_name = st.text_input("Branch name")
-            branch_city = st.text_input("City")
-            create_branch_submitted = st.form_submit_button("Create branch")
-
-        if create_branch_submitted:
-            if not branch_name.strip() or not branch_city.strip():
-                st.warning("Enter a branch name and city.")
-            else:
-                try:
-                    create_branch(
-                        API_URL,
-                        brand_id=brand["id"],
-                        name=branch_name.strip(),
-                        city=branch_city.strip(),
-                    )
-                except httpx.HTTPStatusError as exc:
-                    detail = exc.response.json().get("detail", "Could not create branch")
-                    st.error(str(detail))
-                except httpx.HTTPError as exc:
-                    st.error(f"Could not reach the API: {exc}")
-                else:
-                    st.success("Branch created")
-                    st.rerun()
-    else:
-        st.info("Create a business before adding a branch.")
-
-st.header("Google Maps reviews")
-
-if not branches:
-    st.info("Create a branch before collecting reviews.")
-else:
-    with st.form("google-maps-collection"):
-        branch = st.selectbox(
-            "Sada branch",
-            branches,
-            format_func=lambda item: f"{item['brand']} · {item['name']} ({item['city']})",
-        )
-        max_pages = st.slider(
-            "Review pages",
-            min_value=1,
-            max_value=5,
-            value=1,
-            help=(
-                "First collection uses one place-search request; each review page uses one "
-                "request and can return up to 60 reviews."
-            ),
-        )
-        collect_submitted = st.form_submit_button("Collect Google Maps reviews")
-
-    if collect_submitted:
-        try:
-            result = collect_google_maps_reviews(
-                API_URL,
-                branch_id=branch["id"],
-                max_pages=max_pages,
-            )
-        except httpx.HTTPStatusError as exc:
-            detail = exc.response.json().get("detail", "Collection failed")
-            st.error(str(detail))
-        except httpx.HTTPError as exc:
-            st.error(f"Could not reach the API: {exc}")
-        else:
-            st.success("Google Maps collection completed")
-            st.json(result)
-
-st.header("Import reviews")
-with st.form("review-import"):
-    uploaded_file = st.file_uploader("CSV or Excel file", type=["csv", "xlsx"])
-    branch_id = st.number_input("Branch ID", min_value=1, step=1)
-    source = st.text_input("Source", value="csv")
-    sheet = st.text_input("Excel sheet (optional)", value="")
-    default_mapping = {
-        "text": "review",
-        "created_at": "date",
-        "rating": "rating",
-        "external_id": "external_id",
-    }
-    mapping_text = st.text_area(
-        "Column mapping JSON",
-        value=json.dumps(default_mapping, ensure_ascii=False),
-        help="Maps Sada fields to columns in the uploaded file.",
+today = date.today()
+with st.sidebar:
+    st.subheader("Filters")
+    date_range = st.date_input(
+        "Review week range",
+        value=(today - timedelta(days=83), today),
+        max_value=today,
     )
-    submitted = st.form_submit_button("Import reviews")
 
-if submitted:
-    if uploaded_file is None:
-        st.warning("Choose a CSV or XLSX file first.")
-    elif branch_id < 1:
-        st.error("Branch ID must be at least 1.")
-    else:
-        try:
-            column_mapping = json.loads(mapping_text or "{}")
-            if not isinstance(column_mapping, dict):
-                raise ValueError("Column mapping must be a JSON object")
-            result = upload_review_file(
-                API_URL,
-                filename=uploaded_file.name,
-                content=uploaded_file.getvalue(),
-                branch_id=int(branch_id),
-                source=source.strip(),
-                column_mapping=column_mapping,
-                sheet=sheet.strip() or None,
+if not isinstance(date_range, tuple) or len(date_range) != 2:
+    st.info("Choose both a start and end date to view branch performance.")
+    st.stop()
+
+start_date, end_date = date_range
+if end_date < start_date:
+    st.error("End date must be on or after start date.")
+    st.stop()
+
+try:
+    response = httpx.get(
+        f"{API_URL}/dashboard/branches",
+        params={"start_date": start_date.isoformat(), "end_date": end_date.isoformat()},
+        timeout=20,
+    )
+    response.raise_for_status()
+    dashboard = response.json()
+except httpx.HTTPError as exc:
+    st.error(f"Dashboard data is unavailable: {exc}")
+    st.stop()
+
+branches = dashboard["items"]
+if not branches:
+    st.info("No branches are available yet. Add a business and branch from Review Operations.")
+    st.stop()
+
+rating_values = [item["latest_rating"] for item in branches if item["latest_rating"] is not None]
+active_alerts = sum(item["active_alert_count"] for item in branches)
+average_latest_rating = sum(rating_values) / len(rating_values) if rating_values else None
+summary_columns = st.columns(3)
+summary_columns[0].metric("Branches", len(branches))
+summary_columns[1].metric(
+    "Mean latest branch rating",
+    f"{average_latest_rating:.2f} / 5" if average_latest_rating is not None else "No data",
+)
+summary_columns[2].metric("Active alerts", active_alerts)
+
+for row in build_branch_overview_rows(branches):
+    with st.container(border=True):
+        branch_column, rating_column, alert_column = st.columns([3, 1, 1])
+        branch_column.markdown(f"**{row['Branch']}**")
+        branch_column.caption(row["Top negative aspects"])
+        rating_column.metric(
+            "Rating",
+            f"{row['Latest rating']:.2f} / 5" if row["Latest rating"] is not None else "No data",
+        )
+        rating_column.caption(f"{row['Rated reviews']} rated reviews")
+        alert_column.metric("Alerts", row["Active alerts"])
+
+selected = st.selectbox(
+    "Branch detail",
+    branches,
+    format_func=lambda item: f"{item['brand']} · {item['branch']} ({item['city']})",
+)
+detail_columns = st.columns(3)
+detail_columns[0].metric(
+    "Latest rating",
+    f"{selected['latest_rating']:.2f} / 5" if selected["latest_rating"] is not None else "No data",
+)
+detail_columns[1].metric("Rated reviews", selected["rating_volume"])
+detail_columns[2].metric("Active alerts", selected["active_alert_count"])
+
+try:
+    rating_response = httpx.get(
+        f"{API_URL}/branches/{selected['branch_id']}/metrics",
+        params={
+            "metric": "avg_rating",
+            "start_date": start_date.isoformat(),
+            "end_date": end_date.isoformat(),
+            "limit": 100,
+        },
+        timeout=15,
+    )
+    rating_response.raise_for_status()
+    aspect = st.selectbox("Aspect", ASPECTS)
+    aspect_response = httpx.get(
+        f"{API_URL}/branches/{selected['branch_id']}/metrics",
+        params={
+            "metric": "negative_ratio",
+            "aspect": aspect,
+            "start_date": start_date.isoformat(),
+            "end_date": end_date.isoformat(),
+            "limit": 100,
+        },
+        timeout=15,
+    )
+    aspect_response.raise_for_status()
+    alerts_response = httpx.get(
+        f"{API_URL}/branches/{selected['branch_id']}/alerts?limit=100",
+        timeout=15,
+    )
+    alerts_response.raise_for_status()
+except httpx.HTTPError as exc:
+    st.error(f"Could not load branch details: {exc}")
+else:
+    rating_points = rating_response.json()["items"]
+    aspect_points = aspect_response.json()["items"]
+    rating_tab, aspect_tab, alert_tab = st.tabs(["Rating trend", "Aspect complaints", "Alerts"])
+    with rating_tab:
+        observed = [point for point in rating_points if point["value"] is not None]
+        if observed:
+            figure = go.Figure(
+                go.Scatter(
+                    x=[point["period_start"] for point in rating_points],
+                    y=[point["value"] for point in rating_points],
+                    customdata=[point["volume"] for point in rating_points],
+                    mode="lines+markers",
+                    name="Average rating",
+                    connectgaps=False,
+                    hovertemplate=(
+                        "Week %{x}<br>Rating %{y:.2f}<br>Rated reviews %{customdata}<extra></extra>"
+                    ),
+                )
             )
-        except (json.JSONDecodeError, ValueError) as exc:
-            st.error(f"Invalid column mapping: {exc}")
-        except httpx.HTTPStatusError as exc:
-            detail = exc.response.json().get("detail", "Import failed")
-            st.error(str(detail))
-        except httpx.HTTPError as exc:
-            st.error(f"Could not reach the API: {exc}")
+            figure.update_layout(yaxis={"range": [1, 5], "title": "Stars"}, xaxis_title="Week")
+            st.plotly_chart(figure, width="stretch")
         else:
-            st.success("Review import completed")
-            st.json(result)
+            st.info("No rating metrics exist for this branch and date range.")
+    with aspect_tab:
+        observed = [point for point in aspect_points if point["value"] is not None]
+        if observed:
+            figure = go.Figure(
+                go.Scatter(
+                    x=[point["period_start"] for point in aspect_points],
+                    y=[point["value"] for point in aspect_points],
+                    customdata=[point["volume"] for point in aspect_points],
+                    mode="lines+markers",
+                    name="Negative share",
+                    connectgaps=False,
+                    hovertemplate=(
+                        "Week %{x}<br>Negative share %{y:.1%}<br>Mentions "
+                        "%{customdata}<extra></extra>"
+                    ),
+                )
+            )
+            figure.update_layout(
+                yaxis={"range": [0, 1], "title": "Negative share"}, xaxis_title="Week"
+            )
+            st.plotly_chart(figure, width="stretch")
+        else:
+            st.info(f"No {aspect} metrics exist for this branch and date range.")
+    with alert_tab:
+        first_week = start_date - timedelta(days=start_date.weekday())
+        last_week = end_date - timedelta(days=end_date.weekday())
+        alerts = [
+            item
+            for item in alerts_response.json()["items"]
+            if item["qualification_state"] == "active"
+            and item["status"] in {"open", "investigating"}
+            and first_week <= date.fromisoformat(item["period_start"][:10]) <= last_week
+        ]
+        if alerts:
+            st.dataframe(
+                [
+                    {
+                        "Week": item["period_start"],
+                        "Current rating": item["current_value"],
+                        "Baseline": item["baseline_value"],
+                        "Z-score": item["z_score"],
+                        "Status": item["status"],
+                        "Qualification": item["qualification_state"],
+                    }
+                    for item in alerts
+                ],
+                hide_index=True,
+                width="stretch",
+            )
+        else:
+            st.info("No active rating-drop alerts for this branch.")
