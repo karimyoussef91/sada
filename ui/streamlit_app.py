@@ -13,7 +13,8 @@ ASPECTS = ["taste", "price", "delivery", "cleanliness", "service", "waiting_time
 st.set_page_config(page_title="Sada", layout="wide")
 dashboard_page = st.Page(lambda: None, title="Sada dashboard", default=True)
 operations_page = st.Page("pages/1_Review_Operations.py", title="Review Operations")
-selected_page = st.navigation([dashboard_page, operations_page])
+report_page = st.Page("pages/2_Investigation_Report.py", title="Investigation report")
+selected_page = st.navigation([dashboard_page, operations_page, report_page])
 selected_page.run()
 if selected_page.url_path != dashboard_page.url_path:
     st.stop()
@@ -207,5 +208,28 @@ else:
                 hide_index=True,
                 width="stretch",
             )
+            alert = st.selectbox(
+                "Alert",
+                alerts,
+                format_func=lambda item: (
+                    f"{item['period_start'][:10]} · {item['current_value']:.2f} / 5"
+                ),
+                key="selected_alert",
+            )
+            if st.button("Open investigation", key="investigate_alert"):
+                try:
+                    with st.spinner("Running investigation..."):
+                        investigation_response = httpx.post(
+                            f"{API_URL}/investigations",
+                            json={"branch_id": selected["branch_id"], "anomaly_id": alert["id"]},
+                            timeout=120,
+                        )
+                        investigation_response.raise_for_status()
+                    st.session_state["investigation_id"] = investigation_response.json()[
+                        "investigation_id"
+                    ]
+                    st.switch_page(report_page)
+                except httpx.HTTPError as exc:
+                    st.error(f"Could not open investigation: {exc}")
         else:
             st.info("No active rating-drop alerts for this branch.")

@@ -35,8 +35,8 @@ Sada provides six connected capabilities:
 - **API and dashboard:** list/create brands and branches, import or collect reviews, inspect
 	sentiment and metrics, and access alerts. The Streamlit home screen summarizes branches, ratings,
 	complaint topics, and alerts, with branch-level weekly trend drilldown. Review setup, import, and
-	collection live on a separate Review Operations page. Live investigation streaming and report
-	retrieval remain separate feature work.
+	collection live on a separate Review Operations page. Alerts can open persisted investigation
+	reports; live investigation streaming remains separate feature work.
 
 ## How to test
 
@@ -343,6 +343,20 @@ negative quotes are insufficient. Optional Anthropic or Gemini synthesis is enab
 citations fall back to the deterministic critic/report. Configure
 `INVESTIGATION_LLM_MODEL`, `INVESTIGATION_MAX_STEPS`, `INVESTIGATION_MAX_REGATHERS`,
 `INVESTIGATION_TIMEOUT_SECONDS`, and `INVESTIGATION_MAX_TOKENS` in `.env`.
+
+### Investigation API and dashboard
+
+Select a branch and active alert in the dashboard's **Alerts** tab, then choose **Open
+investigation**. The report page shows the persisted Markdown report, a downloadable copy,
+and the recorded steps. You can also load a report by its investigation ID.
+
+`POST /investigations` accepts either an `anomaly_id` (optionally with its `branch_id`) or a
+`branch_id`, `period_start`, and `period_end`; `aspect` is optional. Anomaly requests use the
+alert's week and reuse an existing investigation for that alert. The request runs synchronously
+and returns the ID only after completion; it does not provide live progress. Fetch the result
+with `GET /investigations/{investigation_id}`. These local endpoints have no authentication.
+Starting an investigation can send review evidence to an LLM provider and incur charges when
+investigation synthesis is enabled; review provider terms and authorization first.
 
 ## Testing Analyzer Workflow
 

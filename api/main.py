@@ -6,10 +6,11 @@ from datetime import UTC, date, datetime, timedelta
 from typing import Annotated, Literal
 
 from fastapi import FastAPI, File, Form, HTTPException, Query, Response, UploadFile, status
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 from sqlalchemy import text
 from starlette.concurrency import run_in_threadpool
 
+from agent.investigate import run_investigation
 from analysis.absa import Aspect
 from connectors.csv_import import MAX_FILE_BYTES, ImportFileError, import_rows, read_csv, read_excel
 from connectors.google_maps import (
@@ -92,6 +93,98 @@ class GoogleMapsCollectionRequest(BaseModel):
         if not value:
             raise ValueError("Google Place ID must not be blank")
         return value
+
+
+class InvestigationStartRequest(BaseModel):
+    branch_id: int | None = Field(default=None, gt=0)
+    anomaly_id: int | None = Field(default=None, gt=0)
+    period_start: date | None = None
+    period_end: date | None = None
+    aspect: Aspect | None = None
+
+    @model_validator(mode="after")
+    def validate_scope(self):
+        if self.anomaly_id is not None:
+            if self.period_start is not None or self.period_end is not None:
+                raise ValueError("Anomaly investigations use the anomaly's week")
+        elif self.branch_id is None or self.period_start is None or self.period_end is None:
+            raise ValueError("Provide an anomaly_id or a branch_id and date range")
+        if self.period_start is not None and self.period_end is not None:
+            if self.period_start > self.period_end:
+                raise ValueError("period_start must be on or before period_end")
+        return self
+
+
+@app.post("/investigations")
+def start_investigation(request: InvestigationStartRequest) -> dict:
+    with get_engine().begin() as connection:
+        branch_id = request.branch_id
+        period_start = request.period_start
+        period_end = request.period_end
+        if request.anomaly_id is not None:
+            anomaly = (
+                connection.execute(
+                    text("SELECT branch_id, period_start FROM anomalies WHERE id = :id FOR UPDATE"),
+                    {"id": request.anomaly_id},
+                )
+                .mappings()
+                .one_or_none()
+            )
+            if anomaly is None:
+                raise HTTPException(404, "Alert not found")
+            if branch_id is not None and branch_id != anomaly["branch_id"]:
+                raise HTTPException(409, "Alert does not belong to the requested branch")
+            branch_id = anomaly["branch_id"]
+            period_start = anomaly["period_start"].astimezone(UTC).date()
+            period_end = period_start + timedelta(days=6)
+        else:
+            branch_exists = connection.execute(
+                text("SELECT 1 FROM branches WHERE id = :id"), {"id": branch_id}
+            ).scalar_one_or_none()
+            if branch_exists is None:
+                raise HTTPException(404, "Branch not found")
+        result = run_investigation(
+            connection,
+            branch_id,
+            period_start,
+            period_end,
+            request.aspect,
+            request.anomaly_id,
+        )
+        return {
+            "investigation_id": result["investigation_id"],
+            "status": "completed",
+            "reused": bool(result.get("duplicate")),
+        }
+
+
+@app.get("/investigations/{investigation_id}")
+def get_investigation(investigation_id: int) -> dict:
+    with get_engine().connect() as connection:
+        row = (
+            connection.execute(
+                text(
+                    "SELECT id, branch_id, anomaly_id, steps_json, report_md, created_at "
+                    "FROM investigations WHERE id = :id"
+                ),
+                {"id": investigation_id},
+            )
+            .mappings()
+            .one_or_none()
+        )
+    if row is None:
+        raise HTTPException(404, "Investigation not found")
+    state = row["steps_json"] if isinstance(row["steps_json"], dict) else {}
+    return {
+        "investigation_id": row["id"],
+        "branch_id": row["branch_id"],
+        "anomaly_id": row["anomaly_id"],
+        "status": "completed",
+        "created_at": row["created_at"],
+        "report_md": row["report_md"],
+        "report": state.get("report"),
+        "step_trace": state.get("step_trace", []),
+    }
 
 
 @app.get("/brands")

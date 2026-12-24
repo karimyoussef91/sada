@@ -1,5 +1,7 @@
+from datetime import UTC, datetime, timedelta
 from unittest.mock import patch
 
+import httpx
 from streamlit.testing.v1 import AppTest
 
 from ui.dashboard_helpers import build_branch_overview_rows
@@ -87,3 +89,93 @@ def test_dashboard_filters_branches_by_selected_brand():
         app.selectbox(key="brand_filter").select("Empty").run()
         assert not app.exception
         assert any("No branches" in item.value for item in app.info)
+
+
+def test_dashboard_opens_investigation_for_selected_alert():
+    week_start = datetime.now(UTC).date()
+    week_start -= timedelta(days=week_start.weekday())
+    branch = {
+        "brand": "Alpha",
+        "branch": "One",
+        "city": "Cairo",
+        "branch_id": 1,
+        "latest_rating": 3.5,
+        "rating_volume": 10,
+        "top_negative_aspects": [],
+        "active_alert_count": 1,
+    }
+    alert = {
+        "id": 7,
+        "period_start": f"{week_start.isoformat()}T00:00:00Z",
+        "current_value": 3.5,
+        "baseline_value": 4.5,
+        "z_score": -3.0,
+        "status": "open",
+        "qualification_state": "active",
+    }
+
+    class Response:
+        def __init__(self, data):
+            self.data = data
+
+        def raise_for_status(self):
+            pass
+
+        def json(self):
+            return self.data
+
+    def fake_get(url, **kwargs):
+        if url.endswith("/brands"):
+            return Response({"items": [{"name": "Alpha"}]})
+        if url.endswith("/dashboard/branches"):
+            return Response({"items": [branch]})
+        if "/alerts" in url:
+            return Response({"items": [alert]})
+        return Response({"items": []})
+
+    with (
+        patch("httpx.get", side_effect=fake_get),
+        patch("httpx.post", return_value=Response({"investigation_id": 31})) as post,
+        patch("streamlit.switch_page") as switch_page,
+    ):
+        app = AppTest.from_file("../ui/streamlit_app.py").run()
+        assert not app.exception
+        app.button(key="investigate_alert").click().run()
+        assert not app.exception
+        post.assert_called_once()
+        assert post.call_args.kwargs["json"] == {"branch_id": 1, "anomaly_id": 7}
+        assert app.session_state["investigation_id"] == 31
+        switch_page.assert_called_once()
+
+
+def test_investigation_report_page_displays_persisted_report():
+    response = httpx.Response(
+        200,
+        json={
+            "investigation_id": 31,
+            "status": "completed",
+            "report_md": "## نتيجة التحقيق\n\nلا توجد أدلة كافية.",
+            "step_trace": [{"step": "critic", "result": {"supported": False}}],
+        },
+        request=httpx.Request("GET", "http://localhost/investigations/31"),
+    )
+    with patch("httpx.get", return_value=response):
+        app = AppTest.from_file("../ui/pages/2_Investigation_Report.py")
+        app.session_state["investigation_id"] = 31
+        app.run()
+    assert not app.exception
+    assert any("لا توجد أدلة كافية" in item.value for item in app.markdown)
+    assert app.download_button
+
+
+def test_investigation_report_page_handles_missing_report():
+    response = httpx.Response(
+        404,
+        request=httpx.Request("GET", "http://localhost/investigations/31"),
+    )
+    with patch("httpx.get", return_value=response):
+        app = AppTest.from_file("../ui/pages/2_Investigation_Report.py")
+        app.session_state["investigation_id"] = 31
+        app.run()
+    assert not app.exception
+    assert any("Investigation not found" in item.value for item in app.error)

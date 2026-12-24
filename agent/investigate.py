@@ -651,6 +651,12 @@ def run_investigation(
         anomaly_id=anomaly_id,
     )
     if request.anomaly_id is not None:
+        anomaly_branch = connection.execute(
+            text("SELECT branch_id FROM anomalies WHERE id = :id FOR UPDATE"),
+            {"id": request.anomaly_id},
+        ).scalar_one_or_none()
+        if anomaly_branch is None or anomaly_branch != request.branch_id:
+            raise ValueError("Anomaly does not belong to the requested branch")
         existing = (
             connection.execute(
                 text(

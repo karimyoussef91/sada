@@ -144,6 +144,86 @@ def test_branch_metrics_and_alerts_are_scoped_and_paginated(business_api):
     assert client.get("/branches/999999999/alerts").status_code == 404
 
 
+def test_investigation_api_starts_and_reuses_an_alert_report(business_api, monkeypatch):
+    client, connection = business_api
+    monkeypatch.setattr("agent.investigate.settings.investigation_llm_enabled", False)
+    brand = client.post("/brands", json={"name": f"Investigation {uuid.uuid4().hex}"}).json()
+    branch = client.post(
+        "/branches", json={"brand_id": brand["id"], "name": "one", "city": "Cairo"}
+    ).json()
+    other = client.post(
+        "/branches", json={"brand_id": brand["id"], "name": "two", "city": "Cairo"}
+    ).json()
+    anomaly_id = connection.execute(
+        text(
+            "INSERT INTO anomalies (branch_id, metric, period_start, window_start, "
+            "current_value, baseline_value, z_score) VALUES "
+            "(:branch_id, 'avg_rating', '2026-12-14T00:00:00Z', '2026-11-23T00:00:00Z', "
+            "3, 5, -4) RETURNING id"
+        ),
+        {"branch_id": branch["id"]},
+    ).scalar_one()
+
+    first = client.post("/investigations", json={"anomaly_id": anomaly_id})
+    assert first.status_code == 200
+    investigation_id = first.json()["investigation_id"]
+    report = client.get(f"/investigations/{investigation_id}")
+    assert report.status_code == 200
+    assert report.json()["status"] == "completed"
+    assert report.json()["branch_id"] == branch["id"]
+    assert report.json()["anomaly_id"] == anomaly_id
+    assert report.json()["report_md"]
+    assert isinstance(report.json()["step_trace"], list)
+    repeat = client.post("/investigations", json={"anomaly_id": anomaly_id})
+    assert repeat.status_code == 200
+    assert repeat.json()["investigation_id"] == investigation_id
+    assert repeat.json()["reused"] is True
+    assert (
+        client.post(
+            "/investigations", json={"branch_id": other["id"], "anomaly_id": anomaly_id}
+        ).status_code
+        == 409
+    )
+    assert client.get("/investigations/999999999").status_code == 404
+    assert client.post("/investigations", json={"anomaly_id": 999999999}).status_code == 404
+    assert client.post("/investigations", json={}).status_code == 422
+    assert (
+        client.post(
+            "/investigations",
+            json={
+                "branch_id": branch["id"],
+                "period_start": "2026-12-20",
+                "period_end": "2026-12-14",
+            },
+        ).status_code
+        == 422
+    )
+
+
+def test_investigation_api_accepts_manual_branch_and_date_range(business_api, monkeypatch):
+    client, _ = business_api
+    monkeypatch.setattr("agent.investigate.settings.investigation_llm_enabled", False)
+    brand = client.post("/brands", json={"name": f"Manual {uuid.uuid4().hex}"}).json()
+    branch = client.post(
+        "/branches", json={"brand_id": brand["id"], "name": "one", "city": "Cairo"}
+    ).json()
+    response = client.post(
+        "/investigations",
+        json={
+            "branch_id": branch["id"],
+            "period_start": "2026-12-14",
+            "period_end": "2026-12-20",
+            "aspect": "delivery",
+        },
+    )
+    assert response.status_code == 200
+    assert response.json()["reused"] is False
+    report = client.get(f"/investigations/{response.json()['investigation_id']}").json()
+    assert report["branch_id"] == branch["id"]
+    assert report["anomaly_id"] is None
+    assert report["report"]["status"] == "insufficient_evidence"
+
+
 def test_branch_metrics_support_filtered_weekly_series_with_missing_weeks(business_api):
     client, connection = business_api
     brand = client.post("/brands", json={"name": f"Series {uuid.uuid4().hex}"}).json()
