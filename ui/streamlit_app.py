@@ -11,6 +11,13 @@ API_URL = os.getenv("API_URL", "http://localhost:8000")
 ASPECTS = ["taste", "price", "delivery", "cleanliness", "service", "waiting_time"]
 
 st.set_page_config(page_title="Sada", layout="wide")
+dashboard_page = st.Page(lambda: None, title="Sada dashboard", default=True)
+operations_page = st.Page("pages/1_Review_Operations.py", title="Review Operations")
+selected_page = st.navigation([dashboard_page, operations_page])
+selected_page.run()
+if selected_page.url_path != dashboard_page.url_path:
+    st.stop()
+
 st.title("Branches")
 st.caption("Weekly ratings, customer topics, and active alerts")
 
@@ -33,6 +40,8 @@ if end_date < start_date:
     st.stop()
 
 try:
+    brands_response = httpx.get(f"{API_URL}/brands", timeout=20)
+    brands_response.raise_for_status()
     response = httpx.get(
         f"{API_URL}/dashboard/branches",
         params={"start_date": start_date.isoformat(), "end_date": end_date.isoformat()},
@@ -44,9 +53,16 @@ except httpx.HTTPError as exc:
     st.error(f"Dashboard data is unavailable: {exc}")
     st.stop()
 
-branches = dashboard["items"]
+brands = sorted((brand["name"] for brand in brands_response.json()["items"]), key=str.casefold)
+if not brands:
+    st.info("No brands are available yet. Add a business from Review Operations.")
+    st.stop()
+
+with st.sidebar:
+    selected_brand = st.selectbox("Brand", brands, key="brand_filter")
+branches = [branch for branch in dashboard["items"] if branch["brand"] == selected_brand]
 if not branches:
-    st.info("No branches are available yet. Add a business and branch from Review Operations.")
+    st.info("No branches are available for this brand. Add one from Review Operations.")
     st.stop()
 
 rating_values = [item["latest_rating"] for item in branches if item["latest_rating"] is not None]
@@ -76,6 +92,7 @@ selected = st.selectbox(
     "Branch detail",
     branches,
     format_func=lambda item: f"{item['brand']} · {item['branch']} ({item['city']})",
+    key="branch_detail",
 )
 detail_columns = st.columns(3)
 detail_columns[0].metric(
