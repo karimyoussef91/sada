@@ -252,6 +252,22 @@ reviews; rerunning the same analyzer, model and prompt version skips previously 
 reviews. Results and supporting exact review excerpts are stored in `review_analysis`
 and `review_aspects`.
 
+For the seeded incident demo, first preview the deterministic sample without provider
+calls, then run it explicitly:
+
+```bash
+docker compose -f infra/docker-compose.yml exec api python -m analysis.demo_analysis --plan
+docker compose -f infra/docker-compose.yml exec api python -m analysis.demo_analysis
+```
+
+The run selects 100 eligible seed reviews across five calls of 20: Maadi delivery
+baseline and incident windows, Olaya taste baseline and late windows, then a control
+call split between Zamalek and Smash Alley. Selection uses branch, period, and seed
+aspect tags only; it does not stratify by source or polarity. Seed tags determine sample
+eligibility only; the provider generates the persisted analysis. The plan reports an
+error before any provider call if a cohort cannot supply its full sample. The live run
+sends all 100 review texts to the configured provider and may incur API charges.
+
 The shared `SentimentAnalyzer` protocol in `analysis/absa.py` separates analysis from
 storage and declares model capabilities. To add an analyzer, implement that protocol
 and install a trusted package exposing a `sada.sentiment_analyzers` entry point named for
