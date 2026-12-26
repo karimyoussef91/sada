@@ -252,6 +252,10 @@ reviews; rerunning the same analyzer, model and prompt version skips previously 
 reviews. Results and supporting exact review excerpts are stored in `review_analysis`
 and `review_aspects`.
 
+If Gemini returns duplicate aspect names or non-exact evidence for a review, the analyzer
+retries only affected reviews once. This can add one provider request per batch and may incur
+additional charges. Evidence is still required to be an exact substring after the retry.
+
 For the seeded incident demo, first preview the deterministic sample without provider
 calls, then run it explicitly:
 
@@ -267,6 +271,11 @@ aspect tags only; it does not stratify by source or polarity. Seed tags determin
 eligibility only; the provider generates the persisted analysis. The plan reports an
 error before any provider call if a cohort cannot supply its full sample. The live run
 sends all 100 review texts to the configured provider and may incur API charges.
+
+If the run stops after saving some batches, use `--resume --plan` to preview a reconstructed
+sample, then `--resume` to reuse saved results with the same analyzer, model, and prompt
+version and analyze only the remaining reviews. The original selection is not recorded, so
+the reconstructed sample may differ. The plan reports pending counts for each batch.
 
 The shared `SentimentAnalyzer` protocol in `analysis/absa.py` separates analysis from
 storage and declares model capabilities. To add an analyzer, implement that protocol

@@ -176,6 +176,124 @@ def test_gemini_adapter_uses_structured_json_without_network():
     assert [aspect.aspect for aspect in result[0].aspects] == ["taste", "delivery"]
 
 
+def test_gemini_retries_only_reviews_with_duplicate_aspects():
+    def item(review_id, aspects):
+        return {
+            "review_id": review_id,
+            "overall_sentiment": "positive",
+            "aspects": aspects,
+            "dialect": "unknown",
+            "is_sarcastic": False,
+            "summary_ar": "good",
+        }
+
+    aspect = {
+        "aspect": "taste",
+        "polarity": "positive",
+        "intensity": 2,
+        "evidence_span": "good food",
+    }
+    calls = []
+
+    class Models:
+        def generate_content(self, *, model, contents, config):
+            reviews = json.loads(contents[0]["parts"][0]["text"])
+            calls.append([review["id"] for review in reviews])
+            if len(calls) == 1:
+                result = [item(1, [aspect, aspect]), item(2, [aspect])]
+            else:
+                result = [item(1, [aspect])]
+            return SimpleNamespace(text=json.dumps({"reviews": result}))
+
+    analyzer = GeminiAnalyzer(model="gemini-test", client=SimpleNamespace(models=Models()))
+    results = analyze_batch(
+        analyzer, [Review(id=1, text="good food"), Review(id=2, text="good food")]
+    )
+
+    assert calls == [[1, 2], [1]]
+    assert [result.review_id for result in results] == [1, 2]
+    assert len(results[0].aspects) == 1
+
+
+def test_gemini_retries_only_reviews_with_invalid_evidence():
+    calls = []
+
+    class Models:
+        def generate_content(self, *, model, contents, config):
+            reviews = json.loads(contents[0]["parts"][0]["text"])
+            calls.append([review["id"] for review in reviews])
+            return SimpleNamespace(
+                text=json.dumps(
+                    {
+                        "reviews": [
+                            {
+                                "review_id": review["id"],
+                                "overall_sentiment": "positive",
+                                "aspects": [
+                                    {
+                                        "aspect": "taste",
+                                        "polarity": "positive",
+                                        "intensity": 2,
+                                        "evidence_span": (
+                                            "invented"
+                                            if len(calls) == 1 and review["id"] == 1
+                                            else "good food"
+                                        ),
+                                    }
+                                ],
+                                "dialect": "unknown",
+                                "is_sarcastic": False,
+                                "summary_ar": "good",
+                            }
+                            for review in reviews
+                        ]
+                    }
+                )
+            )
+
+    analyzer = GeminiAnalyzer(model="gemini-test", client=SimpleNamespace(models=Models()))
+    results = analyze_batch(
+        analyzer, [Review(id=1, text="good food"), Review(id=2, text="good food")]
+    )
+    assert calls == [[1, 2], [1]]
+    assert [result.review_id for result in results] == [1, 2]
+    assert results[0].aspects[0].evidence_span == "good food"
+
+
+@pytest.mark.parametrize("retry_problem", ["duplicate", "wrong_id", "bad_evidence"])
+def test_gemini_rejects_invalid_retry_without_further_calls(retry_problem):
+    aspect = {
+        "aspect": "taste",
+        "polarity": "positive",
+        "intensity": 2,
+        "evidence_span": "good food",
+    }
+    calls = []
+
+    class Models:
+        def generate_content(self, *, model, contents, config):
+            calls.append(1)
+            item = {
+                "review_id": 1,
+                "overall_sentiment": "positive",
+                "aspects": [aspect, aspect],
+                "dialect": "unknown",
+                "is_sarcastic": False,
+                "summary_ar": "good",
+            }
+            if len(calls) == 2:
+                if retry_problem == "wrong_id":
+                    item["review_id"] = 2
+                elif retry_problem == "bad_evidence":
+                    item["aspects"] = [{**aspect, "evidence_span": "not present"}]
+            return SimpleNamespace(text=json.dumps({"reviews": [item]}))
+
+    analyzer = GeminiAnalyzer(model="gemini-test", client=SimpleNamespace(models=Models()))
+    with pytest.raises(ValueError):
+        analyze_batch(analyzer, [Review(id=1, text="good food")])
+    assert len(calls) == 2
+
+
 def test_gemini_requires_explicit_model_and_key():
     with pytest.raises(ValueError, match="ABSA_MODEL"):
         GeminiAnalyzer(model="")

@@ -61,12 +61,49 @@ class GeminiAnalyzer:
             return []
         if len(reviews) > MAX_BATCH_SIZE:
             raise ValueError(f"Batch cannot exceed {MAX_BATCH_SIZE} reviews")
+        batch = self._request(reviews, PROMPT)
+        inputs = {review.id: review for review in reviews}
+        result_ids = [item.review_id for item in batch.reviews]
+        if (
+            len(inputs) != len(reviews)
+            or len(result_ids) != len(inputs)
+            or set(result_ids) != set(inputs)
+        ):
+            raise ValueError("Analyzer must return exactly one result per review")
+
+        results = {}
+        retry_reviews = []
+        for item in batch.reviews:
+            names = [aspect.aspect for aspect in item.aspects]
+            invalid_evidence = any(
+                aspect.evidence_span not in inputs[item.review_id].text for aspect in item.aspects
+            )
+            if len(names) != len(set(names)) or invalid_evidence:
+                retry_reviews.append(inputs[item.review_id])
+            else:
+                results[item.review_id] = ReviewAnalysis.model_validate(item.model_dump())
+
+        if retry_reviews:
+            retry_prompt = (
+                PROMPT + "\nReturn each aspect name at most once per review. "
+                "Copy each evidence_span exactly from that review."
+            )
+            retry_batch = self._request(retry_reviews, retry_prompt)
+            retry_ids = [item.review_id for item in retry_batch.reviews]
+            expected_ids = {review.id for review in retry_reviews}
+            if len(retry_ids) != len(expected_ids) or set(retry_ids) != expected_ids:
+                raise ValueError("Analyzer must return exactly one result per review")
+            for item in retry_batch.reviews:
+                results[item.review_id] = ReviewAnalysis.model_validate(item.model_dump())
+        return [results[review.id] for review in reviews]
+
+    def _request(self, reviews: list[Review], prompt: str) -> GeminiBatch:
         payload = json.dumps([review.model_dump() for review in reviews], ensure_ascii=False)
         response = self.client.models.generate_content(
             model=self.model,
             contents=[{"role": "user", "parts": [{"text": payload}]}],
             config={
-                "system_instruction": PROMPT,
+                "system_instruction": prompt,
                 "response_mime_type": "application/json",
                 "response_json_schema": GeminiBatch.model_json_schema(),
                 "max_output_tokens": 8192,
@@ -76,7 +113,6 @@ class GeminiAnalyzer:
         if not text:
             raise ValueError("Gemini did not return complete structured text")
         try:
-            batch = GeminiBatch.model_validate_json(text)
+            return GeminiBatch.model_validate_json(text)
         except Exception as exc:
             raise ValueError("Gemini returned malformed structured output") from exc
-        return [ReviewAnalysis.model_validate(item.model_dump()) for item in batch.reviews]

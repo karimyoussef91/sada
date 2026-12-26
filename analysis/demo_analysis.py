@@ -8,6 +8,7 @@ from sqlalchemy import Connection, text
 
 from analysis.absa import AnalyzerVersion, Review, analyze_batch
 from analysis.factory import create_analyzer
+from analysis.run import pending_reviews
 from analysis.store import save_results
 from core.clients import get_engine
 from core.settings import settings
@@ -93,7 +94,10 @@ BATCH_COHORTS = (
 
 
 def cohort_candidates(
-    connection: Connection, cohort: DemoCohort, provenance: AnalyzerVersion
+    connection: Connection,
+    cohort: DemoCohort,
+    provenance: AnalyzerVersion,
+    already_analyzed: bool = False,
 ) -> list[Review]:
     rows = connection.execute(
         text(
@@ -106,9 +110,9 @@ def cohort_candidates(
             "SELECT 1 FROM jsonb_array_elements("
             "COALESCE(r.raw_payload->'seed_labels'->'aspects', '[]'::jsonb)) seeded "
             "WHERE seeded->>'aspect' = CAST(:aspect AS text))) "
-            "AND NOT EXISTS (SELECT 1 FROM review_analysis analysis "
+            "AND EXISTS (SELECT 1 FROM review_analysis analysis "
             "WHERE analysis.review_id = r.id AND analysis.analyzer = :analyzer "
-            "AND analysis.model = :model AND analysis.version = :version) "
+            "AND analysis.model = :model AND analysis.version = :version) = :already_analyzed "
             "ORDER BY r.created_at, r.id"
         ),
         {
@@ -121,6 +125,7 @@ def cohort_candidates(
             "analyzer": provenance.analyzer,
             "model": provenance.model,
             "version": provenance.version,
+            "already_analyzed": already_analyzed,
         },
     )
     return [Review(id=row.id, text=row.text) for row in rows]
@@ -134,6 +139,14 @@ def evenly_spaced(reviews: list[Review], count: int) -> list[Review]:
     if len(reviews) == count:
         return reviews.copy()
     return [reviews[((2 * index + 1) * len(reviews)) // (2 * count)] for index in range(count)]
+
+
+def resume_cohort(cohort: DemoCohort, saved: list[Review], pending: list[Review]) -> list[Review]:
+    saved_count = min(len(saved), cohort.size)
+    pending_count = cohort.size - saved_count
+    selected_saved = evenly_spaced(saved, saved_count) if saved_count else []
+    selected_pending = evenly_spaced(pending, pending_count) if pending_count else []
+    return selected_saved + selected_pending
 
 
 def build_batches(candidates: dict[str, list[Review]]) -> list[tuple[str, list[Review]]]:
@@ -160,6 +173,9 @@ def main() -> None:
     parser.add_argument(
         "--plan", action="store_true", help="show the deterministic sample without calling the LLM"
     )
+    parser.add_argument(
+        "--resume", action="store_true", help="reuse saved cohort analyses and fill remaining slots"
+    )
     args = parser.parse_args()
 
     analyzer = create_analyzer(settings)
@@ -168,26 +184,46 @@ def main() -> None:
             f"Configured analyzer supports only {analyzer.max_batch_size} reviews per call"
         )
 
-    with get_engine().connect() as connection:
-        candidates = {
-            cohort.label: cohort_candidates(connection, cohort, analyzer.provenance)
-            for cohort in COHORTS
-        }
     try:
+        with get_engine().connect() as connection:
+            candidates = {}
+            for cohort in COHORTS:
+                pending = cohort_candidates(connection, cohort, analyzer.provenance)
+                if args.resume:
+                    saved = cohort_candidates(connection, cohort, analyzer.provenance, True)
+                    candidates[cohort.label] = resume_cohort(cohort, saved, pending)
+                else:
+                    candidates[cohort.label] = pending
         batches = build_batches(candidates)
+        with get_engine().connect() as connection:
+            pending_by_batch = [
+                pending_reviews(connection, [review.id for review in reviews], analyzer.provenance)
+                for _, reviews in batches
+            ]
     except ValueError as error:
         parser.error(str(error))
 
     total = len(batches) * BATCH_SIZE
     print(f"Prepared {len(batches)} batches of {BATCH_SIZE} reviews ({total} total)")
-    for index, (label, reviews) in enumerate(batches, start=1):
-        print(f"  {index}. {label}: {len(reviews)} reviews")
+    if args.resume:
+        print("Resume uses saved cohort results; the original sample was not recorded")
+    for index, ((label, reviews), pending) in enumerate(
+        zip(batches, pending_by_batch, strict=True), start=1
+    ):
+        print(f"  {index}. {label}: {len(reviews)} reviews ({len(pending)} pending)")
     if args.plan:
         print("Plan only; no provider calls were made")
         return
 
     engine = get_engine()
     for index, (label, reviews) in enumerate(batches, start=1):
+        with engine.connect() as connection:
+            reviews = pending_reviews(
+                connection, [review.id for review in reviews], analyzer.provenance
+            )
+        if not reviews:
+            print(f"Batch {index}/5 ({label}): already analyzed; skipped")
+            continue
         results = analyze_batch(analyzer, reviews)
         with engine.begin() as connection:
             saved = save_results(connection, reviews, results, analyzer.provenance)
