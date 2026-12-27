@@ -642,6 +642,8 @@ def run_investigation(
     aspect: str | None = None,
     anomaly_id: int | None = None,
     reasoner=None,
+    *,
+    refresh: bool = False,
 ) -> dict:
     request = InvestigationRequest(
         branch_id=branch_id,
@@ -661,14 +663,14 @@ def run_investigation(
             connection.execute(
                 text(
                     "SELECT id, report_md, steps_json FROM investigations "
-                    "WHERE anomaly_id = :anomaly_id"
+                    "WHERE anomaly_id = :anomaly_id ORDER BY id DESC LIMIT 1"
                 ),
                 {"anomaly_id": request.anomaly_id},
             )
             .mappings()
             .one_or_none()
         )
-        if existing is not None:
+        if existing is not None and not refresh:
             return {
                 "investigation_id": existing["id"],
                 "report_md": existing["report_md"],

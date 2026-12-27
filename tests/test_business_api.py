@@ -178,6 +178,17 @@ def test_investigation_api_starts_and_reuses_an_alert_report(business_api, monke
     assert repeat.status_code == 200
     assert repeat.json()["investigation_id"] == investigation_id
     assert repeat.json()["reused"] is True
+    refreshed = client.post("/investigations", json={"anomaly_id": anomaly_id, "refresh": True})
+    assert refreshed.status_code == 200
+    refreshed_id = refreshed.json()["investigation_id"]
+    assert refreshed_id != investigation_id
+    assert refreshed.json()["reused"] is False
+    assert client.get(f"/investigations/{investigation_id}").status_code == 200
+    assert client.post("/investigations", json={"anomaly_id": anomaly_id}).json() == {
+        "investigation_id": refreshed_id,
+        "status": "completed",
+        "reused": True,
+    }
     assert (
         client.post(
             "/investigations", json={"branch_id": other["id"], "anomaly_id": anomaly_id}

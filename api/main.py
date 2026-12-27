@@ -101,6 +101,7 @@ class InvestigationStartRequest(BaseModel):
     period_start: date | None = None
     period_end: date | None = None
     aspect: Aspect | None = None
+    refresh: bool = False
 
     @model_validator(mode="after")
     def validate_scope(self):
@@ -150,6 +151,7 @@ def start_investigation(request: InvestigationStartRequest) -> dict:
             period_end,
             request.aspect,
             request.anomaly_id,
+            refresh=request.refresh,
         )
         return {
             "investigation_id": result["investigation_id"],
