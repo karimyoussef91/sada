@@ -79,12 +79,10 @@ def test_dashboard_filters_branches_by_selected_brand():
         app = AppTest.from_file("../ui/streamlit_app.py").run()
         assert not app.exception
         assert app.selectbox(key="brand_filter").value == "Alpha"
-        assert any("Alpha · One (Cairo)" in item.value for item in app.markdown)
-        assert not any("Beta · Two (Cairo)" in item.value for item in app.markdown)
+        assert app.dataframe[0].value["Branch"].tolist() == ["Alpha · One (Cairo)"]
         app.selectbox(key="brand_filter").select("Beta").run()
         assert not app.exception
-        assert any("Beta · Two (Cairo)" in item.value for item in app.markdown)
-        assert not any("Alpha · One (Cairo)" in item.value for item in app.markdown)
+        assert app.dataframe[0].value["Branch"].tolist() == ["Beta · Two (Cairo)"]
         assert app.selectbox(key="branch_detail").value["branch_id"] == 2
         app.selectbox(key="brand_filter").select("Empty").run()
         assert not app.exception

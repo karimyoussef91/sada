@@ -10,6 +10,34 @@ from ui.dashboard_helpers import build_branch_overview_rows
 
 API_URL = os.getenv("API_URL", "http://localhost:8000")
 ASPECTS = ["taste", "price", "delivery", "cleanliness", "service", "waiting_time"]
+CHART_COLORS = {"rating": "#11766F", "negative": "#CC5C4E"}
+
+
+def style_trend_figure(figure, color: str, y_title: str, y_range: list[int]) -> None:
+    figure.update_layout(
+        template="plotly_white",
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(0,0,0,0)",
+        font={"family": "Arial, sans-serif", "color": "#243431", "size": 13},
+        height=340,
+        margin={"l": 16, "r": 16, "t": 20, "b": 12},
+        hovermode="x unified",
+        showlegend=False,
+        hoverlabel={"bgcolor": "#FFFFFF", "bordercolor": color, "font": {"color": "#243431"}},
+        xaxis={
+            "title": "Week",
+            "showgrid": False,
+            "zeroline": False,
+            "tickformat": "%b %d",
+        },
+        yaxis={
+            "title": y_title,
+            "range": y_range,
+            "gridcolor": "#DCE6E2",
+            "zeroline": False,
+        },
+    )
+
 
 st.set_page_config(page_title="Sada", layout="wide")
 dashboard_page = st.Page(lambda: None, title="Sada dashboard", default=True)
@@ -83,18 +111,19 @@ summary_columns[1].metric(
 )
 summary_columns[2].metric("Active alerts", active_alerts)
 
-for row in build_branch_overview_rows(branches):
-    with st.container(border=True):
-        branch_column, rating_column, alert_column = st.columns([3, 1, 1])
-        branch_column.markdown(f"**{row['Branch']}**")
-        branch_column.caption(row["Top negative aspects"])
-        rating_column.metric(
-            "Rating",
-            f"{row['Latest rating']:.2f} / 5" if row["Latest rating"] is not None else "No data",
-        )
-        rating_column.caption(f"{row['Rated reviews']} rated reviews")
-        alert_column.metric("Alerts", row["Active alerts"])
+st.subheader("Branch overview")
+st.dataframe(
+    build_branch_overview_rows(branches),
+    hide_index=True,
+    width="stretch",
+    column_config={
+        "Latest rating": st.column_config.NumberColumn(format="%.2f / 5"),
+        "Rated reviews": st.column_config.NumberColumn(format="%d"),
+        "Active alerts": st.column_config.NumberColumn(format="%d"),
+    },
+)
 
+st.subheader("Branch detail")
 selected = st.selectbox(
     "Branch detail",
     branches,
@@ -155,13 +184,21 @@ else:
                     customdata=[point["volume"] for point in rating_points],
                     mode="lines+markers",
                     name="Average rating",
+                    line={"color": CHART_COLORS["rating"], "width": 3},
+                    marker={
+                        "size": 8,
+                        "color": CHART_COLORS["rating"],
+                        "line": {"color": "#FFFFFF", "width": 2},
+                    },
+                    fill="tozeroy",
+                    fillcolor="rgba(17, 118, 111, 0.12)",
                     connectgaps=False,
                     hovertemplate=(
                         "Week %{x}<br>Rating %{y:.2f}<br>Rated reviews %{customdata}<extra></extra>"
                     ),
                 )
             )
-            figure.update_layout(yaxis={"range": [1, 5], "title": "Stars"}, xaxis_title="Week")
+            style_trend_figure(figure, CHART_COLORS["rating"], "Stars", [1, 5])
             st.plotly_chart(figure, width="stretch")
         else:
             st.info("No rating metrics exist for this branch and date range.")
@@ -175,6 +212,14 @@ else:
                     customdata=[point["volume"] for point in aspect_points],
                     mode="lines+markers",
                     name="Negative share",
+                    line={"color": CHART_COLORS["negative"], "width": 3},
+                    marker={
+                        "size": 8,
+                        "color": CHART_COLORS["negative"],
+                        "line": {"color": "#FFFFFF", "width": 2},
+                    },
+                    fill="tozeroy",
+                    fillcolor="rgba(204, 92, 78, 0.12)",
                     connectgaps=False,
                     hovertemplate=(
                         "Week %{x}<br>Negative share %{y:.1%}<br>Mentions "
@@ -182,9 +227,7 @@ else:
                     ),
                 )
             )
-            figure.update_layout(
-                yaxis={"range": [0, 1], "title": "Negative share"}, xaxis_title="Week"
-            )
+            style_trend_figure(figure, CHART_COLORS["negative"], "Negative share", [0, 1])
             st.plotly_chart(figure, width="stretch")
         else:
             st.info(f"No {aspect} metrics exist for this branch and date range.")

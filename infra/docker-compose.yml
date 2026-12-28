@@ -19,6 +19,7 @@ x-app: &app
     - ../evals:/app/evals
     - ../tests:/app/tests
     - ../assets:/app/assets:ro
+    - ../.streamlit:/app/.streamlit:ro
     - ./logging.ini:/app/infra/logging.ini:ro
   depends_on:
     db:
