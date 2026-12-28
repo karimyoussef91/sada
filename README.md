@@ -1,474 +1,66 @@
 # Sada
 
-Sada is a multi-source Arabic customer review analyzer with an investigation agent.
+Sada analyzes Arabic customer reviews from multiple sources, turning review text into sentiment, weekly metrics, and alerts.
+Its Investigation Agent uses review and metric evidence to produce bounded reports and abstains when the evidence is insufficient.
 
-## Development
+## Run the browser demo
 
-The project is designed to run in Docker with VS Code Dev Containers. Copy
-`.env.example` to `.env`, then open this folder in VS Code and choose
-**Dev Containers: Reopen in Container**. The API is available at
-http://localhost:8000, with its OpenAPI docs at http://localhost:8000/docs.
+You need Docker Desktop or Docker Engine with the Compose plugin. From the repository root:
 
-To run the full stack from a terminal, use `make up`. See [env-setup.md](env-setup.md)
-for the complete setup guide.
+1. Create `.env` from the example only if you do not already have one:
 
-## Core capabilities
+   ```bash
+   test -f .env || cp .env.example .env
+   ```
 
-Sada provides six connected capabilities:
+2. Build the application image:
 
-- **Review ingestion:** create branches and sources, import CSV/XLSX review files, and collect
-  newest-first Google Maps reviews for a configured Place ID. Imports and collection calls are
-  deduplicated and publish transactional analysis jobs.
-- **Arabic sentiment analysis:** analyze review sentiment, dialect, sarcasm, aspect polarity,
-  intensity, and exact evidence spans through Anthropic or Gemini adapters. The analysis worker
-  uses Redis consumer groups, bounded batches, retries, acknowledgments, and a dead-letter stream.
-- **Branch metrics:** persist Monday-to-Sunday UTC weekly average rating, negative aspect ratio,
-  review volume, and aspect-linked average rating. The metrics worker refreshes recent history,
-  supports range backfills, and exposes filtered metric time series through the API.
-- **Rating-drop alerts:** detect significant rating drops against a bounded rolling baseline,
-  persist one alert per branch/week, and reconcile late-data changes independently from workflow
-  status. Alerts expose measured values, qualification state, and evaluation time.
-- **Investigation Agent:** quantify before/after changes, find change points and exact review
-  evidence, rank supporting aspects, gather bounded review and competitor evidence, run a critic
-  gate, optionally synthesize an Arabic report with a configured LLM, and persist the report and
-  compact step trace. Missing evidence produces abstention instead of an unsupported cause.
-- **API and dashboard:** list/create brands and branches, import or collect reviews, inspect
-	sentiment and metrics, and access alerts. The Streamlit home screen summarizes branches, ratings,
-	complaint topics, and alerts, with branch-level weekly trend drilldown. Review setup, import, and
-	collection live on a separate Review Operations page. Alerts can open persisted investigation
-	reports; live investigation streaming remains separate feature work.
+   ```bash
+   docker compose -f infra/docker-compose.yml build
+   ```
 
-## How to test
+3. Start the services:
 
-Start the local stack and apply migrations before running integration tests:
+   ```bash
+   docker compose -f infra/docker-compose.yml up -d
+   ```
 
-```bash
-make up
-make migrate
-```
+4. Apply migrations and load fictional demo reviews:
 
-Run the complete automated suite inside the API container:
+   ```bash
+   docker compose -f infra/docker-compose.yml exec api alembic -c core/alembic.ini upgrade head
+   docker compose -f infra/docker-compose.yml exec api python -m data.seed.load
+   ```
 
-```bash
-make test
-```
+5. Open **http://localhost:8501** in your browser. The API health check is at
+   http://localhost:8000/health.
 
-Run the suite directly in the development container:
+## Screenshots
+
+| Interface navigation | Screenshot placeholder |
+| --- | --- |
+| Branch dashboard | Add dashboard screenshot |
+| Review Operations | Add review setup/import screenshot |
+| Alerts to investigation report | Add report navigation screenshot |
+
+## Documentation
+
+The full Sphinx documentation is in [`docs/`](docs/index.rst) and is configured for
+Read the Docs. It covers setup, architecture, development, demo data, review ingestion,
+sentiment analysis, metrics and alerts, investigations, and privacy/security.
+
+Build the HTML site (install its documentation dependencies first if needed):
 
 ```bash
-pytest -q
+python -m pip install -r docs/requirements.txt
+python -m sphinx -b html docs docs/_build/html
 ```
 
-Run focused capability slices while iterating:
+Open `docs/_build/html/index.html` in a browser. For a remote workspace, serve
+the built site and open the forwarded port:
 
 ```bash
-pytest -q tests/test_csv_import.py tests/test_google_maps.py tests/test_google_maps_api.py
-pytest -q tests/test_absa.py tests/test_absa_store.py tests/test_analysis_queue.py
-pytest -q tests/test_investigation_metrics.py tests/test_business_api.py
-pytest -q tests/test_investigation.py tests/test_investigation_schema.py tests/test_investigation_advanced.py
-pytest -q tests/test_seed_spec.py tests/test_seed_generator.py tests/test_seed_loader.py
+python -m http.server 8001 --bind 0.0.0.0 --directory docs/_build/html
 ```
 
-These focused suites cover import and Maps collection, provider/store/queue behavior, metrics
-and alerts, the Investigation Agent and fake reasoners, and the fictional seed dataset. Core
-tests use mocked provider calls or database fixtures and do not require Anthropic/Gemini or
-SerpApi quota. Run lint and formatting with:
-
-```bash
-make lint
-ruff format --check .
-```
-
-Test live provider flows only with explicit configuration and a small data sample. Set a
-provider, model, and server-side key in `.env`, configure `INVESTIGATION_LLM_ENABLED` for
-Investigation Agent synthesis, then start the relevant workers:
-
-```bash
-make up
-docker compose -f infra/docker-compose.yml up -d worker metrics-worker
-```
-
-Use `GET /dashboard/branches?start_date=2026-10-01&end_date=2026-12-31` for the cross-branch
-summary; the Streamlit dashboard calls it and then loads the selected branch's weekly series and
-alerts. Use `POST /imports/reviews`, `POST /branches/{branch_id}/google-maps/reviews/collect`,
-`GET /branches/{branch_id}/metrics`, `GET /branches/{branch_id}/alerts`, and the investigation
-CLI to verify other flows. SerpApi collection and LLM analysis/synthesis can consume provider
-quota; review the provider privacy, cost, and authorization terms before use.
-
-## Demo data
-
-`make demo` starts the stack, applies the database migrations, and loads about 3,000
-reviews. It is safe to run again: existing reviews are not duplicated. To replace the sample
-reviews after regenerating them, run
-`docker compose -f infra/docker-compose.yml exec api python -m data.seed.load --reset`.
-
-The reviews are **fictional sample data** for a made-up restaurant chain, generated by
-`python -m data.seed.generate` with a fixed seed. No real reviews or people are included.
-
-## Import reviews
-
-`POST /imports/reviews` accepts a multipart `file` (`.csv` in UTF-8, or `.xlsx`),
-`branch_id` for an existing branch, and a lowercase source identifier such as
-`talabat` or `csv`. The included [sample CSV](data/examples/reviews.csv) is fictional.
-Start the stack, then try it with an existing branch ID:
-
-```bash
-curl -X POST http://localhost:8000/imports/reviews \
-	-F 'file=@data/examples/reviews.csv' -F 'branch_id=1' -F 'source=csv'
-```
-
-The header must include `text` and `created_at`; optional fields are `rating`,
-`external_id`, and `author`. Dates must be ISO 8601 or Excel date cells; dates without
-a time zone are interpreted as UTC. Ratings, if supplied, must be whole numbers from 1
-to 5. For different headers, pass a JSON `column_mapping` form field such as
-`{"text":"review","created_at":"date"}`. Excel uses the first sheet unless its name is
-provided in the `sheet` form field. Limits are 5 MB per file, 10,000 rows, 100 columns,
-and 10,000 characters per cell; spreadsheet formulas are rejected.
-
-If an `author` column is present and nonempty, set `REVIEWER_HASH_KEY` to a private,
-stable random secret of at least 32 bytes in `.env` and restart the API before importing.
-Rows containing an author are rejected if the key is missing or too short. Reviewer
-names are replaced with HMAC-SHA-256; raw names and other unmapped columns are not stored,
-and file-import `raw_payload` remains empty. The importer does not log file contents,
-reviewer names, or source rows. Generated external IDs and content hashes are deterministic
-SHA-256 values, so treat them and reviewer HMACs as pseudonymous data, not anonymous data.
-Review text is stored verbatim and is not automatically scrubbed; it may itself contain
-names, contact details, or other personal information.
-
-### Privacy, retention, and risks
-
-Imported review text, reviewer HMACs, derived identifiers, analysis results, evidence
-spans, and queue records remain in the database until an operator deletes the relevant
-data. The MVP has no scheduled expiry or self-service deletion workflow, so retention is
-effectively indefinite unless operators clean up data. Define and enforce a retention
-period and deletion process before production use. Deleting a database or its backups is
-also required to remove retained copies from those systems.
-
-The API has no authentication or business-level access controls; keep it on trusted local
-infrastructure and do not upload sensitive data until access controls are in place.
-When analysis is enabled, review text and review IDs are sent to the configured LLM
-provider; confirm authorization and the provider's data-handling terms first. HMACs are
-pseudonymous, and stable keys should be protected and rotated only with an explicit plan
-for the resulting loss of reviewer-linkage continuity.
-
-Rows without an external ID use their content, timestamp and rating for identity. Without
-an external ID, identical reviews at the same time may be treated as duplicates, while
-editing a review may make it appear new. IDs are scoped to a branch and source; duplicate
-detection across other ingestion connectors is not yet implemented. Changed content for
-an existing file-import ID is reported as a conflict. The response counts inserted,
-duplicate and rejected rows; invalid files are rejected before insertion.
-
-This local API has no authentication; do not expose it publicly or upload sensitive data
-without access controls. Newly inserted imported reviews are written to a transactional
-analysis outbox and picked up by the Redis Streams worker when it has a configured
-sentiment provider. Seeded demo reviews remain offline unless explicitly submitted for
-analysis, preventing unexpected model charges.
-
-## Google Maps review collection
-
-The MVP demo connector uses SerpApi's Google Maps Reviews API; it is a paid third-party
-provider, not Google's official Places API. It collects newest-first reviews for one
-Google Place ID at a time, with a maximum of five pages and up to 60 reviews per page.
-Each page is a provider request and may consume quota. This is a bounded snapshot, not a
-complete historical export. Google's public Places API returns at most five reviews per
-place; the full official Google Business Profile Reviews API requires OAuth access to a
-business the customer owns or manages.
-
-Set `SERPAPI_API_KEY` in `.env` and restart the API. Keep the key server-side and out of
-the browser and Git. Create a SerpApi account and check its current plan and pricing before
-testing. Find the business's Place ID with Google's
-[Place ID guide](https://developers.google.com/maps/documentation/places/web-service/place-id).
-The Place ID identifies the Google Maps business; the Sada branch is selected separately.
-
-In the dashboard's **Businesses and branches** section, create a business and one of its
-branches if they are not listed yet. Mark the business as a competitor when appropriate;
-branch name and city are required. Choose the branch in the Google Maps form and collect;
-on the first collection Sada searches using the business name as the query and the city as
-the location context, then stores the resolved Place ID for later collections. The branch
-name is not sent to search. That first run uses one search request in addition to the
-selected review-page requests. Check the returned place name and address to confirm the
-match. If the automatic match is wrong, use the Place ID guide
-above and set an explicit mapping with `PUT /branches/{branch_id}/google-maps/place-id`.
-If the search returns no match, inspect the API logs with
-`docker compose -f infra/docker-compose.yml logs --tail=100 api`. Place-search logs include
-the query and up to five candidate names/addresses, but not the API key or review text.
-New valid reviews are deduplicated and written to the same
-transactional analysis outbox used by CSV imports. The response includes provider review
-count and inserted, duplicate, rejected, and queued counts. Reviewer names are not stored.
-
-The local API has no authentication; use it only in a trusted environment. Review text is
-stored and queued for analysis under the same privacy and provider data-handling
-considerations described above. The Place ID is sent to SerpApi, and review text may later
-be sent to the configured LLM provider by the analysis worker.
-
-### Live smoke test
-
-1. Add your SerpApi key to `.env` as `SERPAPI_API_KEY=...`; do not commit or share it.
-2. Ensure the API and database are running with `make up`, and that at least one branch
-	exists. The dashboard loads branch names from `GET /branches`.
-3. In **Businesses and branches**, create a business and branch with names/city matching
-	the Google Maps listing. Open http://localhost:8501, choose that branch, set
-	`Review pages` to `1`, and submit. Check `place_name` and `place_address` confirm the
-	match, then inspect `inserted`, `duplicates`,
-	`rejected`, and `queued` in the response.
-4. Repeat with the same branch. The cached Place ID is reused; existing reviews should be reported as
-	duplicates and should not be enqueued again.
-
-Collection needs only the branch ID:
-
-```bash
-curl -X POST http://localhost:8000/branches/1/google-maps/reviews/collect \
-	-H 'Content-Type: application/json' \
-	-d '{"max_pages":1,"language":"ar"}'
-```
-
-Tests use mocked SerpApi responses and make no paid requests. If sentiment analysis is
-configured, newly inserted reviews are picked up by the existing Redis analysis worker;
-otherwise they remain queued for analysis.
-
-## Sentiment analysis
-
-The initial analyzer supports Anthropic and Gemini through the same interface.
-For Anthropic, set `LLM_PROVIDER=anthropic`, `ABSA_MODEL` to a supported Anthropic model,
-and `ANTHROPIC_API_KEY` in `.env`.
-Rebuild the stack with `make up`, apply `make migrate`, and explicitly select review IDs:
-
-```bash
-docker compose -f infra/docker-compose.yml exec api \
-	python -m analysis.run --review-id 1 --review-id 2
-```
-
-For Gemini, set `LLM_PROVIDER=gemini`, `ABSA_MODEL` to an available Gemini model,
-and `GEMINI_API_KEY` in `.env`. Obtain the key from Google AI Studio and verify the
-account's current free-tier limits before running live tests.
-
-This sends the selected review text and IDs to the configured provider and may incur API charges.
-Review text can contain personal information: use real data only with appropriate
-authorization and after reviewing the provider's data-handling terms. With the worker
-and a provider configured, newly imported reviews are analyzed automatically; seeded
-demo reviews remain offline unless explicitly queued. Without a configured provider,
-jobs are published to Redis and wait for an analyzer. A batch contains at most 20
-reviews; rerunning the same analyzer, model and prompt version skips previously analyzed
-reviews. Results and supporting exact review excerpts are stored in `review_analysis`
-and `review_aspects`.
-
-If Gemini returns duplicate aspect names or non-exact evidence for a review, the analyzer
-retries only affected reviews once. This can add one provider request per batch and may incur
-additional charges. Evidence is still required to be an exact substring after the retry.
-
-For the seeded incident demo, first preview the deterministic sample without provider
-calls, then run it explicitly:
-
-```bash
-docker compose -f infra/docker-compose.yml exec api python -m analysis.demo_analysis --plan
-docker compose -f infra/docker-compose.yml exec api python -m analysis.demo_analysis
-```
-
-The run selects 100 eligible seed reviews across five calls of 20: Maadi delivery
-baseline and incident windows, Olaya taste baseline and late windows, then a control
-call split between Zamalek and Smash Alley. Selection uses branch, period, and seed
-aspect tags only; it does not stratify by source or polarity. Seed tags determine sample
-eligibility only; the provider generates the persisted analysis. The plan reports an
-error before any provider call if a cohort cannot supply its full sample. The live run
-sends all 100 review texts to the configured provider and may incur API charges.
-
-If the run stops after saving some batches, use `--resume --plan` to preview a reconstructed
-sample, then `--resume` to reuse saved results with the same analyzer, model, and prompt
-version and analyze only the remaining reviews. The original selection is not recorded, so
-the reconstructed sample may differ. The plan reports pending counts for each batch.
-
-The shared `SentimentAnalyzer` protocol in `analysis/absa.py` separates analysis from
-storage and declares model capabilities. To add an analyzer, implement that protocol
-and install a trusted package exposing a `sada.sentiment_analyzers` entry point named for
-the `LLM_PROVIDER` value. Its callable receives the application settings and returns an
-analyzer. An overall-only classifier must report `aspects=None`, not an empty list.
-CAMeLBERT is not installed or implemented. Source-specific ingestion workers, benchmark,
-embeddings, investigation agent, and accuracy evaluation remain future work.
-
-## Weekly metrics and rating-drop alerts
-
-After `make migrate`, the `metrics-worker` service processes every branch immediately and
-then hourly. It refreshes the latest 21 completed Monday-to-Sunday UTC weeks: branch-wide
-average rating and rated-review count, plus the negative-label share and analyzed-review
-count for each aspect. For each aspect, it also records the average overall rating of rated
-reviews that mention it and the corresponding rated-review count. This is not a direct rating
-of the aspect; a review mentioning multiple aspects contributes to each aspect's average.
-Unrated reviews do not contribute to rating averages or their volumes. Only the latest
-analysis of a review is used; an analysis without aspect results contributes no aspect
-labels. Weeks with no data have no corresponding metric. Recomputing a week replaces its
-metrics, including removing metrics that no longer have data. In the metrics API, branch-wide
-and aspect-linked averages both use `avg_rating`; their `aspect` is null or the aspect name,
-respectively.
-
-After applying migrations, start just the metrics worker with:
-
-```bash
-docker compose -f infra/docker-compose.yml up -d metrics-worker
-```
-
-The detector evaluates the most recently completed week against up to ten prior calendar
-weeks, using an equally weighted mean and population standard deviation of qualifying weekly
-average ratings. By default, it requires at least five rated reviews per qualifying week,
-three qualifying baseline weeks, a drop of at least 0.3 stars, and a z-score of at most -2.
-The z-score denominator has a floor of 0.1 stars to handle nearly constant baselines. These
-are initial heuristics, not validated statistical guarantees; calibrate them for the data.
-Set `METRICS_MIN_WEEKLY_REVIEWS`, `METRICS_MIN_BASELINE_WEEKS`, `METRICS_MIN_RATING_DROP`,
-`METRICS_Z_THRESHOLD`, and `METRICS_INTERVAL_SECONDS` in `.env` to adjust them.
-
-Alerts are persisted once per branch, metric, aspect, and week. `qualification_state` records
-whether the latest evaluation is `active`, `cleared`, or `insufficient_data`, independently
-from workflow `status` (`open`, `investigating`, `resolved`, or `dismissed`). Re-evaluation
-updates alert measurements and qualification state without changing the workflow status or
-original detection time. The worker does not send notifications or start investigations.
-
-Each hourly cycle refreshes the latest 21 completed weeks and re-evaluates the latest 11 target
-weeks. This lets late reviews or analyses revise metrics and the baseline of recently affected
-alerts. Weeks older than this rolling window require explicit backfill. Backfills process each
-branch-week independently, so completed weeks are safe to rerun after interruption. To
-backfill multiple weeks, provide a Monday start and a completed Sunday:
-
-```bash
-docker compose -f infra/docker-compose.yml exec metrics-worker \
-	python -m detection.run --once --from-week 2026-01-05 --through 2026-12-13
-```
-
-Omit `--from-week` to re-evaluate only the week containing `--through`. Add `--branch-id 12`
-to backfill only one branch. The dates must delimit complete Monday-to-Sunday UTC weeks;
-the first target week also refreshes up to ten prior weeks needed for its baseline. The
-backfill exits nonzero if any branch fails; earlier committed weeks remain safe to rerun.
-Read results through `GET /branches/{branch_id}/metrics` and
-`GET /branches/{branch_id}/alerts`; both accept `limit` (1-100) and `offset`. The metrics
-endpoint also accepts `metric` (`avg_rating` or `negative_ratio`), `aspect` (for example,
-`delivery`), and `start_date`/`end_date` as an inclusive date range. Supply both dates; the
-range includes every Monday-to-Sunday UTC week that intersects those dates. A ranged response
-is ordered chronologically and fills known metric/aspect series with `value: null, volume: 0`
-when a week has no observations; measured zero remains `value: 0`. Filters can be combined,
-such as `?metric=avg_rating&aspect=delivery&start_date=2026-10-01&end_date=2026-12-31`.
-Without a date range, the endpoint keeps its sparse, newest-first records behavior. These
-endpoints share the local API's lack of authentication and should not be exposed publicly.
-
-## Investigation Agent CLI
-
-Run a bounded, evidence-backed investigation from the terminal:
-
-```bash
-python -m agent.run --branch-id 2008 --period-start 2026-09-01 --period-end 2026-12-31 --aspect delivery
-```
-
-The CLI reads the shared weekly `branch_metrics` series for aspect-level negative ratios and
-uses stored reviews for exact supporting quotes and source comparisons. For arbitrary input
-dates, metric comparisons expand to the intersecting complete Monday-to-Sunday UTC weeks; the
-report's metric evidence records those actual comparison windows and aggregates weekly ratios
-weighted by their mention volumes. Precompute history with the metrics worker or backfill before
-investigating older periods. The CLI applies the support/critic gate and persists an Arabic Markdown report in `investigations`.
-It ranks up to three evidence-backed hypotheses, gathers bounded supporting quotes in up to two
-re-gather attempts, and records a compact step trace. It abstains when metrics or matching
-negative quotes are insufficient. Optional Anthropic or Gemini synthesis is enabled with
-`INVESTIGATION_LLM_ENABLED=true`; provider failures, malformed output, timeouts, and invalid
-citations fall back to the deterministic critic/report. Configure
-`INVESTIGATION_LLM_MODEL`, `INVESTIGATION_MAX_STEPS`, `INVESTIGATION_MAX_REGATHERS`,
-`INVESTIGATION_TIMEOUT_SECONDS`, and `INVESTIGATION_MAX_TOKENS` in `.env`.
-
-For a one-off Gemini investigation, use the existing Gemini key in the API container
-without enabling synthesis for every request:
-
-```bash
-docker compose -f infra/docker-compose.yml exec \
-	-e LLM_PROVIDER=gemini \
-	-e INVESTIGATION_LLM_ENABLED=true \
-	-e INVESTIGATION_LLM_MODEL=gemini-3.5-flash-lite \
-	api python -m agent.run --branch-id 55 \
-	--period-start 2026-10-12 --period-end 2026-11-08 --aspect delivery
-```
-
-This sends the gathered metrics and review evidence to Gemini and may incur charges. For
-the API/dashboard path, set the investigation variables in `.env` and restart the API
-container. Synthesis remains disabled by default.
-
-### Investigation API and dashboard
-
-Select a branch and active alert in the dashboard's **Alerts** tab, then choose **Open
-investigation** to reuse its latest report, or **Regenerate investigation** to create a fresh
-report. Regeneration invokes configured LLM synthesis when it is enabled and may incur charges.
-The report page shows the persisted Markdown report, a downloadable copy, and the recorded
-steps. You can also load a report by its investigation ID.
-
-`POST /investigations` accepts either an `anomaly_id` (optionally with its `branch_id`) or a
-`branch_id`, `period_start`, and `period_end`; `aspect` is optional. Anomaly requests use the
-alert's week and reuse an existing investigation for that alert. The request runs synchronously
-and returns the ID only after completion; it does not provide live progress. Fetch the result
-with `GET /investigations/{investigation_id}`. These local endpoints have no authentication.
-Starting an investigation can send review evidence to an LLM provider and incur charges when
-investigation synthesis is enabled; review provider terms and authorization first.
-
-## Testing Analyzer Workflow
-
-This smoke test uploads one fictional review, lets the Redis worker analyze it, and reads
-the stored sentiment. It sends a request to the configured LLM provider and may consume
-API quota. Keep the test to one review when minimizing usage.
-
-1. In the project-root `.env` on the host, configure a provider and model available to
-	your account. For Gemini:
-
-	```dotenv
-	LLM_PROVIDER=gemini
-	ABSA_MODEL=<available-gemini-model-id>
-	GEMINI_API_KEY=<your-key>
-	```
-
-	For Anthropic, use `LLM_PROVIDER=anthropic`, an available Anthropic model in
-	`ABSA_MODEL`, and `ANTHROPIC_API_KEY`. Keep the key private and out of Git.
-
-2. From a host terminal in the project root, start the services, apply migrations, and
-	ensure the demo branches exist:
-
-	```bash
-	make demo
-	```
-
-	The seed loader does not enqueue its reviews for analysis.
-
-3. Find the branch ID for Maadi:
-
-	```bash
-	docker compose -f infra/docker-compose.yml exec -T db \
-	  psql -U sada -d sada -Atc "SELECT id FROM branches WHERE name = 'Maadi' LIMIT 1;"
-	```
-
-4. Upload the one-row fictional CSV from the project root, replacing `BRANCH_ID` with
-	the value from step 3:
-
-	```bash
-	curl -sS -X POST http://localhost:8000/imports/reviews \
-	  -F 'file=@data/examples/review_one.csv' \
-	  -F 'branch_id=BRANCH_ID' \
-	  -F 'source=csv'
-	```
-
-	A new review should report `inserted: 1` and `queued: 1`. Re-uploading the same file
-	is deduplicated and does not enqueue another analysis job.
-
-5. Follow the worker logs and look for `published: 1` and `analyzed: 1`:
-
-	```bash
-	docker compose -f infra/docker-compose.yml logs --tail=50 worker
-	```
-
-6. Query the analysis and its per-aspect evidence:
-
-	```bash
-	docker compose -f infra/docker-compose.yml exec -T db psql -U sada -d sada -c "
-	  SELECT r.id, a.model, a.overall_sentiment, a.dialect, a.is_sarcastic,
-				p.aspect, p.polarity, p.intensity, p.evidence_span
-	  FROM reviews r
-	  JOIN sources s ON s.id = r.source_id
-	  JOIN review_analysis a ON a.review_id = r.id
-	  LEFT JOIN review_aspects p ON p.analysis_id = a.id
-	  WHERE s.kind = 'csv'
-		 AND r.text = 'الأكل لذيذ والتوصيل بطيء'
-	  ORDER BY a.created_at DESC, p.aspect;"
-	```
-
-	Check that every evidence span is an exact substring of the review. The analysis
-	command-line tool remains available for explicitly selected reviews, but it bypasses
-	the queue and therefore does not test this end-to-end workflow.
+Then visit http://localhost:8001.
