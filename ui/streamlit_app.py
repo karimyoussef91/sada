@@ -48,13 +48,9 @@ selected_page.run()
 if selected_page.url_path != dashboard_page.url_path:
     st.stop()
 
-header_logo, header_title = st.columns([1, 4])
-header_logo.image(
-    str(Path(__file__).resolve().parents[1] / "assets" / "logos" / "sada-logo-sources.png"),
-    width=180,
-)
-header_title.title("Branches")
-header_title.caption("Weekly ratings, customer topics, and active alerts")
+logo_path = Path(__file__).resolve().parents[1] / "assets" / "logos" / "sada-logo.svg"
+st.image(logo_path.read_text(encoding="utf-8"), width=240)
+st.caption("Aspect-based sentiment analysis and action recommendation")
 
 today = date.today()
 with st.sidebar:
@@ -93,8 +89,8 @@ if not brands:
     st.info("No brands are available yet. Add a business from Review Operations.")
     st.stop()
 
-with st.sidebar:
-    selected_brand = st.selectbox("Brand", brands, key="brand_filter")
+selected_brand = st.selectbox("Brand", brands, key="brand_filter")
+st.title("Branches")
 branches = [branch for branch in dashboard["items"] if branch["brand"] == selected_brand]
 if not branches:
     st.info("No branches are available for this brand. Add one from Review Operations.")

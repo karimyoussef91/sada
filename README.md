@@ -3,7 +3,7 @@
 [![CI](https://github.com/karimyoussef91/sada/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/karimyoussef91/sada/actions/workflows/ci.yml)
 
 <p align="center">
-   <img src="assets/logos/sada-logo-sources.png" alt="Sada logo and review sources" width="360">
+   <img src="assets/logos/sada-logo.svg" alt="Sada" width="320">
 </p>
 
 Sada analyzes Arabic customer reviews from multiple sources, turning review text into sentiment, weekly metrics, and alerts.
