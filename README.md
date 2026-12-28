@@ -88,13 +88,14 @@ The Make target `make clean` has no options; it runs
 both `pgdata` and `redisdata`**. Use `make down` instead when you want to stop
 the stack while preserving data.
 
-## Screenshots
+## Demo for a Test Brand
 
-| Interface navigation | Screenshot placeholder |
-| --- | --- |
-| Branch dashboard | Add dashboard screenshot |
-| Review Operations | Add review setup/import screenshot |
-| Alerts to investigation report | Add report navigation screenshot |
+<video controls width="100%">
+   <source src="https://raw.githubusercontent.com/karimyoussef91/sada/main/assets/demos/video_demo_test_brand.mov" type="video/quicktime">
+   Your browser does not support inline video.
+</video>
+
+[Open or download the test-brand demo video](assets/demos/video_demo_test_brand.mov).
 
 ## Documentation
 
