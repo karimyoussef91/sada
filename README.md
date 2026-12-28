@@ -91,11 +91,11 @@ the stack while preserving data.
 ## Demo for a Test Brand
 
 <video controls width="100%">
-   <source src="https://raw.githubusercontent.com/karimyoussef91/sada/main/assets/demos/video_demo_test_brand.mov" type="video/quicktime">
+   <source src="https://raw.githubusercontent.com/karimyoussef91/sada/main/assets/demos/sada_demo_test_brand.mp4" type="video/mp4">
    Your browser does not support inline video.
 </video>
 
-[Open or download the test-brand demo video](assets/demos/video_demo_test_brand.mov).
+[Open or download the test-brand demo video](assets/demos/sada_demo_test_brand.mp4).
 
 ## Documentation
 
