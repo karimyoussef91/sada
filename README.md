@@ -388,8 +388,10 @@ container. Synthesis remains disabled by default.
 ### Investigation API and dashboard
 
 Select a branch and active alert in the dashboard's **Alerts** tab, then choose **Open
-investigation**. The report page shows the persisted Markdown report, a downloadable copy,
-and the recorded steps. You can also load a report by its investigation ID.
+investigation** to reuse its latest report, or **Regenerate investigation** to create a fresh
+report. Regeneration invokes configured LLM synthesis when it is enabled and may incur charges.
+The report page shows the persisted Markdown report, a downloadable copy, and the recorded
+steps. You can also load a report by its investigation ID.
 
 `POST /investigations` accepts either an `anomaly_id` (optionally with its `branch_id`) or a
 `branch_id`, `period_start`, and `period_end`; `aspect` is optional. Anomaly requests use the

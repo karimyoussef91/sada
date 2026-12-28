@@ -143,8 +143,73 @@ def test_dashboard_opens_investigation_for_selected_alert():
         app.button(key="investigate_alert").click().run()
         assert not app.exception
         post.assert_called_once()
-        assert post.call_args.kwargs["json"] == {"branch_id": 1, "anomaly_id": 7}
+        assert post.call_args.kwargs["json"] == {
+            "branch_id": 1,
+            "anomaly_id": 7,
+            "refresh": False,
+        }
         assert app.session_state["investigation_id"] == 31
+        switch_page.assert_called_once()
+
+
+def test_dashboard_regenerates_selected_alert_investigation():
+    week_start = datetime.now(UTC).date()
+    week_start -= timedelta(days=week_start.weekday())
+    branch = {
+        "brand": "Alpha",
+        "branch": "One",
+        "city": "Cairo",
+        "branch_id": 1,
+        "latest_rating": 3.5,
+        "rating_volume": 10,
+        "top_negative_aspects": [],
+        "active_alert_count": 1,
+    }
+    alert = {
+        "id": 7,
+        "period_start": f"{week_start.isoformat()}T00:00:00Z",
+        "current_value": 3.5,
+        "baseline_value": 4.5,
+        "z_score": -3.0,
+        "status": "open",
+        "qualification_state": "active",
+    }
+
+    class Response:
+        def __init__(self, data):
+            self.data = data
+
+        def raise_for_status(self):
+            pass
+
+        def json(self):
+            return self.data
+
+    def fake_get(url, **kwargs):
+        if url.endswith("/brands"):
+            return Response({"items": [{"name": "Alpha"}]})
+        if url.endswith("/dashboard/branches"):
+            return Response({"items": [branch]})
+        if "/alerts" in url:
+            return Response({"items": [alert]})
+        return Response({"items": []})
+
+    with (
+        patch("httpx.get", side_effect=fake_get),
+        patch("httpx.post", return_value=Response({"investigation_id": 32})) as post,
+        patch("streamlit.switch_page") as switch_page,
+    ):
+        app = AppTest.from_file("../ui/streamlit_app.py").run()
+        assert not app.exception
+        app.button(key="refresh_investigation").click().run()
+        assert not app.exception
+        post.assert_called_once()
+        assert post.call_args.kwargs["json"] == {
+            "branch_id": 1,
+            "anomaly_id": 7,
+            "refresh": True,
+        }
+        assert app.session_state["investigation_id"] == 32
         switch_page.assert_called_once()
 
 

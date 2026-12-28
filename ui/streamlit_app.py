@@ -216,12 +216,24 @@ else:
                 ),
                 key="selected_alert",
             )
-            if st.button("Open investigation", key="investigate_alert"):
+            open_column, refresh_column = st.columns(2)
+            open_clicked = open_column.button("Open investigation", key="investigate_alert")
+            refresh_clicked = refresh_column.button(
+                "Regenerate investigation", key="refresh_investigation"
+            )
+            st.caption(
+                "Regeneration may send evidence to the configured LLM provider and incur charges."
+            )
+            if open_clicked or refresh_clicked:
                 try:
                     with st.spinner("Running investigation..."):
                         investigation_response = httpx.post(
                             f"{API_URL}/investigations",
-                            json={"branch_id": selected["branch_id"], "anomaly_id": alert["id"]},
+                            json={
+                                "branch_id": selected["branch_id"],
+                                "anomaly_id": alert["id"],
+                                "refresh": refresh_clicked,
+                            },
                             timeout=120,
                         )
                         investigation_response.raise_for_status()
