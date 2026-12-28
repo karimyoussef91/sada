@@ -369,6 +369,22 @@ citations fall back to the deterministic critic/report. Configure
 `INVESTIGATION_LLM_MODEL`, `INVESTIGATION_MAX_STEPS`, `INVESTIGATION_MAX_REGATHERS`,
 `INVESTIGATION_TIMEOUT_SECONDS`, and `INVESTIGATION_MAX_TOKENS` in `.env`.
 
+For a one-off Gemini investigation, use the existing Gemini key in the API container
+without enabling synthesis for every request:
+
+```bash
+docker compose -f infra/docker-compose.yml exec \
+	-e LLM_PROVIDER=gemini \
+	-e INVESTIGATION_LLM_ENABLED=true \
+	-e INVESTIGATION_LLM_MODEL=gemini-3.5-flash-lite \
+	api python -m agent.run --branch-id 55 \
+	--period-start 2026-10-12 --period-end 2026-11-08 --aspect delivery
+```
+
+This sends the gathered metrics and review evidence to Gemini and may incur charges. For
+the API/dashboard path, set the investigation variables in `.env` and restart the API
+container. Synthesis remains disabled by default.
+
 ### Investigation API and dashboard
 
 Select a branch and active alert in the dashboard's **Alerts** tab, then choose **Open

@@ -42,9 +42,9 @@ class DisabledLLM:
 
 
 class AnthropicLLM:
-    def __init__(self, model: str, api_key: str, timeout_seconds: float = 30):
+    def __init__(self, model: str, api_key: str, timeout_seconds: float = 30, client=None):
         self.model = model
-        self.client = anthropic.Anthropic(api_key=api_key, timeout=timeout_seconds)
+        self.client = client or anthropic.Anthropic(api_key=api_key, timeout=timeout_seconds)
 
     def reason(
         self,
@@ -57,6 +57,7 @@ class AnthropicLLM:
         payload = json.dumps(
             {"evidence": evidence.model_dump(mode="json"), "context": context, "aspect": aspect},
             ensure_ascii=False,
+            default=str,
         )
         try:
             response = self.client.messages.parse(
@@ -78,9 +79,9 @@ class AnthropicLLM:
 
 
 class GeminiLLM:
-    def __init__(self, model: str, api_key: str, timeout_seconds: float = 30):
+    def __init__(self, model: str, api_key: str, timeout_seconds: float = 30, client=None):
         self.model = model
-        self.client = genai.Client(api_key=api_key)
+        self.client = client or genai.Client(api_key=api_key)
 
     def reason(
         self,
@@ -97,6 +98,7 @@ class GeminiLLM:
                 "aspect": aspect,
             },
             ensure_ascii=False,
+            default=str,
         )
         try:
             response = self.client.models.generate_content(

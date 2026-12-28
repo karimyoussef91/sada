@@ -1,4 +1,6 @@
+import json
 from datetime import UTC, date, datetime, timedelta
+from types import SimpleNamespace
 from uuid import uuid4
 
 from sqlalchemy import text
@@ -8,7 +10,13 @@ from agent.investigate import (
     _reason,
     _regather,
 )
-from agent.llm import InvestigationLLMResponse
+from agent.llm import (
+    AnthropicLLM,
+    DisabledLLM,
+    GeminiLLM,
+    InvestigationLLMResponse,
+    create_investigation_llm,
+)
 from agent.schemas import (
     AspectMetricEvidence,
     InvestigationEvidence,
@@ -16,6 +24,7 @@ from agent.schemas import (
 )
 from agent.tools import compare_competitor_branches, detect_change_point, keyword_search_reviews
 from core.clients import get_engine
+from core.settings import Settings
 
 
 class FakeReasoner:
@@ -125,6 +134,86 @@ def test_fake_reasoner_response_is_citation_filtered():
     result = _reason(state, reasoner)
     assert result["llm_response"]["summary_ar"] == "يوجد ارتفاع مدعوم."
     assert set(result["llm_response"]["hypotheses"][0]["evidence_ids"]) <= evidence.evidence_ids
+
+
+def test_gemini_reasoner_serializes_date_context_and_calls_provider():
+    calls = []
+
+    class Models:
+        def generate_content(self, *, model, contents, config):
+            calls.append((model, json.loads(contents[0]["parts"][0]["text"]), config))
+            return SimpleNamespace(text=json.dumps({"summary_ar": "تم تحليل الأدلة."}))
+
+    reasoner = GeminiLLM("gemini-test", "test-key", client=SimpleNamespace(models=Models()))
+    result = reasoner.reason(
+        InvestigationEvidence(),
+        {
+            "branch_id": 55,
+            "period_start": date(2026, 10, 12),
+            "period_end": date(2026, 11, 8),
+        },
+        "delivery",
+        30,
+        1024,
+    )
+
+    assert result is not None
+    assert result.summary_ar == "تم تحليل الأدلة."
+    assert len(calls) == 1
+    model, payload, config = calls[0]
+    assert model == "gemini-test"
+    assert payload["context"]["period_start"] == "2026-10-12"
+    assert payload["context"]["period_end"] == "2026-11-08"
+    assert config["response_mime_type"] == "application/json"
+
+
+def test_anthropic_reasoner_serializes_date_context_and_calls_provider():
+    calls = []
+
+    class Messages:
+        def parse(self, **kwargs):
+            calls.append(kwargs)
+            return SimpleNamespace(
+                stop_reason="end_turn",
+                parsed_output=InvestigationLLMResponse(summary_ar="تم تحليل الأدلة."),
+            )
+
+    reasoner = AnthropicLLM("claude-test", "test-key", client=SimpleNamespace(messages=Messages()))
+    result = reasoner.reason(
+        InvestigationEvidence(),
+        {
+            "branch_id": 55,
+            "period_start": date(2026, 10, 12),
+            "period_end": date(2026, 11, 8),
+        },
+        "delivery",
+        30,
+        1024,
+    )
+
+    assert result is not None
+    assert result.summary_ar == "تم تحليل الأدلة."
+    assert json.loads(calls[0]["messages"][0]["content"])["context"]["period_start"] == (
+        "2026-10-12"
+    )
+
+
+def test_investigation_llm_factory_requires_opt_in_and_uses_configured_model(monkeypatch):
+    config = Settings(
+        llm_provider="gemini",
+        gemini_api_key="test-key",
+        investigation_llm_enabled=False,
+        investigation_llm_model="gemini-investigation-test",
+        _env_file=None,
+    )
+    assert isinstance(create_investigation_llm(config), DisabledLLM)
+
+    config.investigation_llm_enabled = True
+    monkeypatch.setattr("agent.llm.genai.Client", lambda api_key: SimpleNamespace())
+    reasoner = create_investigation_llm(config)
+
+    assert isinstance(reasoner, GeminiLLM)
+    assert reasoner.model == "gemini-investigation-test"
 
 
 def test_regather_is_bounded_and_adds_quoted_evidence():
