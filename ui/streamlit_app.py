@@ -1,5 +1,6 @@
 import os
 from datetime import date, timedelta
+from pathlib import Path
 
 import httpx
 import plotly.graph_objects as go
@@ -19,8 +20,13 @@ selected_page.run()
 if selected_page.url_path != dashboard_page.url_path:
     st.stop()
 
-st.title("Branches")
-st.caption("Weekly ratings, customer topics, and active alerts")
+header_logo, header_title = st.columns([1, 4])
+header_logo.image(
+    str(Path(__file__).resolve().parents[1] / "assets" / "logos" / "sada-logo-sources.png"),
+    width=180,
+)
+header_title.title("Branches")
+header_title.caption("Weekly ratings, customer topics, and active alerts")
 
 today = date.today()
 with st.sidebar:

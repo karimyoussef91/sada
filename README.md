@@ -1,5 +1,9 @@
 # Sada
 
+<p align="center">
+   <img src="assets/logos/sada-logo-sources.png" alt="Sada logo and review sources" width="360">
+</p>
+
 Sada analyzes Arabic customer reviews from multiple sources, turning review text into sentiment, weekly metrics, and alerts.
 Its Investigation Agent uses review and metric evidence to produce bounded reports and abstains when the evidence is insufficient.
 
