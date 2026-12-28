@@ -1,5 +1,7 @@
 # Sada
 
+[![CI](https://github.com/karimyoussef91/sada/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/karimyoussef91/sada/actions/workflows/ci.yml)
+
 <p align="center">
    <img src="assets/logos/sada-logo-sources.png" alt="Sada logo and review sources" width="360">
 </p>
